@@ -34,5 +34,9 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
+    'itec' => [
+        'api_key' => env('ITEC_API_KEY'),
+        'api_url' => env('ITEC_API_URL', 'https://pay.itecpay.rw'),
+    ],
 
 ];
