@@ -93,21 +93,6 @@ export default function StudentDashboard({
                     </Alert>
                 )}
 
-                {/* No access warning */}
-                {!hasAccess && (
-                    <Alert variant="default">
-                        <AlertDescription className="flex items-center justify-between gap-4">
-                            <span>You need active access to take quizzes.</span>
-                            <Button
-                                size="sm"
-                                onClick={() => router.visit('/student/payment')}
-                            >
-                                Buy Access — 5,000 RWF
-                            </Button>
-                        </AlertDescription>
-                    </Alert>
-                )}
-
                 {/* Active quiz banner */}
                 {activeAttempt && (
                     <Card className="border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-950/30">
