@@ -26,7 +26,7 @@ class ItecPayment
     public function pay(int $amount, string $phone): Response
     {
         try {
-            return Http::timeout(30)->post("{$this->url}/api/pay", [
+            return Http::timeout(60)->post("{$this->url}/api/pay", [
                 'amount' => $amount,
                 'phone'  => $phone,
                 'key'    => $this->key,
@@ -41,7 +41,7 @@ class ItecPayment
     public function cashOut(int $amount, string $phone): Response
     {
         try {
-            return Http::timeout(30)->post("{$this->url}/api/transfer", [
+            return Http::timeout(60)->post("{$this->url}/api/transfer", [
                 'amount' => $amount,
                 'phone'  => $phone,
                 'key'    => $this->key,
