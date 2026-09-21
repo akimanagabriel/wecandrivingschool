@@ -11,13 +11,8 @@ import {
     Star,
     Zap,
     Car,
-    X,
     CreditCard,
     Crown,
-    TrendingUp,
-    Award,
-    Package,
-    Users,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Head, useForm, usePage } from '@inertiajs/react';
@@ -88,6 +83,13 @@ const statusConfig = {
     },
 };
 
+/**
+ * Payment methods with official brand logos.
+ *
+ * NOTE: For production, download the SVGs into /public/images/logos/
+ * and update the `logo` paths to '/images/logos/mtn.svg' & '/images/logos/airtel.svg'
+ * to avoid external dependencies (better performance + reliability).
+ */
 const momoMethods = [
     {
         id: 'mtn_momo' as PaymentMethod,
@@ -97,7 +99,8 @@ const momoMethods = [
         bg: 'bg-yellow-50 dark:bg-yellow-950/30',
         border: 'border-yellow-300 dark:border-yellow-700',
         textActive: 'text-yellow-700 dark:text-yellow-400',
-        emoji: '🟡',
+        logo: 'https://upload.wikimedia.org/wikipedia/commons/2/2a/MTN_2022_logo.svg',
+        logoAlt: 'MTN Mobile Money',
     },
     {
         id: 'airtel_money' as PaymentMethod,
@@ -107,7 +110,8 @@ const momoMethods = [
         bg: 'bg-red-50 dark:bg-red-950/30',
         border: 'border-red-300 dark:border-red-700',
         textActive: 'text-red-700 dark:text-red-400',
-        emoji: '🔴',
+        logo: 'https://upload.wikimedia.org/wikipedia/commons/1/18/Airtel_logo.svg',
+        logoAlt: 'Airtel Money',
     },
 ];
 
@@ -205,7 +209,6 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
     const handleModalClose = (open: boolean) => {
         setIsModalOpen(open);
         if (!open) {
-            // Optionally reset form when modal closes
             setTimeout(() => {
                 reset('phone');
                 setMethod('mtn_momo');
@@ -608,7 +611,7 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
                                                         );
                                                     }}
                                                     className={cn(
-                                                        'relative flex flex-col items-center gap-1.5 rounded-xl border-2 p-3 text-sm font-medium transition-all duration-200',
+                                                        'relative flex flex-col items-center gap-2 rounded-xl border-2 p-4 text-sm font-medium transition-all duration-200',
                                                         isActive
                                                             ? cn(
                                                                   'border-primary',
@@ -618,11 +621,33 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
                                                     )}
                                                 >
                                                     {isActive && (
-                                                        <div className="absolute top-2 right-2 h-2 w-2 rounded-full bg-primary" />
+                                                        <div className="absolute top-2 right-2 h-2.5 w-2.5 rounded-full bg-primary ring-2 ring-background" />
                                                     )}
-                                                    <span className="text-2xl">
-                                                        {m.emoji}
-                                                    </span>
+
+                                                    {/* Brand logo container */}
+                                                    <div
+                                                        className={cn(
+                                                            'flex h-12 w-12 items-center justify-center rounded-xl bg-white shadow-sm ring-1 transition-all',
+                                                            isActive
+                                                                ? 'ring-primary/30'
+                                                                : 'ring-border/40',
+                                                        )}
+                                                    >
+                                                        <img
+                                                            src={m.logo}
+                                                            alt={m.logoAlt}
+                                                            className="h-7 w-7 object-contain"
+                                                            loading="lazy"
+                                                            onError={(e) => {
+                                                                // Fallback if logo fails to load
+                                                                (
+                                                                    e.target as HTMLImageElement
+                                                                ).style.display =
+                                                                    'none';
+                                                            }}
+                                                        />
+                                                    </div>
+
                                                     <span
                                                         className={cn(
                                                             'text-center text-[11px] leading-tight font-semibold',
