@@ -11,6 +11,13 @@ import {
     Star,
     Zap,
     Car,
+    X,
+    CreditCard,
+    Crown,
+    TrendingUp,
+    Award,
+    Package,
+    Users,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Head, useForm, usePage } from '@inertiajs/react';
@@ -18,6 +25,13 @@ import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
@@ -106,8 +120,8 @@ function PlanIcon({
     className?: string;
 }) {
     if (amount >= 100000) return <Car className={className} />;
-    if (amount >= 4000) return <Star className={className} />;
-    if (amount >= 2500) return <Zap className={className} />;
+    if (amount >= 4000) return <Crown className={className} />;
+    if (amount >= 2500) return <Star className={className} />;
     return <Sparkles className={className} />;
 }
 
@@ -121,6 +135,8 @@ function planAccent(amount: number) {
             bar: 'from-violet-600 to-purple-700',
             icon: 'text-violet-500',
             selected: 'ring-violet-500 bg-violet-50/60 dark:bg-violet-950/30',
+            gradient: 'from-violet-500/10 to-purple-500/5',
+            text: 'text-violet-600 dark:text-violet-400',
         };
     if (amount >= 4000)
         return {
@@ -130,6 +146,8 @@ function planAccent(amount: number) {
             bar: 'from-amber-500 to-orange-500',
             icon: 'text-amber-500',
             selected: 'ring-amber-500 bg-amber-50/60 dark:bg-amber-950/30',
+            gradient: 'from-amber-500/10 to-orange-500/5',
+            text: 'text-amber-600 dark:text-amber-400',
         };
     if (amount >= 2500)
         return {
@@ -139,6 +157,8 @@ function planAccent(amount: number) {
             bar: 'from-blue-500 to-cyan-500',
             icon: 'text-blue-500',
             selected: 'ring-blue-500 bg-blue-50/60 dark:bg-blue-950/30',
+            gradient: 'from-blue-500/10 to-cyan-500/5',
+            text: 'text-blue-600 dark:text-blue-400',
         };
     return {
         ring: 'ring-slate-400/40',
@@ -147,13 +167,14 @@ function planAccent(amount: number) {
         bar: 'from-slate-500 to-slate-600',
         icon: 'text-slate-500',
         selected: 'ring-slate-400 bg-slate-50/60 dark:bg-slate-900/30',
+        gradient: 'from-slate-500/10 to-slate-600/5',
+        text: 'text-slate-600 dark:text-slate-400',
     };
 }
 
 export default function Payment({ hasAccess, plans, payments }: Props) {
-    const [selectedPlan, setSelectedPlan] = useState<PricingPlan | null>(
-        plans.find((p) => p.is_featured) ?? plans[0] ?? null,
-    );
+    const [selectedPlan, setSelectedPlan] = useState<PricingPlan | null>(null);
+    const [isModalOpen, setIsModalOpen] = useState(false);
     const [method, setMethod] = useState<PaymentMethod>('mtn_momo');
     const [showError, setShowError] = useState(false);
 
@@ -162,7 +183,7 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
     const { data, setData, post, processing, errors, reset } = useForm({
         phone: '',
         payment_method: 'mtn_momo',
-        plan_id: selectedPlan?.id ?? '',
+        plan_id: '',
     });
 
     useEffect(() => {
@@ -178,13 +199,28 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
     const handlePlanSelect = (plan: PricingPlan) => {
         setSelectedPlan(plan);
         setData('plan_id', plan.id);
+        setIsModalOpen(true);
+    };
+
+    const handleModalClose = (open: boolean) => {
+        setIsModalOpen(open);
+        if (!open) {
+            // Optionally reset form when modal closes
+            setTimeout(() => {
+                reset('phone');
+                setMethod('mtn_momo');
+            }, 200);
+        }
     };
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         setData('payment_method', method);
         post('/student/payment/momo', {
-            onSuccess: () => reset('phone'),
+            onSuccess: () => {
+                reset('phone');
+                setIsModalOpen(false);
+            },
             onError: () => {
                 setShowError(true);
                 setTimeout(() => setShowError(false), 7000);
@@ -246,11 +282,11 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
                     <p className="mb-3 px-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                         Choose a Plan
                     </p>
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         {plans.map((plan) => {
                             const accent = planAccent(plan.amount);
-                            const isSelected = selectedPlan?.id === plan.id;
                             const isLarge = plan.amount >= 100000;
+                            const isFeatured = plan.is_featured;
 
                             return (
                                 <button
@@ -258,23 +294,32 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
                                     type="button"
                                     onClick={() => handlePlanSelect(plan)}
                                     className={cn(
-                                        'relative rounded-2xl border-2 p-4 text-left transition-all duration-200 focus:outline-none',
-                                        isSelected
+                                        'group relative flex flex-col overflow-hidden rounded-3xl border-2 p-5 text-left transition-all duration-300 focus:outline-none',
+                                        'hover:-translate-y-1 hover:shadow-xl',
+                                        isFeatured
                                             ? cn(
                                                   'border-transparent shadow-lg ring-2',
                                                   accent.ring,
-                                                  accent.selected,
                                                   accent.glow,
                                               )
-                                            : 'border-border hover:border-border/80 hover:bg-muted/30',
-                                        isLarge && 'sm:col-span-2',
+                                            : 'border-border hover:border-primary/40',
+                                        isLarge &&
+                                            'sm:col-span-2 lg:col-span-3',
                                     )}
                                 >
-                                    {/* Badge */}
+                                    {/* Top accent bar */}
+                                    <div
+                                        className={cn(
+                                            'absolute top-0 left-0 h-1.5 w-full bg-gradient-to-r',
+                                            accent.bar,
+                                        )}
+                                    />
+
+                                    {/* Featured badge */}
                                     {plan.badge_label && (
                                         <span
                                             className={cn(
-                                                'absolute -top-2.5 left-4 rounded-full px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm',
+                                                'absolute top-4 right-4 rounded-full px-3 py-1 text-[10px] font-bold tracking-wide text-white uppercase shadow-sm',
                                                 accent.badge,
                                             )}
                                         >
@@ -282,277 +327,98 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
                                         </span>
                                     )}
 
-                                    <div
-                                        className={cn(
-                                            'flex items-start gap-3',
-                                            isLarge && 'sm:items-center',
-                                        )}
-                                    >
-                                        {/* Icon */}
+                                    {/* Icon + Header */}
+                                    <div className="flex items-start gap-4">
                                         <div
                                             className={cn(
-                                                'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted/60',
-                                                isSelected &&
-                                                    'bg-white/70 dark:bg-black/20',
+                                                'flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl',
+                                                'bg-gradient-to-br',
+                                                accent.gradient,
+                                                'ring-1 ring-border/40',
                                             )}
                                         >
                                             <PlanIcon
                                                 amount={plan.amount}
                                                 className={cn(
-                                                    'h-5 w-5',
+                                                    'h-7 w-7',
                                                     accent.icon,
                                                 )}
                                             />
                                         </div>
 
-                                        {/* Info */}
                                         <div className="min-w-0 flex-1">
-                                            <div
-                                                className={cn(
-                                                    'flex items-start justify-between gap-2',
-                                                    isLarge &&
-                                                        'sm:items-center',
-                                                )}
-                                            >
-                                                <div>
-                                                    <p className="text-sm leading-tight font-bold text-foreground">
-                                                        {plan.name}
-                                                    </p>
-                                                    <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
-                                                        {plan.description}
-                                                    </p>
-                                                </div>
-                                                <div className="shrink-0 text-right">
-                                                    <p className="text-base leading-tight font-extrabold tabular-nums">
-                                                        {Number(
-                                                            plan.amount,
-                                                        ).toLocaleString()}
-                                                        <span className="ml-1 text-xs font-semibold text-muted-foreground">
-                                                            {plan.currency}
-                                                        </span>
-                                                    </p>
-                                                    <span className="text-[10px] whitespace-nowrap text-muted-foreground">
-                                                        {plan.duration_label}
-                                                    </span>
-                                                </div>
-                                            </div>
-
-                                            {/* Features */}
-                                            {plan.features &&
-                                                plan.features.length > 0 && (
-                                                    <div
-                                                        className={cn(
-                                                            'mt-2 flex flex-wrap gap-x-3 gap-y-0.5',
-                                                            isLarge &&
-                                                                'sm:grid sm:grid-cols-2',
-                                                        )}
-                                                    >
-                                                        {plan.features.map(
-                                                            (f) => (
-                                                                <span
-                                                                    key={f}
-                                                                    className="flex items-center gap-1 text-[10px] text-muted-foreground"
-                                                                >
-                                                                    <CheckCircle
-                                                                        className={cn(
-                                                                            'h-3 w-3 shrink-0',
-                                                                            accent.icon,
-                                                                        )}
-                                                                    />
-                                                                    {f}
-                                                                </span>
-                                                            ),
-                                                        )}
-                                                    </div>
-                                                )}
+                                            <h3 className="text-lg leading-tight font-bold text-foreground">
+                                                {plan.name}
+                                            </h3>
+                                            <p className="mt-0.5 text-sm text-muted-foreground">
+                                                {plan.description}
+                                            </p>
                                         </div>
                                     </div>
 
-                                    {/* Selected indicator */}
-                                    {isSelected && (
-                                        <div className="absolute top-3 right-3">
-                                            <div
-                                                className={cn(
-                                                    'flex h-5 w-5 items-center justify-center rounded-full',
-                                                    accent.badge,
-                                                )}
-                                            >
-                                                <CheckCircle className="h-3.5 w-3.5 text-white" />
-                                            </div>
+                                    {/* Price */}
+                                    <div className="mt-5 flex items-baseline gap-1">
+                                        <span className="text-3xl font-extrabold text-foreground tabular-nums">
+                                            {Number(
+                                                plan.amount,
+                                            ).toLocaleString()}
+                                        </span>
+                                        <span className="text-sm font-semibold text-muted-foreground">
+                                            {plan.currency}
+                                        </span>
+                                    </div>
+                                    <p className="text-xs text-muted-foreground">
+                                        {plan.duration_label} access
+                                    </p>
+
+                                    {/* Divider */}
+                                    <div className="my-4 h-px w-full bg-border/60" />
+
+                                    {/* Features */}
+                                    {plan.features &&
+                                        plan.features.length > 0 && (
+                                            <ul className="flex flex-1 flex-col gap-2">
+                                                {plan.features.map((f) => (
+                                                    <li
+                                                        key={f}
+                                                        className="flex items-start gap-2 text-sm"
+                                                    >
+                                                        <CheckCircle
+                                                            className={cn(
+                                                                'mt-0.5 h-4 w-4 shrink-0',
+                                                                accent.icon,
+                                                            )}
+                                                        />
+                                                        <span className="text-muted-foreground">
+                                                            {f}
+                                                        </span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        )}
+
+                                    {/* CTA */}
+                                    <div className="mt-5">
+                                        <div
+                                            className={cn(
+                                                'flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold transition-all',
+                                                isFeatured
+                                                    ? cn(
+                                                          'text-white shadow-md',
+                                                          accent.badge,
+                                                      )
+                                                    : 'bg-muted text-foreground group-hover:bg-primary group-hover:text-primary-foreground',
+                                            )}
+                                        >
+                                            Choose Plan
+                                            <ChevronRight className="h-4 w-4" />
                                         </div>
-                                    )}
+                                    </div>
                                 </button>
                             );
                         })}
                     </div>
                 </div>
-
-                {/* ── Payment form ── */}
-                {selectedPlan && (
-                    <Card className="overflow-hidden border-0 shadow-sm ring-1 ring-border/60">
-                        {/* Summary bar */}
-                        <div
-                            className={cn(
-                                'h-1.5 w-full bg-gradient-to-r',
-                                planAccent(selectedPlan.amount).bar,
-                            )}
-                        />
-                        <CardContent className="space-y-5 p-5">
-                            {/* Selected plan summary */}
-                            <div className="flex items-center justify-between gap-4 rounded-xl bg-muted/40 px-4 py-3">
-                                <div>
-                                    <p className="text-xs text-muted-foreground">
-                                        Selected plan
-                                    </p>
-                                    <p className="text-sm font-bold text-foreground">
-                                        {selectedPlan.name} ·{' '}
-                                        {selectedPlan.duration_label}
-                                    </p>
-                                </div>
-                                <p className="shrink-0 text-xl font-extrabold tabular-nums">
-                                    {Number(
-                                        selectedPlan.amount,
-                                    ).toLocaleString()}
-                                    <span className="ml-1 text-xs font-semibold text-muted-foreground">
-                                        {selectedPlan.currency}
-                                    </span>
-                                </p>
-                            </div>
-
-                            {/* Method selector */}
-                            <div>
-                                <p className="mb-2 text-xs font-semibold text-muted-foreground">
-                                    Pay with
-                                </p>
-                                <div className="grid grid-cols-2 gap-3">
-                                    {momoMethods.map((m) => {
-                                        const isActive = method === m.id;
-                                        return (
-                                            <button
-                                                key={m.id}
-                                                type="button"
-                                                onClick={() => {
-                                                    setMethod(m.id);
-                                                    setData(
-                                                        'payment_method',
-                                                        m.id,
-                                                    );
-                                                }}
-                                                className={cn(
-                                                    'relative flex flex-col items-center gap-1.5 rounded-xl border-2 p-3 text-sm font-medium transition-all duration-200',
-                                                    isActive
-                                                        ? cn(
-                                                              'border-primary',
-                                                              m.bg,
-                                                          )
-                                                        : 'border-border text-muted-foreground hover:border-border/80 hover:bg-muted/30',
-                                                )}
-                                            >
-                                                {isActive && (
-                                                    <div className="absolute top-2 right-2 h-2 w-2 rounded-full bg-primary" />
-                                                )}
-                                                <span className="text-xl">
-                                                    {m.emoji}
-                                                </span>
-                                                <span
-                                                    className={cn(
-                                                        'text-center text-[11px] leading-tight font-semibold',
-                                                        isActive
-                                                            ? m.textActive
-                                                            : 'text-muted-foreground',
-                                                    )}
-                                                >
-                                                    {m.label}
-                                                </span>
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-                            </div>
-
-                            {/* Phone form */}
-                            <form onSubmit={handleSubmit} className="space-y-4">
-                                <div className="space-y-2">
-                                    <Label
-                                        htmlFor="phone"
-                                        className="flex items-center gap-1.5 text-sm font-medium"
-                                    >
-                                        <Smartphone className="h-3.5 w-3.5 text-muted-foreground" />
-                                        Phone Number
-                                    </Label>
-                                    <Input
-                                        id="phone"
-                                        type="tel"
-                                        inputMode="numeric"
-                                        placeholder={selectedMethod.placeholder}
-                                        value={data.phone}
-                                        onChange={(e) =>
-                                            setData('phone', e.target.value)
-                                        }
-                                        className={cn(
-                                            'h-11 text-base',
-                                            errors.phone &&
-                                                'border-red-400 focus-visible:ring-red-300',
-                                        )}
-                                    />
-                                    {errors.phone && (
-                                        <p className="flex items-center gap-1 text-xs text-red-500">
-                                            <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-                                            {Array.isArray(errors.phone)
-                                                ? errors.phone[0]
-                                                : errors.phone}
-                                        </p>
-                                    )}
-                                </div>
-
-                                {data.phone && (
-                                    <div className="rounded-xl border border-border/60 bg-muted/60 px-4 py-3 text-sm text-muted-foreground">
-                                        A push notification will be sent to{' '}
-                                        <span className="font-semibold text-foreground">
-                                            {data.phone}
-                                        </span>{' '}
-                                        requesting confirmation of{' '}
-                                        <span className="font-semibold text-foreground">
-                                            {Number(
-                                                selectedPlan.amount,
-                                            ).toLocaleString()}{' '}
-                                            {selectedPlan.currency}
-                                        </span>
-                                        .
-                                    </div>
-                                )}
-
-                                <Button
-                                    type="submit"
-                                    className="h-12 w-full gap-2 text-base font-semibold shadow-sm"
-                                    disabled={processing || !data.phone}
-                                >
-                                    {processing ? (
-                                        <>
-                                            <Spinner className="h-4 w-4" />{' '}
-                                            Processing payment…
-                                        </>
-                                    ) : (
-                                        <>
-                                            Pay{' '}
-                                            {Number(
-                                                selectedPlan.amount,
-                                            ).toLocaleString()}{' '}
-                                            {selectedPlan.currency} via{' '}
-                                            {selectedMethod.shortLabel}{' '}
-                                            <ChevronRight className="h-4 w-4" />
-                                        </>
-                                    )}
-                                </Button>
-
-                                <div className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-                                    <Shield className="h-3.5 w-3.5" />
-                                    Payments are secure and processed by ITEC
-                                </div>
-                            </form>
-                        </CardContent>
-                    </Card>
-                )}
 
                 {/* ── Payment History ── */}
                 {payments.length > 0 && (
@@ -626,6 +492,245 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
                     </div>
                 )}
             </div>
+
+            {/* ── Payment Modal ── */}
+            <Dialog open={isModalOpen} onOpenChange={handleModalClose}>
+                <DialogContent className="max-w-md gap-0 overflow-hidden p-0 sm:max-w-lg">
+                    {selectedPlan && (
+                        <>
+                            {/* Modal header with plan accent */}
+                            <div
+                                className={cn(
+                                    'relative bg-gradient-to-br p-6',
+                                    planAccent(selectedPlan.amount).gradient,
+                                )}
+                            >
+                                <DialogHeader className="space-y-2 text-left">
+                                    <DialogTitle className="text-xl font-bold">
+                                        Complete Your Payment
+                                    </DialogTitle>
+                                    <DialogDescription className="text-sm">
+                                        Enter your mobile money details to
+                                        activate your plan.
+                                    </DialogDescription>
+                                </DialogHeader>
+
+                                {/* Selected Plan Card */}
+                                <div className="mt-4 rounded-2xl border bg-background/80 p-4 backdrop-blur-sm">
+                                    <div className="flex items-center gap-3">
+                                        <div
+                                            className={cn(
+                                                'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl',
+                                                'bg-gradient-to-br',
+                                                planAccent(selectedPlan.amount)
+                                                    .gradient,
+                                            )}
+                                        >
+                                            <PlanIcon
+                                                amount={selectedPlan.amount}
+                                                className={cn(
+                                                    'h-5 w-5',
+                                                    planAccent(
+                                                        selectedPlan.amount,
+                                                    ).icon,
+                                                )}
+                                            />
+                                        </div>
+                                        <div className="min-w-0 flex-1">
+                                            <p className="text-sm font-bold text-foreground">
+                                                {selectedPlan.name}
+                                            </p>
+                                            <p className="text-xs text-muted-foreground">
+                                                {selectedPlan.duration_label}{' '}
+                                                access · {selectedPlan.currency}
+                                            </p>
+                                        </div>
+                                        <div className="text-right">
+                                            <p className="text-lg font-extrabold text-foreground tabular-nums">
+                                                {Number(
+                                                    selectedPlan.amount,
+                                                ).toLocaleString()}
+                                            </p>
+                                            <p className="text-xs font-semibold text-muted-foreground">
+                                                {selectedPlan.currency}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    {/* Full features list in modal */}
+                                    {selectedPlan.features &&
+                                        selectedPlan.features.length > 0 && (
+                                            <ul className="mt-4 grid gap-2 border-t pt-3">
+                                                {selectedPlan.features.map(
+                                                    (f) => (
+                                                        <li
+                                                            key={f}
+                                                            className="flex items-start gap-2 text-xs"
+                                                        >
+                                                            <CheckCircle
+                                                                className={cn(
+                                                                    'mt-0.5 h-3.5 w-3.5 shrink-0',
+                                                                    planAccent(
+                                                                        selectedPlan.amount,
+                                                                    ).icon,
+                                                                )}
+                                                            />
+                                                            <span className="text-muted-foreground">
+                                                                {f}
+                                                            </span>
+                                                        </li>
+                                                    ),
+                                                )}
+                                            </ul>
+                                        )}
+                                </div>
+                            </div>
+
+                            {/* Modal body */}
+                            <div className="space-y-5 p-6">
+                                {/* Method selector */}
+                                <div>
+                                    <p className="mb-2 text-xs font-semibold text-muted-foreground">
+                                        Pay with
+                                    </p>
+                                    <div className="grid grid-cols-2 gap-3">
+                                        {momoMethods.map((m) => {
+                                            const isActive = method === m.id;
+                                            return (
+                                                <button
+                                                    key={m.id}
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setMethod(m.id);
+                                                        setData(
+                                                            'payment_method',
+                                                            m.id,
+                                                        );
+                                                    }}
+                                                    className={cn(
+                                                        'relative flex flex-col items-center gap-1.5 rounded-xl border-2 p-3 text-sm font-medium transition-all duration-200',
+                                                        isActive
+                                                            ? cn(
+                                                                  'border-primary',
+                                                                  m.bg,
+                                                              )
+                                                            : 'border-border text-muted-foreground hover:border-border/80 hover:bg-muted/30',
+                                                    )}
+                                                >
+                                                    {isActive && (
+                                                        <div className="absolute top-2 right-2 h-2 w-2 rounded-full bg-primary" />
+                                                    )}
+                                                    <span className="text-2xl">
+                                                        {m.emoji}
+                                                    </span>
+                                                    <span
+                                                        className={cn(
+                                                            'text-center text-[11px] leading-tight font-semibold',
+                                                            isActive
+                                                                ? m.textActive
+                                                                : 'text-muted-foreground',
+                                                        )}
+                                                    >
+                                                        {m.label}
+                                                    </span>
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+
+                                {/* Phone form */}
+                                <form
+                                    onSubmit={handleSubmit}
+                                    className="space-y-4"
+                                >
+                                    <div className="space-y-2">
+                                        <Label
+                                            htmlFor="phone"
+                                            className="flex items-center gap-1.5 text-sm font-medium"
+                                        >
+                                            <Smartphone className="h-3.5 w-3.5 text-muted-foreground" />
+                                            Phone Number
+                                        </Label>
+                                        <Input
+                                            id="phone"
+                                            type="tel"
+                                            inputMode="numeric"
+                                            placeholder={
+                                                selectedMethod.placeholder
+                                            }
+                                            value={data.phone}
+                                            onChange={(e) =>
+                                                setData('phone', e.target.value)
+                                            }
+                                            className={cn(
+                                                'h-12 text-base',
+                                                errors.phone &&
+                                                    'border-red-400 focus-visible:ring-red-300',
+                                            )}
+                                            autoFocus
+                                        />
+                                        {errors.phone && (
+                                            <p className="flex items-center gap-1 text-xs text-red-500">
+                                                <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                                                {Array.isArray(errors.phone)
+                                                    ? errors.phone[0]
+                                                    : errors.phone}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    {data.phone && (
+                                        <div className="rounded-xl border border-border/60 bg-muted/60 px-4 py-3 text-sm text-muted-foreground">
+                                            A push notification will be sent to{' '}
+                                            <span className="font-semibold text-foreground">
+                                                {data.phone}
+                                            </span>{' '}
+                                            requesting confirmation of{' '}
+                                            <span className="font-semibold text-foreground">
+                                                {Number(
+                                                    selectedPlan.amount,
+                                                ).toLocaleString()}{' '}
+                                                {selectedPlan.currency}
+                                            </span>
+                                            .
+                                        </div>
+                                    )}
+
+                                    <Button
+                                        type="submit"
+                                        className="h-12 w-full gap-2 text-base font-semibold shadow-sm"
+                                        disabled={processing || !data.phone}
+                                    >
+                                        {processing ? (
+                                            <>
+                                                <Spinner className="h-4 w-4" />{' '}
+                                                Processing payment…
+                                            </>
+                                        ) : (
+                                            <>
+                                                <CreditCard className="h-4 w-4" />
+                                                Pay{' '}
+                                                {Number(
+                                                    selectedPlan.amount,
+                                                ).toLocaleString()}{' '}
+                                                {selectedPlan.currency}
+                                                <ChevronRight className="h-4 w-4" />
+                                            </>
+                                        )}
+                                    </Button>
+
+                                    <div className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+                                        <Shield className="h-3.5 w-3.5" />
+                                        Payments are secure and processed by
+                                        ITEC
+                                    </div>
+                                </form>
+                            </div>
+                        </>
+                    )}
+                </DialogContent>
+            </Dialog>
         </AppLayout>
     );
 }
