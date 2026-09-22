@@ -37,7 +37,7 @@ import type { PaymentRecord, PricingPlan, WeCanPageProps } from '@/types/wecan';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/student/dashboard' },
-    { title: 'Access / Pay', href: '/student/payment' },
+    { title: 'Pricing Plans', href: '/student/payment' },
 ];
 
 type PaymentMethod = 'mtn_momo' | 'airtel_money';
@@ -108,7 +108,13 @@ const momoMethods = [
     },
 ];
 
-function PlanIcon({ amount, className }: { amount: number; className?: string }) {
+function PlanIcon({
+    amount,
+    className,
+}: {
+    amount: number;
+    className?: string;
+}) {
     if (amount >= 100000) return <Car className={className} />;
     if (amount >= 4000) return <Crown className={className} />;
     if (amount >= 2500) return <Star className={className} />;
@@ -237,7 +243,8 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
                                     You have active access!
                                 </p>
                                 <p className="mt-0.5 text-xs text-emerald-600 dark:text-emerald-400">
-                                    You can take quizzes freely. You may still renew or upgrade below.
+                                    You can take quizzes freely. You may still
+                                    renew or upgrade below.
                                 </p>
                             </div>
                         </div>
@@ -281,7 +288,11 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
                                         'group relative flex h-full flex-col overflow-hidden rounded-3xl border-2 p-5 text-left transition-all duration-300 focus:outline-none',
                                         'hover:-translate-y-1 hover:shadow-xl',
                                         isFeatured
-                                            ? cn('border-transparent shadow-lg ring-2', accent.ring, accent.glow)
+                                            ? cn(
+                                                  'border-transparent shadow-lg ring-2',
+                                                  accent.ring,
+                                                  accent.glow,
+                                              )
                                             : 'border-border hover:border-primary/40',
                                     )}
                                 >
@@ -320,7 +331,10 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
                                         >
                                             <PlanIcon
                                                 amount={plan.amount}
-                                                className={cn('h-7 w-7', accent.icon)}
+                                                className={cn(
+                                                    'h-7 w-7',
+                                                    accent.icon,
+                                                )}
                                             />
                                         </div>
 
@@ -336,8 +350,10 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
 
                                     {/* Price */}
                                     <div className="mt-5 flex items-baseline gap-1">
-                                        <span className="text-3xl font-extrabold tabular-nums text-foreground">
-                                            {Number(plan.amount).toLocaleString()}
+                                        <span className="text-3xl font-extrabold text-foreground tabular-nums">
+                                            {Number(
+                                                plan.amount,
+                                            ).toLocaleString()}
                                         </span>
                                         <span className="text-sm font-semibold text-muted-foreground">
                                             {plan.currency}
@@ -351,18 +367,27 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
                                     <div className="my-4 h-px w-full bg-border/60" />
 
                                     {/* Features */}
-                                    {plan.features && plan.features.length > 0 && (
-                                        <ul className="flex flex-1 flex-col gap-2">
-                                            {plan.features.map((f) => (
-                                                <li key={f} className="flex items-start gap-2 text-sm">
-                                                    <CheckCircle
-                                                        className={cn('mt-0.5 h-4 w-4 shrink-0', accent.icon)}
-                                                    />
-                                                    <span className="text-muted-foreground">{f}</span>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    )}
+                                    {plan.features &&
+                                        plan.features.length > 0 && (
+                                            <ul className="flex flex-1 flex-col gap-2">
+                                                {plan.features.map((f) => (
+                                                    <li
+                                                        key={f}
+                                                        className="flex items-start gap-2 text-sm"
+                                                    >
+                                                        <CheckCircle
+                                                            className={cn(
+                                                                'mt-0.5 h-4 w-4 shrink-0',
+                                                                accent.icon,
+                                                            )}
+                                                        />
+                                                        <span className="text-muted-foreground">
+                                                            {f}
+                                                        </span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        )}
 
                                     {/* CTA */}
                                     <div className="mt-5">
@@ -370,7 +395,10 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
                                             className={cn(
                                                 'flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold transition-all',
                                                 isFeatured
-                                                    ? cn('text-white shadow-md', accent.badge)
+                                                    ? cn(
+                                                          'text-white shadow-md',
+                                                          accent.badge,
+                                                      )
                                                     : 'bg-muted text-foreground group-hover:bg-primary group-hover:text-primary-foreground',
                                             )}
                                         >
@@ -393,7 +421,9 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
                         <div className="flex flex-col gap-2">
                             {payments.map((p) => {
                                 const cfg =
-                                    statusConfig[p.status as keyof typeof statusConfig] ?? statusConfig.pending;
+                                    statusConfig[
+                                        p.status as keyof typeof statusConfig
+                                    ] ?? statusConfig.pending;
                                 const Icon = cfg.icon;
                                 return (
                                     <div
@@ -406,25 +436,45 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
                                     >
                                         <div className="flex items-center gap-3">
                                             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/70 dark:bg-black/20">
-                                                <Icon className={cn('h-4 w-4', cfg.color)} />
+                                                <Icon
+                                                    className={cn(
+                                                        'h-4 w-4',
+                                                        cfg.color,
+                                                    )}
+                                                />
                                             </div>
                                             <div>
                                                 <p className="text-sm font-semibold">
-                                                    {Number(p.amount).toLocaleString()} {p.currency}
+                                                    {Number(
+                                                        p.amount,
+                                                    ).toLocaleString()}{' '}
+                                                    {p.currency}
                                                 </p>
                                                 <p className="mt-0.5 text-xs text-muted-foreground capitalize">
-                                                    {p.payment_method.replace('_', ' ')} ·{' '}
+                                                    {p.payment_method.replace(
+                                                        '_',
+                                                        ' ',
+                                                    )}{' '}
+                                                    ·{' '}
                                                     {p.paid_at
-                                                        ? new Date(p.paid_at).toLocaleDateString('en-RW', {
-                                                              day: 'numeric',
-                                                              month: 'short',
-                                                              year: 'numeric',
-                                                          })
+                                                        ? new Date(
+                                                              p.paid_at,
+                                                          ).toLocaleDateString(
+                                                              'en-RW',
+                                                              {
+                                                                  day: 'numeric',
+                                                                  month: 'short',
+                                                                  year: 'numeric',
+                                                              },
+                                                          )
                                                         : 'Pending confirmation'}
                                                 </p>
                                             </div>
                                         </div>
-                                        <Badge variant={cfg.variant} className="shrink-0 capitalize">
+                                        <Badge
+                                            variant={cfg.variant}
+                                            className="shrink-0 capitalize"
+                                        >
                                             {cfg.label}
                                         </Badge>
                                     </div>
@@ -451,7 +501,8 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
                                         Complete Your Payment
                                     </DialogTitle>
                                     <DialogDescription className="text-sm">
-                                        Enter your mobile money details to activate your plan.
+                                        Enter your mobile money details to
+                                        activate your plan.
                                     </DialogDescription>
                                 </DialogHeader>
 
@@ -461,14 +512,17 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
                                             className={cn(
                                                 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl',
                                                 'bg-gradient-to-br',
-                                                planAccent(selectedPlan.amount).gradient,
+                                                planAccent(selectedPlan.amount)
+                                                    .gradient,
                                             )}
                                         >
                                             <PlanIcon
                                                 amount={selectedPlan.amount}
                                                 className={cn(
                                                     'h-5 w-5',
-                                                    planAccent(selectedPlan.amount).icon,
+                                                    planAccent(
+                                                        selectedPlan.amount,
+                                                    ).icon,
                                                 )}
                                             />
                                         </div>
@@ -477,13 +531,15 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
                                                 {selectedPlan.name}
                                             </p>
                                             <p className="text-xs text-muted-foreground">
-                                                {selectedPlan.duration_label} access ·{' '}
-                                                {selectedPlan.currency}
+                                                {selectedPlan.duration_label}{' '}
+                                                access · {selectedPlan.currency}
                                             </p>
                                         </div>
                                         <div className="text-right">
-                                            <p className="text-lg font-extrabold tabular-nums text-foreground">
-                                                {Number(selectedPlan.amount).toLocaleString()}
+                                            <p className="text-lg font-extrabold text-foreground tabular-nums">
+                                                {Number(
+                                                    selectedPlan.amount,
+                                                ).toLocaleString()}
                                             </p>
                                             <p className="text-xs font-semibold text-muted-foreground">
                                                 {selectedPlan.currency}
@@ -491,21 +547,31 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
                                         </div>
                                     </div>
 
-                                    {selectedPlan.features && selectedPlan.features.length > 0 && (
-                                        <ul className="mt-4 grid gap-2 border-t pt-3">
-                                            {selectedPlan.features.map((f) => (
-                                                <li key={f} className="flex items-start gap-2 text-xs">
-                                                    <CheckCircle
-                                                        className={cn(
-                                                            'mt-0.5 h-3.5 w-3.5 shrink-0',
-                                                            planAccent(selectedPlan.amount).icon,
-                                                        )}
-                                                    />
-                                                    <span className="text-muted-foreground">{f}</span>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    )}
+                                    {selectedPlan.features &&
+                                        selectedPlan.features.length > 0 && (
+                                            <ul className="mt-4 grid gap-2 border-t pt-3">
+                                                {selectedPlan.features.map(
+                                                    (f) => (
+                                                        <li
+                                                            key={f}
+                                                            className="flex items-start gap-2 text-xs"
+                                                        >
+                                                            <CheckCircle
+                                                                className={cn(
+                                                                    'mt-0.5 h-3.5 w-3.5 shrink-0',
+                                                                    planAccent(
+                                                                        selectedPlan.amount,
+                                                                    ).icon,
+                                                                )}
+                                                            />
+                                                            <span className="text-muted-foreground">
+                                                                {f}
+                                                            </span>
+                                                        </li>
+                                                    ),
+                                                )}
+                                            </ul>
+                                        )}
                                 </div>
                             </div>
 
@@ -523,12 +589,18 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
                                                     type="button"
                                                     onClick={() => {
                                                         setMethod(m.id);
-                                                        setData('payment_method', m.id);
+                                                        setData(
+                                                            'payment_method',
+                                                            m.id,
+                                                        );
                                                     }}
                                                     className={cn(
                                                         'relative flex flex-col items-center gap-2 rounded-xl border-2 p-4 text-sm font-medium transition-all duration-200',
                                                         isActive
-                                                            ? cn('border-primary', m.bg)
+                                                            ? cn(
+                                                                  'border-primary',
+                                                                  m.bg,
+                                                              )
                                                             : 'border-border text-muted-foreground hover:border-border/80 hover:bg-muted/30',
                                                     )}
                                                 >
@@ -539,7 +611,9 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
                                                     <div
                                                         className={cn(
                                                             'flex h-12 w-12 items-center justify-center rounded-xl bg-white shadow-sm ring-1 transition-all',
-                                                            isActive ? 'ring-primary/30' : 'ring-border/40',
+                                                            isActive
+                                                                ? 'ring-primary/30'
+                                                                : 'ring-border/40',
                                                         )}
                                                     >
                                                         <img
@@ -553,7 +627,9 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
                                                     <span
                                                         className={cn(
                                                             'text-center text-[11px] leading-tight font-semibold',
-                                                            isActive ? m.textActive : 'text-muted-foreground',
+                                                            isActive
+                                                                ? m.textActive
+                                                                : 'text-muted-foreground',
                                                         )}
                                                     >
                                                         {m.label}
@@ -564,7 +640,10 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
                                     </div>
                                 </div>
 
-                                <form onSubmit={handleSubmit} className="space-y-4">
+                                <form
+                                    onSubmit={handleSubmit}
+                                    className="space-y-4"
+                                >
                                     <div className="space-y-2">
                                         <Label
                                             htmlFor="phone"
@@ -577,12 +656,17 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
                                             id="phone"
                                             type="tel"
                                             inputMode="numeric"
-                                            placeholder={selectedMethod.placeholder}
+                                            placeholder={
+                                                selectedMethod.placeholder
+                                            }
                                             value={data.phone}
-                                            onChange={(e) => setData('phone', e.target.value)}
+                                            onChange={(e) =>
+                                                setData('phone', e.target.value)
+                                            }
                                             className={cn(
                                                 'h-12 text-base',
-                                                errors.phone && 'border-red-400 focus-visible:ring-red-300',
+                                                errors.phone &&
+                                                    'border-red-400 focus-visible:ring-red-300',
                                             )}
                                             autoFocus
                                         />
@@ -599,10 +683,14 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
                                     {data.phone && (
                                         <div className="rounded-xl border border-border/60 bg-muted/60 px-4 py-3 text-sm text-muted-foreground">
                                             A push notification will be sent to{' '}
-                                            <span className="font-semibold text-foreground">{data.phone}</span>{' '}
+                                            <span className="font-semibold text-foreground">
+                                                {data.phone}
+                                            </span>{' '}
                                             requesting confirmation of{' '}
                                             <span className="font-semibold text-foreground">
-                                                {Number(selectedPlan.amount).toLocaleString()}{' '}
+                                                {Number(
+                                                    selectedPlan.amount,
+                                                ).toLocaleString()}{' '}
                                                 {selectedPlan.currency}
                                             </span>
                                             .
@@ -616,12 +704,16 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
                                     >
                                         {processing ? (
                                             <>
-                                                <Spinner className="h-4 w-4" /> Processing payment…
+                                                <Spinner className="h-4 w-4" />{' '}
+                                                Processing payment…
                                             </>
                                         ) : (
                                             <>
                                                 <CreditCard className="h-4 w-4" />
-                                                Pay {Number(selectedPlan.amount).toLocaleString()}{' '}
+                                                Pay{' '}
+                                                {Number(
+                                                    selectedPlan.amount,
+                                                ).toLocaleString()}{' '}
                                                 {selectedPlan.currency}
                                                 <ChevronRight className="h-4 w-4" />
                                             </>
@@ -630,7 +722,8 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
 
                                     <div className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
                                         <Shield className="h-3.5 w-3.5" />
-                                        Payments are secure and processed by ITEC
+                                        Payments are secure and processed by
+                                        ITEC
                                     </div>
                                 </form>
                             </div>

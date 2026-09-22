@@ -25,7 +25,7 @@ import type { NavItem } from '@/types';
 
 const studentNavItems: NavItem[] = [
     { title: 'Dashboard', href: '/student/dashboard', icon: LayoutGrid },
-    { title: 'Access / Pay', href: '/student/payment', icon: CreditCard },
+    { title: 'Pricing Plans', href: '/student/payment', icon: CreditCard },
 ];
 
 const adminNavItems: NavItem[] = [
