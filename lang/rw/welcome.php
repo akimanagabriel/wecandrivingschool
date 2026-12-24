@@ -17,27 +17,27 @@ return [
     ],
     'slides' => [
         'rules' => [
-            'alt' => 'Imodoka y\'umweru mu muhanda wo mu mujyi',
+            'alt' => 'Imodoka y\'ishuri y\'umweru',
             'title' => 'Menya neza amategeko y\'umuhanda',
             'subtitle' => 'Amasomo yuzuye y\'amategeko n\'imyitozo yo gutwara',
         ],
         'first_time' => [
-            'alt' => 'Imodoka ya kera urebeye ku ruhande',
+            'alt' => 'Imodoka y\'ishuri y\'ubururu',
             'title' => 'Tsinda ikizamini ku nshuro ya mbere',
             'subtitle' => 'Abigisha b\'inzobere bafite abanyeshuri benshi batsinda',
         ],
         'confidence' => [
-            'alt' => 'Imodoka ya siporo itukura mu muhanda',
+            'alt' => 'Imodoka y\'ishuri y\'icyatsi',
             'title' => 'Iga gutwara wifitiye icyizere',
             'subtitle' => 'Amasomo yo gutwara y\'umwuga ajyanye n\'umuvuduko wawe wo kwiga',
         ],
         'vehicles' => [
-            'alt' => 'Imodoka ihenze mu muhanda',
+            'alt' => 'Imodoka y\'ishuri itukura',
             'title' => 'Imodoka zitekanye kandi zorohereza',
             'subtitle' => 'Imodoka zigezweho zifite feri n\'ambureyaje ku mpande zombi ku bw\'umutekano',
         ],
         'scheduling' => [
-            'alt' => 'Imodoka igenda mu muhanda wo mu misozi',
+            'alt' => 'Imodoka y\'ishuri y\'ikijuju',
             'title' => 'Gahunda ijyanye n\'umwanya wawe',
             'subtitle' => 'Fata gahunda y\'amasomo ijyanye n\'akazi kawe ka buri munsi',
         ],
@@ -60,21 +60,21 @@ return [
         'title' => 'Igira mu modoka zigezweho kandi zitekanye',
         'description' => 'Imodoka zacu zose zifite feri n\'ambureyaje ku mpande zombi kugira ngo ugire umutekano usesuye mu gihe wiga.',
         'features' => 'Feri ebyiri • AC • GPS',
-        'sedan' => [
-            'alt' => 'Imodoka nto igezweho',
-            'label' => 'Sedan',
+        'white' => [
+            'alt' => 'Imodoka y\'ishuri y\'umweru',
+            'label' => 'Umweru',
         ],
-        'suv' => [
-            'alt' => 'Imodoka ya SUV mu muhanda',
-            'label' => 'SUV',
+        'silver' => [
+            'alt' => 'Imodoka y\'ishuri y\'ikijuju',
+            'label' => 'Ikijuju',
         ],
-        'classic' => [
-            'alt' => 'Imodoka ya kera',
-            'label' => 'Iza kera',
+        'blue' => [
+            'alt' => 'Imodoka y\'ishuri y\'ubururu',
+            'label' => 'Ubururu',
         ],
-        'electric' => [
-            'alt' => 'Imodoka ikoresha amashanyarazi',
-            'label' => 'Iz\'amashanyarazi',
+        'red' => [
+            'alt' => 'Imodoka y\'ishuri itukura',
+            'label' => 'Umutuku',
         ],
     ],
     'stats' => [

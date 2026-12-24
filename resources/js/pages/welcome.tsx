@@ -30,7 +30,6 @@ import {
     ArrowRight,
     MapPin as MapPinIcon,
     CarFront,
-    Truck,
 } from 'lucide-react';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { useTranslation } from '@/hooks/use-translation';
@@ -44,7 +43,7 @@ interface WelcomeProps {
     publicQuizUrl?: string;
 }
 
-// ── Car images from Unsplash (free to use) ──
+// ── Branded school cars shown in the hero slider ──
 const carImages: {
     id: number;
     url: string;
@@ -54,35 +53,35 @@ const carImages: {
 }[] = [
     {
         id: 2,
-        url: 'https://images.unsplash.com/photo-1580273916550-e323be2ae537?w=1200&q=80',
+        url: '/images/cars/white.webp',
         altKey: 'welcome.slides.rules.alt',
         titleKey: 'welcome.slides.rules.title',
         subtitleKey: 'welcome.slides.rules.subtitle',
     },
     {
         id: 3,
-        url: 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=1200&q=80',
+        url: '/images/cars/blue.webp',
         altKey: 'welcome.slides.first_time.alt',
         titleKey: 'welcome.slides.first_time.title',
         subtitleKey: 'welcome.slides.first_time.subtitle',
     },
     {
         id: 1,
-        url: 'https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=1200&q=80',
+        url: '/images/cars/green.webp',
         altKey: 'welcome.slides.confidence.alt',
         titleKey: 'welcome.slides.confidence.title',
         subtitleKey: 'welcome.slides.confidence.subtitle',
     },
     {
         id: 4,
-        url: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1200&q=80',
+        url: '/images/cars/red.webp',
         altKey: 'welcome.slides.vehicles.alt',
         titleKey: 'welcome.slides.vehicles.title',
         subtitleKey: 'welcome.slides.vehicles.subtitle',
     },
     {
         id: 5,
-        url: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=1200&q=80',
+        url: '/images/cars/silver-auto-ecole.webp',
         altKey: 'welcome.slides.scheduling.alt',
         titleKey: 'welcome.slides.scheduling.title',
         subtitleKey: 'welcome.slides.scheduling.subtitle',
@@ -99,31 +98,31 @@ const galleryCars: {
 }[] = [
     {
         id: 1,
-        url: 'https://images.unsplash.com/photo-1550355291-bbee04a92027?w=600&q=80',
-        altKey: 'welcome.fleet.sedan.alt',
-        labelKey: 'welcome.fleet.sedan.label',
+        url: '/images/cars/white-auto-ecole.webp',
+        altKey: 'welcome.fleet.white.alt',
+        labelKey: 'welcome.fleet.white.label',
         icon: CarFront,
     },
     {
         id: 2,
-        url: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=600&q=80',
-        altKey: 'welcome.fleet.suv.alt',
-        labelKey: 'welcome.fleet.suv.label',
-        icon: Truck,
-    },
-    {
-        id: 3,
-        url: 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=600&q=80',
-        altKey: 'welcome.fleet.classic.alt',
-        labelKey: 'welcome.fleet.classic.label',
+        url: '/images/cars/silver.webp',
+        altKey: 'welcome.fleet.silver.alt',
+        labelKey: 'welcome.fleet.silver.label',
         icon: Car,
     },
     {
+        id: 3,
+        url: '/images/cars/blue.webp',
+        altKey: 'welcome.fleet.blue.alt',
+        labelKey: 'welcome.fleet.blue.label',
+        icon: CarFront,
+    },
+    {
         id: 4,
-        url: 'https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=600&q=80',
-        altKey: 'welcome.fleet.electric.alt',
-        labelKey: 'welcome.fleet.electric.label',
-        icon: Zap,
+        url: '/images/cars/red.webp',
+        altKey: 'welcome.fleet.red.alt',
+        labelKey: 'welcome.fleet.red.label',
+        icon: Car,
     },
 ];
 
@@ -523,7 +522,7 @@ export default function Welcome({
 
                 {/* ── HERO with Car Slider ── */}
                 <section className="relative overflow-hidden bg-[#0F1C35]">
-                    <div className="relative h-[600px] md:h-[700px] lg:h-[800px]">
+                    <div className="relative h-[820px] md:h-[900px] lg:h-[700px] xl:h-[800px]">
                         {carImages.map((image, index) => (
                             <div
                                 key={image.id}
@@ -533,19 +532,18 @@ export default function Welcome({
                                         : 'scale-105 opacity-0'
                                 }`}
                             >
-                                <div
-                                    className="absolute inset-0 bg-cover bg-center"
-                                    style={{
-                                        backgroundImage: `url(${image.url})`,
-                                        backgroundPosition: 'center 30%',
-                                    }}
-                                >
-                                    <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-transparent" />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                                </div>
+                                <div className="absolute inset-0 bg-gradient-to-br from-[#0F1C35] via-[#1B2A4A] to-[#2C4170]" />
 
                                 <div className="relative z-10 flex h-full items-center">
-                                    <div className="mx-auto w-full max-w-7xl px-6">
+                                    <div className="mx-auto grid w-full max-w-7xl items-center gap-6 px-6 pt-6 pb-20 lg:grid-cols-2 lg:px-16 lg:pt-0">
+                                        <div className="relative flex justify-center lg:order-2">
+                                            <div className="absolute inset-0 rounded-full bg-[#F5C518]/15 blur-3xl" />
+                                            <img
+                                                src={image.url}
+                                                alt={t(image.altKey)}
+                                                className="relative max-h-[220px] w-full object-contain drop-shadow-2xl md:max-h-[340px] lg:max-h-[520px]"
+                                            />
+                                        </div>
                                         <div className="max-w-2xl">
                                             <h1 className="mb-4 text-4xl font-extrabold tracking-tight text-white md:text-5xl lg:text-6xl">
                                                 {t(image.titleKey)}
@@ -553,7 +551,7 @@ export default function Welcome({
                                             <p className="mb-8 text-lg font-medium text-white/70 md:text-xl">
                                                 {t(image.subtitleKey)}
                                             </p>
-                                            <div className="flex flex-col gap-4 sm:flex-row">
+                                            <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap">
                                                 {/* ── START PRACTICING BUTTON ── */}
                                                 {auth?.user ? (
                                                     <Link href={dashboard()}>
@@ -617,7 +615,7 @@ export default function Welcome({
                         ))}
 
                         {/* ── Carousel Controls ── */}
-                        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-between px-4">
+                        <div className="pointer-events-none absolute inset-0 z-20 flex items-start justify-between px-2 pt-[115px] md:pt-[180px] lg:items-center lg:px-4 lg:pt-0">
                             <button
                                 onClick={prevSlide}
                                 className="pointer-events-auto rounded-full bg-black/50 p-3 text-white backdrop-blur-sm transition hover:scale-110 hover:bg-black/70"
@@ -698,7 +696,7 @@ export default function Welcome({
                                         <img
                                             src={car.url}
                                             alt={t(car.altKey)}
-                                            className="h-64 w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                                            className="h-64 w-full bg-gradient-to-br from-[#1B2A4A] to-[#3B5284] object-contain p-4 transition-transform duration-500 group-hover:scale-110"
                                             loading="lazy"
                                         />
                                         <div className="overlay absolute inset-0 flex items-end bg-gradient-to-t from-black/70 via-black/20 to-transparent p-6">

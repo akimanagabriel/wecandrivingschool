@@ -17,27 +17,27 @@ return [
     ],
     'slides' => [
         'rules' => [
-            'alt' => 'White car on city street',
+            'alt' => 'White driving school car',
             'title' => 'Master the Road Rules',
             'subtitle' => 'Comprehensive theory and practical training',
         ],
         'first_time' => [
-            'alt' => 'Classic car side view',
+            'alt' => 'Blue driving school car',
             'title' => 'Pass Your Test First Time',
             'subtitle' => 'Expert instructors with proven success rates',
         ],
         'confidence' => [
-            'alt' => 'Red sports car on road',
+            'alt' => 'Green driving school car',
             'title' => 'Learn to Drive with Confidence',
             'subtitle' => 'Professional driving lessons tailored to your pace',
         ],
         'vehicles' => [
-            'alt' => 'Luxury car on road',
+            'alt' => 'Red driving school car',
             'title' => 'Safe & Comfortable Vehicles',
             'subtitle' => 'Modern cars with dual controls for safety',
         ],
         'scheduling' => [
-            'alt' => 'Car driving on mountain road',
+            'alt' => 'Silver driving school car',
             'title' => 'Flexible Scheduling',
             'subtitle' => 'Book lessons that fit your busy lifestyle',
         ],
@@ -60,21 +60,21 @@ return [
         'title' => 'Learn in Modern, Safe Vehicles',
         'description' => 'All our cars are equipped with dual controls for maximum safety during your lessons.',
         'features' => 'Dual controls • AC • GPS tracking',
-        'sedan' => [
-            'alt' => 'Modern sedan',
-            'label' => 'Sedan',
+        'white' => [
+            'alt' => 'White driving school car',
+            'label' => 'White',
         ],
-        'suv' => [
-            'alt' => 'SUV on road',
-            'label' => 'SUV',
+        'silver' => [
+            'alt' => 'Silver driving school car',
+            'label' => 'Silver',
         ],
-        'classic' => [
-            'alt' => 'Classic car',
-            'label' => 'Classic',
+        'blue' => [
+            'alt' => 'Blue driving school car',
+            'label' => 'Blue',
         ],
-        'electric' => [
-            'alt' => 'Electric car',
-            'label' => 'Electric',
+        'red' => [
+            'alt' => 'Red driving school car',
+            'label' => 'Red',
         ],
     ],
     'stats' => [
