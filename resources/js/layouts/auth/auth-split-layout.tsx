@@ -31,7 +31,9 @@ export default function AuthSplitLayout({
                 <div className="relative z-10 max-w-xl space-y-8 motion-safe:animate-in motion-safe:delay-150 motion-safe:duration-700 motion-safe:fill-mode-both motion-safe:fade-in motion-safe:slide-in-from-bottom-4">
                     <h1 className="text-4xl leading-tight font-bold">
                         {t('auth.layout.headline')}{' '}
-                        <span className="text-[#f5b942]">{t('auth.layout.headline_highlight')}</span>
+                        <span className="text-[#f5b942]">
+                            {t('auth.layout.headline_highlight')}
+                        </span>
                     </h1>
 
                     <p className="text-base text-slate-300">

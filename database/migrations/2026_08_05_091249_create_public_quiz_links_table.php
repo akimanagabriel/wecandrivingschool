@@ -1,7 +1,8 @@
 <?php
+
 /**
  * Public Quiz Link Migration - Single Reusable Link (Simplest)
- * 
+ *
  * This migration creates tables for a single public quiz link.
  * All logic is handled in the controller, no unique constraints.
  */
@@ -10,7 +11,8 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     public function up(): void
     {
         // ─── Table 1: Single Public Quiz Link ──────────────────────────────

@@ -31,7 +31,9 @@ export default function ResetPassword({ token, email }: Props) {
                 {({ processing, errors }) => (
                     <div className="grid gap-6">
                         <div className="grid gap-2">
-                            <Label htmlFor="email">{t('auth.fields.email')}</Label>
+                            <Label htmlFor="email">
+                                {t('auth.fields.email')}
+                            </Label>
                             <Input
                                 id="email"
                                 type="email"
@@ -48,7 +50,9 @@ export default function ResetPassword({ token, email }: Props) {
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="password">{t('auth.fields.password')}</Label>
+                            <Label htmlFor="password">
+                                {t('auth.fields.password')}
+                            </Label>
                             <PasswordInput
                                 id="password"
                                 name="password"

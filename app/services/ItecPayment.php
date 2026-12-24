@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Log;
 class ItecPayment
 {
     private string $key;
+
     private string $url;
 
     public function __construct()
@@ -28,8 +29,8 @@ class ItecPayment
         try {
             return Http::timeout(60)->post("{$this->url}/api/pay", [
                 'amount' => $amount,
-                'phone'  => $phone,
-                'key'    => $this->key,
+                'phone' => $phone,
+                'key' => $this->key,
             ]);
         } catch (\Exception $e) {
             Log::error('ItecPayment::pay failed', ['phone' => $phone, 'amount' => $amount, 'error' => $e->getMessage()]);
@@ -43,8 +44,8 @@ class ItecPayment
         try {
             return Http::timeout(60)->post("{$this->url}/api/transfer", [
                 'amount' => $amount,
-                'phone'  => $phone,
-                'key'    => $this->key,
+                'phone' => $phone,
+                'key' => $this->key,
             ]);
         } catch (\Exception $e) {
             Log::error('ItecPayment::cashOut failed', ['phone' => $phone, 'amount' => $amount, 'error' => $e->getMessage()]);
@@ -55,19 +56,22 @@ class ItecPayment
     /** Extract transaction ID from a successful response, or null. */
     public function extractTransactionId(Response $response): ?string
     {
-        if (! $response->successful()) return null;
+        if (! $response->successful()) {
+            return null;
+        }
         $body = $response->json();
         if (isset($body['status']) && (int) $body['status'] === 200) {
             return $body['data']['transID'] ?? $body['data']['ref'] ?? null;
         }
+
         return null;
     }
 
     /** Extract human-readable error message from a failed response. */
-    
     public function extractErrorMessage(Response $response): string
     {
         $body = $response->json();
+
         return $body['data']['message'] ?? $body['message'] ?? __('messages.errors.payment_failed');
     }
 }

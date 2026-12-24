@@ -11,6 +11,9 @@ import {
     Trophy,
     XCircle,
 } from 'lucide-react';
+import SubscriptionCountdown, {
+    type Subscription,
+} from '@/components/subscription-countdown';
 import Heading from '@/components/heading';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -21,10 +24,9 @@ import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem } from '@/types';
 import type { RecentAttempt, WeCanPageProps } from '@/types/wecan';
 
-
-
 type Props = WeCanPageProps<{
     hasAccess: boolean;
+    subscription: Subscription | null;
     passRate: number;
     totalAttempts: number;
     bestScore: number;
@@ -34,6 +36,7 @@ type Props = WeCanPageProps<{
 
 export default function StudentDashboard({
     hasAccess,
+    subscription,
     passRate,
     totalAttempts,
     bestScore,
@@ -44,7 +47,10 @@ export default function StudentDashboard({
     const { t, formatDate } = useTranslation();
 
     const breadcrumbs: BreadcrumbItem[] = [
-        { title: t('student.dashboard.breadcrumb'), href: '/student/dashboard' },
+        {
+            title: t('student.dashboard.breadcrumb'),
+            href: '/student/dashboard',
+        },
     ];
 
     const stats = [
@@ -97,6 +103,10 @@ export default function StudentDashboard({
                     </Alert>
                 )}
 
+                {subscription && (
+                    <SubscriptionCountdown subscription={subscription} />
+                )}
+
                 {/* Active quiz banner */}
                 {activeAttempt && (
                     <Card className="border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-950/30">
@@ -118,7 +128,8 @@ export default function StudentDashboard({
                                     router.visit(`/quiz/${activeAttempt.id}`)
                                 }
                             >
-                                <Play className="mr-1 h-3.5 w-3.5" /> {t('student.dashboard.resume')}
+                                <Play className="mr-1 h-3.5 w-3.5" />{' '}
+                                {t('student.dashboard.resume')}
                             </Button>
                         </CardContent>
                     </Card>
@@ -161,7 +172,8 @@ export default function StudentDashboard({
                                 className="shrink-0 font-bold"
                                 onClick={() => router.post('/quiz/start')}
                             >
-                                <Play className="mr-2 h-4 w-4" /> {t('student.dashboard.start')}
+                                <Play className="mr-2 h-4 w-4" />{' '}
+                                {t('student.dashboard.start')}
                             </Button>
                         </CardContent>
                     </Card>
@@ -171,7 +183,9 @@ export default function StudentDashboard({
                 {recentAttempts.length > 0 && (
                     <Card>
                         <CardHeader>
-                            <CardTitle>{t('student.dashboard.recent')}</CardTitle>
+                            <CardTitle>
+                                {t('student.dashboard.recent')}
+                            </CardTitle>
                         </CardHeader>
                         <CardContent className="p-0">
                             <div className="divide-y">
@@ -188,7 +202,9 @@ export default function StudentDashboard({
                                             )}
                                             <div>
                                                 <p className="text-sm font-medium">
-                                                    {t('student.dashboard.score')}{' '}
+                                                    {t(
+                                                        'student.dashboard.score',
+                                                    )}{' '}
                                                     <span
                                                         className={
                                                             a.is_passed
@@ -207,15 +223,23 @@ export default function StudentDashboard({
                                                         className="ml-2 text-[10px]"
                                                     >
                                                         {a.is_passed
-                                                            ? t('student.dashboard.pass')
-                                                            : t('student.dashboard.fail')}
+                                                            ? t(
+                                                                  'student.dashboard.pass',
+                                                              )
+                                                            : t(
+                                                                  'student.dashboard.fail',
+                                                              )}
                                                     </Badge>
                                                 </p>
                                                 <p className="text-xs text-muted-foreground">
-                                                    {t('student.dashboard.correct', {
-                                                        correct: a.correct_answers,
-                                                        total: a.total_questions,
-                                                    })}
+                                                    {t(
+                                                        'student.dashboard.correct',
+                                                        {
+                                                            correct:
+                                                                a.correct_answers,
+                                                            total: a.total_questions,
+                                                        },
+                                                    )}
                                                     {a.started_at
                                                         ? ` · ${formatDate(a.started_at)}`
                                                         : ''}
@@ -242,7 +266,7 @@ export default function StudentDashboard({
                     </Card>
                 )}
 
-                {recentAttempts.length === 0 && hasAccess && (
+                {recentAttempts.length === 0 && (
                     <Card>
                         <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
                             <BookOpen className="h-10 w-10 text-muted-foreground/40" />

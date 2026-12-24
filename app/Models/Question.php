@@ -43,7 +43,7 @@ class Question extends Model
 
     public function getImageUrlAttribute(): ?string
     {
-        if (!$this->image_path) {
+        if (! $this->image_path) {
             return null;
         }
 
@@ -52,14 +52,14 @@ class Question extends Model
         }
 
         if (str_starts_with($this->image_path, 'storage/')) {
-            return '/' . $this->image_path;
+            return '/'.$this->image_path;
         }
 
         if (str_starts_with($this->image_path, '/')) {
             return $this->image_path;
         }
 
-        return '/storage/' . $this->image_path;
+        return '/storage/'.$this->image_path;
     }
 
     public function failRate(): float

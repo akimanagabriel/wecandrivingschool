@@ -4,36 +4,31 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Payment;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
-
-
-use App\Services\PaypackService;
-
-use Barryvdh\DomPDF\Facade\Pdf;
 
 class PaymentController extends Controller
 {
     public function index(Request $request): Response
     {
         $payments = Payment::with('user')
-            ->when($request->status, fn($q) => $q->where('status', $request->status))
-            ->when($request->input("method"), fn($q) => $q->where('payment_method', $request->input("method")))
-            ->when($request->search, fn($q) => $q->whereHas('user', fn($u) =>
-                $u->where('name', 'like', "%{$request->search}%")
-                    ->orWhere('email', 'like', "%{$request->search}%")))
+            ->when($request->status, fn ($q) => $q->where('status', $request->status))
+            ->when($request->input('method'), fn ($q) => $q->where('payment_method', $request->input('method')))
+            ->when($request->search, fn ($q) => $q->whereHas('user', fn ($u) => $u->where('name', 'like', "%{$request->search}%")
+                ->orWhere('email', 'like', "%{$request->search}%")))
             ->latest()
             ->paginate(20)
             ->withQueryString()
-            ->through(fn($p) => [
+            ->through(fn ($p) => [
                 'id' => $p->id,
                 'user_name' => $p->user->name,
                 'user_email' => $p->user->email,
                 'amount' => $p->amount,
                 'currency' => $p->currency,
-                'payment_method' => $p->payment_method,
+                'payment_method' => $p->shownMethod(),
                 'status' => $p->status,
                 'transaction_id' => $p->transaction_id,
                 'paid_at' => $p->paid_at,
@@ -63,36 +58,34 @@ class PaymentController extends Controller
         $hasOtherActive = $user->payments()
             ->where('id', '!=', $payment->id)
             ->where('status', 'completed')
-            ->where(fn($q) => $q->whereNull('access_expires_at')->orWhere('access_expires_at', '>', now()))
+            ->where(fn ($q) => $q->whereNull('access_expires_at')->orWhere('access_expires_at', '>', now()))
             ->exists();
 
-        if (!$hasOtherActive) {
+        if (! $hasOtherActive) {
             $user->update(['has_paid_access' => false]);
         }
 
         return back()->with('success', __('messages.success.payment_refunded'));
     }
 
-
     public function report(Request $request)
     {
         $query = Payment::with('user')
-            ->when($request->status, fn($q) => $q->where('status', $request->status))
-            ->when($request->input("method"), fn($q) => $q->where('payment_method', $request->input("method")))
-            ->when($request->search, fn($q) => $q->whereHas('user', fn($u) =>
-                $u->where('name', 'like', "%{$request->search}%")
-                    ->orWhere('email', 'like', "%{$request->search}%")))
+            ->when($request->status, fn ($q) => $q->where('status', $request->status))
+            ->when($request->input('method'), fn ($q) => $q->where('payment_method', $request->input('method')))
+            ->when($request->search, fn ($q) => $q->whereHas('user', fn ($u) => $u->where('name', 'like', "%{$request->search}%")
+                ->orWhere('email', 'like', "%{$request->search}%")))
             ->latest();
 
         // For PDF, get all records without pagination
-        $payments = $query->get()->map(fn($p) => [
+        $payments = $query->get()->map(fn ($p) => [
             'id' => $p->id,
             'user_name' => $p->user->name,
             'user_email' => $p->user->email,
             'plan_name' => $p->metadata['plan_name'] ?? __('billing.report.unknown_plan'),
             'amount' => $p->amount,
             'currency' => $p->currency,
-            'payment_method' => $p->payment_method,
+            'payment_method' => $p->shownMethod(),
             'status' => $p->status,
             'transaction_id' => $p->transaction_id,
             'paid_at' => $p->paid_at,
@@ -104,16 +97,12 @@ class PaymentController extends Controller
             'failed' => (clone $query)->where('status', 'failed')->sum('amount'),
         ];
 
-
         $pdf = Pdf::loadView('admin.payments-report', [
             'payments' => $payments,
             'totals' => $totals,
             'filters' => $request->only(['search', 'status', 'method']),
         ]);
 
-        return $pdf->stream('payments-report-' . now()->format('Y-m-d') . '.pdf');
+        return $pdf->stream('payments-report-'.now()->format('Y-m-d').'.pdf');
     }
-
-
-
 }

@@ -1,5 +1,6 @@
 import { Head, router } from '@inertiajs/react';
 import { ArrowLeft, CheckCircle, XCircle } from 'lucide-react';
+import AccessDialog from '@/components/access-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -52,6 +53,7 @@ const methodLabels: Record<string, TranslationKey> = {
     mtn_momo: 'admin.methods.mtn_momo',
     airtel_money: 'admin.methods.airtel_money',
     cash: 'admin.methods.cash',
+    admin_grant: 'admin.methods.admin_grant',
 };
 
 const roleLabels: Record<string, TranslationKey> = {
@@ -69,7 +71,9 @@ export default function UserShow({ user, attempts, payments }: Props) {
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title={t('admin.user_show.head_title', { name: user.name })} />
+            <Head
+                title={t('admin.user_show.head_title', { name: user.name })}
+            />
             <div className="flex flex-col gap-6 p-4 md:p-6">
                 <Button
                     variant="ghost"
@@ -77,7 +81,8 @@ export default function UserShow({ user, attempts, payments }: Props) {
                     className="self-start"
                     onClick={() => router.visit('/admin/users')}
                 >
-                    <ArrowLeft className="mr-1.5 h-4 w-4" /> {t('admin.user_show.back')}
+                    <ArrowLeft className="mr-1.5 h-4 w-4" />{' '}
+                    {t('admin.user_show.back')}
                 </Button>
 
                 <Card>
@@ -150,22 +155,19 @@ export default function UserShow({ user, attempts, payments }: Props) {
                         </div>
 
                         <div className="mt-4">
-                            <Button
-                                variant={
-                                    user.has_access ? 'outline' : 'default'
-                                }
-                                size="sm"
-                                className="w-full"
-                                onClick={() =>
-                                    router.post(
-                                        `/admin/users/${user.id}/toggle-access`,
-                                    )
-                                }
-                            >
-                                {user.has_access
-                                    ? t('admin.user_show.revoke')
-                                    : t('admin.user_show.grant')}
-                            </Button>
+                            <AccessDialog user={user}>
+                                <Button
+                                    variant={
+                                        user.has_access ? 'outline' : 'default'
+                                    }
+                                    size="sm"
+                                    className="w-full"
+                                >
+                                    {user.has_access
+                                        ? t('admin.access.manage')
+                                        : t('admin.user_show.grant')}
+                                </Button>
+                            </AccessDialog>
                         </div>
                     </CardContent>
                 </Card>
@@ -202,8 +204,12 @@ export default function UserShow({ user, attempts, payments }: Props) {
                                                         className="ml-2 text-[10px]"
                                                     >
                                                         {a.is_passed
-                                                            ? t('admin.user_show.pass')
-                                                            : t('admin.user_show.fail')}
+                                                            ? t(
+                                                                  'admin.user_show.pass',
+                                                              )
+                                                            : t(
+                                                                  'admin.user_show.fail',
+                                                              )}
                                                     </Badge>
                                                 </p>
                                                 <p className="text-xs text-muted-foreground">
@@ -257,7 +263,11 @@ export default function UserShow({ user, attempts, payments }: Props) {
                                             </p>
                                             <p className="text-xs text-muted-foreground capitalize">
                                                 {methodLabels[p.payment_method]
-                                                    ? t(methodLabels[p.payment_method])
+                                                    ? t(
+                                                          methodLabels[
+                                                              p.payment_method
+                                                          ],
+                                                      )
                                                     : p.payment_method.replace(
                                                           '_',
                                                           ' ',
@@ -265,7 +275,9 @@ export default function UserShow({ user, attempts, payments }: Props) {
                                                 ·{' '}
                                                 {p.paid_at
                                                     ? formatDate(p.paid_at)
-                                                    : t('admin.user_show.pending')}
+                                                    : t(
+                                                          'admin.user_show.pending',
+                                                      )}
                                             </p>
                                         </div>
                                         <Badge

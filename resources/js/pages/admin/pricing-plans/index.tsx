@@ -1,4 +1,3 @@
-/* eslint-disable import/order */
 import { useTranslation } from '@/hooks/use-translation';
 import { useState } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
@@ -21,7 +20,6 @@ import {
 import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -29,7 +27,6 @@ import AppLayout from '@/layouts/app-layout';
 import { cn } from '@/lib/utils';
 import type { BreadcrumbItem } from '@/types';
 import type { PricingPlan, WeCanPageProps } from '@/types/wecan';
-
 
 type Props = WeCanPageProps<{ plans: PricingPlan[] }>;
 
@@ -169,8 +166,7 @@ export default function PricingPlansIndex({ plans }: Props) {
     const [editingPlan, setEditingPlan] = useState<PricingPlan | null>(null);
     const [showForm, setShowForm] = useState(false);
 
-    const { data, setData, post, put, processing, errors, reset } =
-        useForm(emptyForm);
+    const { data, setData, processing, errors, reset } = useForm(emptyForm);
 
     const openCreate = () => {
         reset();
@@ -348,8 +344,8 @@ export default function PricingPlansIndex({ plans }: Props) {
                                         className="capitalize"
                                     >
                                         {plan.is_active
-                                                ? t('billing.plans.active')
-                                                : t('billing.plans.inactive')}
+                                            ? t('billing.plans.active')
+                                            : t('billing.plans.inactive')}
                                     </Badge>
                                 </div>
 
@@ -373,7 +369,9 @@ export default function PricingPlansIndex({ plans }: Props) {
                                         {plan.features.length > 4 && (
                                             <li className="pl-4 text-xs text-muted-foreground">
                                                 {t('billing.plans.more', {
-                                                    count: plan.features.length - 4,
+                                                    count:
+                                                        plan.features.length -
+                                                        4,
                                                 })}
                                             </li>
                                         )}
@@ -397,8 +395,8 @@ export default function PricingPlansIndex({ plans }: Props) {
                                             <ToggleLeft className="h-4 w-4" />
                                         )}
                                         {plan.is_active
-                                                ? t('billing.plans.active')
-                                                : t('billing.plans.inactive')}
+                                            ? t('billing.plans.active')
+                                            : t('billing.plans.inactive')}
                                     </button>
                                     <div className="ml-auto flex items-center gap-1">
                                         <Button
@@ -432,8 +430,12 @@ export default function PricingPlansIndex({ plans }: Props) {
                             <Plus className="h-5 w-5" />
                         </div>
                         <div className="text-center">
-                            <p className="text-sm font-semibold">{t('billing.plans.add_new')}</p>
-                            <p className="mt-0.5 text-xs">{t('billing.plans.add_new_hint')}</p>
+                            <p className="text-sm font-semibold">
+                                {t('billing.plans.add_new')}
+                            </p>
+                            <p className="mt-0.5 text-xs">
+                                {t('billing.plans.add_new_hint')}
+                            </p>
                         </div>
                     </button>
                 </div>
@@ -460,7 +462,9 @@ export default function PricingPlansIndex({ plans }: Props) {
                                 </h2>
                                 <p className="mt-0.5 text-xs text-muted-foreground">
                                     {editingPlan
-                                        ? t('billing.plans.editing', { name: editingPlan.name })
+                                        ? t('billing.plans.editing', {
+                                              name: editingPlan.name,
+                                          })
                                         : t('billing.plans.fill_details')}
                                 </p>
                             </div>
@@ -477,7 +481,8 @@ export default function PricingPlansIndex({ plans }: Props) {
                             {!editingPlan && (
                                 <div>
                                     <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-                                        <Tag className="h-3.5 w-3.5" /> {t('billing.plans.quick_presets')}
+                                        <Tag className="h-3.5 w-3.5" />{' '}
+                                        {t('billing.plans.quick_presets')}
                                     </p>
                                     <div className="flex flex-wrap gap-1.5">
                                         {PRESETS.map((p) => (
@@ -500,10 +505,14 @@ export default function PricingPlansIndex({ plans }: Props) {
                                     <Label
                                         htmlFor="name"
                                         className="text-xs font-semibold"
-                                    >{t('billing.plans.name')}</Label>
+                                    >
+                                        {t('billing.plans.name')}
+                                    </Label>
                                     <Input
                                         id="name"
-                                        placeholder={t('billing.plans.name_placeholder')}
+                                        placeholder={t(
+                                            'billing.plans.name_placeholder',
+                                        )}
                                         value={(data as any).name}
                                         onChange={(e) =>
                                             setData(
@@ -526,10 +535,14 @@ export default function PricingPlansIndex({ plans }: Props) {
                                     <Label
                                         htmlFor="badge_label"
                                         className="text-xs font-semibold"
-                                    >{t('billing.plans.badge_label')}</Label>
+                                    >
+                                        {t('billing.plans.badge_label')}
+                                    </Label>
                                     <Input
                                         id="badge_label"
-                                        placeholder={t('billing.plans.badge_placeholder')}
+                                        placeholder={t(
+                                            'billing.plans.badge_placeholder',
+                                        )}
                                         value={(data as any).badge_label}
                                         onChange={(e) =>
                                             setData(
@@ -547,10 +560,14 @@ export default function PricingPlansIndex({ plans }: Props) {
                                 <Label
                                     htmlFor="description"
                                     className="text-xs font-semibold"
-                                >{t('billing.plans.description_label')}</Label>
+                                >
+                                    {t('billing.plans.description_label')}
+                                </Label>
                                 <Textarea
                                     id="description"
-                                    placeholder={t('billing.plans.description_placeholder')}
+                                    placeholder={t(
+                                        'billing.plans.description_placeholder',
+                                    )}
                                     value={(data as any).description}
                                     onChange={(e) =>
                                         setData(
@@ -568,7 +585,9 @@ export default function PricingPlansIndex({ plans }: Props) {
                                     <Label
                                         htmlFor="amount"
                                         className="text-xs font-semibold"
-                                    >{t('billing.plans.amount')}</Label>
+                                    >
+                                        {t('billing.plans.amount')}
+                                    </Label>
                                     <Input
                                         id="amount"
                                         type="number"
@@ -596,7 +615,9 @@ export default function PricingPlansIndex({ plans }: Props) {
                                     <Label
                                         htmlFor="currency"
                                         className="text-xs font-semibold"
-                                    >{t('billing.plans.currency')}</Label>
+                                    >
+                                        {t('billing.plans.currency')}
+                                    </Label>
                                     <select
                                         id="currency"
                                         value={(data as any).currency}
@@ -620,7 +641,9 @@ export default function PricingPlansIndex({ plans }: Props) {
                                     <Label
                                         htmlFor="duration_days"
                                         className="text-xs font-semibold"
-                                    >{t('billing.plans.duration_days')}</Label>
+                                    >
+                                        {t('billing.plans.duration_days')}
+                                    </Label>
                                     <Input
                                         id="duration_days"
                                         type="number"
@@ -652,10 +675,14 @@ export default function PricingPlansIndex({ plans }: Props) {
                                     <Label
                                         htmlFor="duration_label"
                                         className="text-xs font-semibold"
-                                    >{t('billing.plans.duration_label')}</Label>
+                                    >
+                                        {t('billing.plans.duration_label')}
+                                    </Label>
                                     <Input
                                         id="duration_label"
-                                        placeholder={t('billing.plans.duration_label_placeholder')}
+                                        placeholder={t(
+                                            'billing.plans.duration_label_placeholder',
+                                        )}
                                         value={(data as any).duration_label}
                                         onChange={(e) =>
                                             setData(
@@ -671,13 +698,16 @@ export default function PricingPlansIndex({ plans }: Props) {
                             {/* Features */}
                             <div className="space-y-2">
                                 <div className="flex items-center justify-between">
-                                    <Label className="text-xs font-semibold">{t('billing.plans.features')}</Label>
+                                    <Label className="text-xs font-semibold">
+                                        {t('billing.plans.features')}
+                                    </Label>
                                     <button
                                         type="button"
                                         onClick={addFeature}
                                         className="flex items-center gap-1 text-xs text-primary hover:underline"
                                     >
-                                        <Plus className="h-3 w-3" /> {t('billing.plans.add_feature')}
+                                        <Plus className="h-3 w-3" />{' '}
+                                        {t('billing.plans.add_feature')}
                                     </button>
                                 </div>
                                 <div className="space-y-2">
@@ -685,7 +715,10 @@ export default function PricingPlansIndex({ plans }: Props) {
                                         (f, i) => (
                                             <div key={i} className="flex gap-2">
                                                 <Input
-                                                    placeholder={t('billing.plans.feature_placeholder', { number: i + 1 })}
+                                                    placeholder={t(
+                                                        'billing.plans.feature_placeholder',
+                                                        { number: i + 1 },
+                                                    )}
                                                     value={f}
                                                     onChange={(e) =>
                                                         updateFeature(
@@ -754,7 +787,9 @@ export default function PricingPlansIndex({ plans }: Props) {
                             {/* Live preview */}
                             {(data as any).amount > 0 && (data as any).name && (
                                 <div className="rounded-xl border border-border/60 bg-muted/40 p-3">
-                                    <p className="mb-2 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">{t('billing.plans.preview')}</p>
+                                    <p className="mb-2 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+                                        {t('billing.plans.preview')}
+                                    </p>
                                     <div className="flex items-center justify-between">
                                         <div>
                                             <p className="text-sm font-bold">
@@ -762,7 +797,13 @@ export default function PricingPlansIndex({ plans }: Props) {
                                             </p>
                                             <p className="text-xs text-muted-foreground">
                                                 {(data as any).duration_label ||
-                                                    tc('billing.plans.preview_days', Number((data as any).duration_days))}
+                                                    tc(
+                                                        'billing.plans.preview_days',
+                                                        Number(
+                                                            (data as any)
+                                                                .duration_days,
+                                                        ),
+                                                    )}
                                             </p>
                                         </div>
                                         <p className="text-xl font-extrabold tabular-nums">
@@ -784,7 +825,9 @@ export default function PricingPlansIndex({ plans }: Props) {
                                     variant="outline"
                                     onClick={closeForm}
                                     className="h-10 flex-1"
-                                >{t('billing.plans.cancel')}</Button>
+                                >
+                                    {t('billing.plans.cancel')}
+                                </Button>
                                 <Button
                                     type="submit"
                                     className="h-10 flex-1 font-semibold"
@@ -794,7 +837,7 @@ export default function PricingPlansIndex({ plans }: Props) {
                                         ? t('billing.plans.saving')
                                         : editingPlan
                                           ? t('billing.plans.save_changes')
-                                                : t('billing.plans.create')}
+                                          : t('billing.plans.create')}
                                 </Button>
                             </div>
                         </form>

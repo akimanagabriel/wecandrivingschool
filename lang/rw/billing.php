@@ -12,6 +12,7 @@ return [
         'mtn_momo' => 'MTN MoMo',
         'airtel_money' => 'Airtel Money',
         'stripe' => 'Stripe',
+        'admin_grant' => 'Ubuntu (byatanzwe n\'umuyobozi)',
         'cash' => 'Amafaranga mu ntoki',
     ],
     'method_option' => [
@@ -227,6 +228,7 @@ return [
             'mtn_momo' => 'MTN MoMo',
             'airtel_money' => 'Airtel Money',
             'stripe' => 'Stripe',
+            'admin_grant' => 'Ubuntu (byatanzwe n\'umuyobozi)',
             'cash' => 'Amafaranga mu ntoki',
         ],
     ],

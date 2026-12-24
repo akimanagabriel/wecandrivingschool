@@ -1,5 +1,5 @@
 import { Transition } from '@headlessui/react';
-import { Form, Head, Link, usePage } from '@inertiajs/react';
+import { Form, Head, usePage } from '@inertiajs/react';
 import { useTranslation } from '@/hooks/use-translation';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import DeleteUser from '@/components/delete-user';
@@ -11,16 +11,9 @@ import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import { edit } from '@/routes/profile';
-import { send } from '@/routes/verification';
 import type { BreadcrumbItem } from '@/types';
 
-export default function Profile({
-    mustVerifyEmail,
-    status,
-}: {
-    mustVerifyEmail: boolean;
-    status?: string;
-}) {
+export default function Profile() {
     const { auth } = usePage().props;
     const { t } = useTranslation();
     const breadcrumbs: BreadcrumbItem[] = [
@@ -54,7 +47,9 @@ export default function Profile({
                         {({ processing, recentlySuccessful, errors }) => (
                             <>
                                 <div className="grid gap-2">
-                                    <Label htmlFor="name">{t('settings.profile.name')}</Label>
+                                    <Label htmlFor="name">
+                                        {t('settings.profile.name')}
+                                    </Label>
 
                                     <Input
                                         id="name"
@@ -63,7 +58,9 @@ export default function Profile({
                                         name="name"
                                         required
                                         autoComplete="name"
-                                        placeholder={t('settings.profile.full_name')}
+                                        placeholder={t(
+                                            'settings.profile.full_name',
+                                        )}
                                     />
 
                                     <InputError
@@ -73,7 +70,9 @@ export default function Profile({
                                 </div>
 
                                 <div className="grid gap-2">
-                                    <Label htmlFor="email">{t('settings.profile.email')}</Label>
+                                    <Label htmlFor="email">
+                                        {t('settings.profile.email')}
+                                    </Label>
 
                                     <Input
                                         id="email"
@@ -83,7 +82,9 @@ export default function Profile({
                                         name="email"
                                         required
                                         autoComplete="username"
-                                        placeholder={t('settings.profile.email')}
+                                        placeholder={t(
+                                            'settings.profile.email',
+                                        )}
                                     />
 
                                     <InputError
@@ -91,29 +92,6 @@ export default function Profile({
                                         message={errors.email}
                                     />
                                 </div>
-
-                                {mustVerifyEmail &&
-                                    auth.user.email_verified_at === null && (
-                                        <div>
-                                            <p className="-mt-4 text-sm text-muted-foreground">
-                                                {t('settings.profile.unverified')}{' '}
-                                                <Link
-                                                    href={send()}
-                                                    as="button"
-                                                    className="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
-                                                >
-                                                    {t('settings.profile.resend')}
-                                                </Link>
-                                            </p>
-
-                                            {status ===
-                                                'verification-link-sent' && (
-                                                <div className="mt-2 text-sm font-medium text-green-600">
-                                                    {t('settings.profile.link_sent')}
-                                                </div>
-                                            )}
-                                        </div>
-                                    )}
 
                                 <div className="flex items-center gap-4">
                                     <Button

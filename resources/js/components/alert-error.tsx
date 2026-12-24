@@ -13,7 +13,9 @@ export default function AlertError({
     return (
         <Alert variant="destructive">
             <AlertCircleIcon />
-            <AlertTitle>{title || t('messages.common.something_wrong')}</AlertTitle>
+            <AlertTitle>
+                {title || t('messages.common.something_wrong')}
+            </AlertTitle>
             <AlertDescription>
                 <ul className="list-inside list-disc text-sm">
                     {Array.from(new Set(errors)).map((error, index) => (

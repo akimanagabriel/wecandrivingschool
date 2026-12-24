@@ -1,4 +1,3 @@
-/* eslint-disable import/order */
 import { useTranslation } from '@/hooks/use-translation';
 import type { TranslationKey } from '@/types/translation-keys';
 import {
@@ -11,7 +10,6 @@ import {
     Sparkles,
     ChevronRight,
     Star,
-    Zap,
     Car,
     CreditCard,
     Crown,
@@ -21,7 +19,6 @@ import { Head, useForm, usePage } from '@inertiajs/react';
 import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import {
     Dialog,
     DialogContent,
@@ -36,7 +33,6 @@ import AppLayout from '@/layouts/app-layout';
 import { cn } from '@/lib/utils';
 import type { BreadcrumbItem } from '@/types';
 import type { PaymentRecord, PricingPlan, WeCanPageProps } from '@/types/wecan';
-
 
 type PaymentMethod = 'mtn_momo' | 'airtel_money';
 
@@ -86,6 +82,7 @@ const methodKeys: Record<string, TranslationKey> = {
     airtel_money: 'student.payment_methods.airtel_money',
     stripe: 'student.payment_methods.stripe',
     cash: 'student.payment_methods.cash',
+    admin_grant: 'student.payment_methods.admin_grant',
 };
 
 const momoMethods = [
@@ -175,8 +172,14 @@ function planAccent(amount: number) {
 export default function Payment({ hasAccess, plans, payments }: Props) {
     const { t, formatDate } = useTranslation();
     const breadcrumbs: BreadcrumbItem[] = [
-        { title: t('student.payment.breadcrumb_dashboard'), href: '/student/dashboard' },
-        { title: t('student.payment.breadcrumb_plans'), href: '/student/payment' },
+        {
+            title: t('student.payment.breadcrumb_dashboard'),
+            href: '/student/dashboard',
+        },
+        {
+            title: t('student.payment.breadcrumb_plans'),
+            href: '/student/payment',
+        },
     ];
     const [selectedPlan, setSelectedPlan] = useState<PricingPlan | null>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -188,7 +191,7 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
     const { data, setData, post, processing, errors, reset } = useForm({
         phone: '',
         payment_method: 'mtn_momo',
-        plan_id: '',
+        plan_id: '' as number | '',
     });
 
     useEffect(() => {
@@ -369,7 +372,9 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
                                         </span>
                                     </div>
                                     <p className="text-xs text-muted-foreground">
-                                        {t('student.payment.duration_access', { duration: plan.duration_label })}
+                                        {t('student.payment.duration_access', {
+                                            duration: plan.duration_label,
+                                        })}
                                     </p>
 
                                     {/* Divider */}
@@ -460,13 +465,24 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
                                                     {p.currency}
                                                 </p>
                                                 <p className="mt-0.5 text-xs text-muted-foreground capitalize">
-                                                    {p.payment_method in methodKeys
-                                                        ? t(methodKeys[p.payment_method])
-                                                        : p.payment_method.replace('_', ' ')}{' '}
+                                                    {p.payment_method in
+                                                    methodKeys
+                                                        ? t(
+                                                              methodKeys[
+                                                                  p
+                                                                      .payment_method
+                                                              ],
+                                                          )
+                                                        : p.payment_method.replace(
+                                                              '_',
+                                                              ' ',
+                                                          )}{' '}
                                                     ·{' '}
                                                     {p.paid_at
                                                         ? formatDate(p.paid_at)
-                                                        : t('student.payment.pending_confirmation')}
+                                                        : t(
+                                                              'student.payment.pending_confirmation',
+                                                          )}
                                                 </p>
                                             </div>
                                         </div>
@@ -529,7 +545,13 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
                                                 {selectedPlan.name}
                                             </p>
                                             <p className="text-xs text-muted-foreground">
-                                                {t('student.payment.duration_access', { duration: selectedPlan.duration_label })}{' '}
+                                                {t(
+                                                    'student.payment.duration_access',
+                                                    {
+                                                        duration:
+                                                            selectedPlan.duration_label,
+                                                    },
+                                                )}{' '}
                                                 · {selectedPlan.currency}
                                             </p>
                                         </div>
@@ -703,7 +725,9 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
                                         {processing ? (
                                             <>
                                                 <Spinner className="h-4 w-4" />{' '}
-                                                {t('student.payment.processing')}
+                                                {t(
+                                                    'student.payment.processing',
+                                                )}
                                             </>
                                         ) : (
                                             <>

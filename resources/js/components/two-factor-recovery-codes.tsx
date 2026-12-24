@@ -95,7 +95,8 @@ export default function TwoFactorRecoveryCodes({
                                     disabled={processing}
                                     aria-describedby="regenerate-warning"
                                 >
-                                    <RefreshCw /> {t('settings.recovery.regenerate')}
+                                    <RefreshCw />{' '}
+                                    {t('settings.recovery.regenerate')}
                                 </Button>
                             )}
                         </Form>
@@ -133,7 +134,9 @@ export default function TwoFactorRecoveryCodes({
                                     ) : (
                                         <div
                                             className="space-y-2"
-                                            aria-label={t('settings.recovery.loading')}
+                                            aria-label={t(
+                                                'settings.recovery.loading',
+                                            )}
                                         >
                                             {Array.from(
                                                 { length: 8 },

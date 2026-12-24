@@ -4,7 +4,8 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     public function up(): void
     {
         Schema::table('quiz_attempts', function (Blueprint $table) {
@@ -18,7 +19,7 @@ return new class extends Migration {
         Schema::table('quiz_attempts', function (Blueprint $table) {
             $table->dropColumn([
                 'is_guest_attempt',
-                'guest_session_id'
+                'guest_session_id',
             ]);
         });
     }

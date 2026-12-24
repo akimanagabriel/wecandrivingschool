@@ -8,7 +8,6 @@ import {
     Users,
     RefreshCw,
     CheckCircle,
-    XCircle,
     Home,
     ArrowRight,
     Award,
@@ -16,9 +15,6 @@ import {
     CreditCard,
     Target,
     Trophy,
-    Sparkles,
-    Mail,
-    Phone,
 } from 'lucide-react';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { Button } from '@/components/ui/button';
@@ -39,7 +35,6 @@ import {
 } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 
@@ -184,7 +179,10 @@ export default function LinkExpired({
                                             {t('public.common.quiz')}
                                         </p>
                                         <p className="font-medium text-foreground">
-                                            {link.name || t('public.common.practice_quiz')}
+                                            {link.name ||
+                                                t(
+                                                    'public.common.practice_quiz',
+                                                )}
                                         </p>
                                     </div>
                                     <div>
@@ -199,7 +197,9 @@ export default function LinkExpired({
                                 {attemptsCount >= maxAttemptsPerIp && (
                                     <div className="mt-2 flex items-center gap-2 text-xs text-orange-600">
                                         <AlertTriangle className="h-3.5 w-3.5" />
-                                        <span>{t('public.expired.all_used')}</span>
+                                        <span>
+                                            {t('public.expired.all_used')}
+                                        </span>
                                     </div>
                                 )}
                             </div>
@@ -232,7 +232,7 @@ export default function LinkExpired({
                             <p className="text-xs text-muted-foreground">
                                 {t('public.expired.need_help')}{' '}
                                 <a
-                                    href="mailto:support@wecandriving.rw"
+                                    href="mailto:mutsimbi01@gmail.com"
                                     className="font-medium text-primary hover:underline"
                                 >
                                     {t('public.expired.contact_support')}
@@ -293,20 +293,26 @@ export default function LinkExpired({
                                                     {isFeatured ? (
                                                         <>
                                                             <Star className="mr-1 h-2.5 w-2.5 fill-current" />
-                                                            {t('public.plans.best_value')}
+                                                            {t(
+                                                                'public.plans.best_value',
+                                                            )}
                                                         </>
                                                     ) : plan.badge_label ===
                                                       'Most Popular' ? (
                                                         <>
                                                             <Trophy className="mr-1 h-2.5 w-2.5" />
-                                                                {t('public.plans.popular')}
-                                                            </>
+                                                            {t(
+                                                                'public.plans.popular',
+                                                            )}
+                                                        </>
                                                     ) : plan.badge_label ===
                                                       'Includes Practical' ? (
                                                         <>
                                                             <Target className="mr-1 h-2.5 w-2.5" />
-                                                                {t('public.plans.practical')}
-                                                            </>
+                                                            {t(
+                                                                'public.plans.practical',
+                                                            )}
+                                                        </>
                                                     ) : (
                                                         plan.badge_label
                                                     )}
@@ -368,7 +374,9 @@ export default function LinkExpired({
                                                         +
                                                         {plan.features.length -
                                                             3}{' '}
-                                                        {t('public.plans.more_features')}
+                                                        {t(
+                                                            'public.plans.more_features',
+                                                        )}
                                                     </li>
                                                 )}
                                             </ul>
@@ -392,19 +400,17 @@ export default function LinkExpired({
                                                     setIsPaymentModalOpen(
                                                         false,
                                                     );
-                                                    router.post(
-                                                        '/public/quiz/payment/initiate',
-                                                        {
-                                                            token,
-                                                            plan_id: plan.id,
-                                                        },
+                                                    router.visit(
+                                                        `/student/payment?plan=${plan.id}&token=${token}`,
                                                     );
                                                 }}
                                             >
                                                 <CreditCard className="h-3.5 w-3.5" />
                                                 {isPractical
                                                     ? t('public.plans.book_now')
-                                                    : t('public.plans.get_started')}
+                                                    : t(
+                                                          'public.plans.get_started',
+                                                      )}
                                             </Button>
                                         </div>
                                     </Card>

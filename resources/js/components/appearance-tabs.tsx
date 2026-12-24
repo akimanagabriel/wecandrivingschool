@@ -16,7 +16,11 @@ export default function AppearanceToggleTab({
     const tabs: { value: Appearance; icon: LucideIcon; label: string }[] = [
         { value: 'light', icon: Sun, label: t('messages.appearance.light') },
         { value: 'dark', icon: Moon, label: t('messages.appearance.dark') },
-        { value: 'system', icon: Monitor, label: t('messages.appearance.system') },
+        {
+            value: 'system',
+            icon: Monitor,
+            label: t('messages.appearance.system'),
+        },
     ];
 
     return (

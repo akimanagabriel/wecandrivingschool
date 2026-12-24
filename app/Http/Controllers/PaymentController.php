@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Payment;
 use App\Models\PricingPlan;
 use App\Services\ItecPayment;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -20,26 +21,26 @@ class PaymentController extends Controller
 
         return Inertia::render('student/payment', [
             'hasAccess' => $user->hasActiveAccess(),
-            'plans'     => PricingPlan::active()->get()->map(fn ($p) => [
-                'id'             => $p->id,
-                'name'           => $p->name,
-                'description'    => $p->description,
-                'amount'         => $p->amount,
-                'currency'       => $p->currency,
-                'duration_days'  => $p->duration_days,
+            'plans' => PricingPlan::active()->get()->map(fn ($p) => [
+                'id' => $p->id,
+                'name' => $p->name,
+                'description' => $p->description,
+                'amount' => $p->amount,
+                'currency' => $p->currency,
+                'duration_days' => $p->duration_days,
                 'duration_label' => $p->duration_label,
-                'features'       => $p->features ?? [],
-                'badge_label'    => $p->badge_label,
-                'is_featured'    => $p->is_featured,
+                'features' => $p->features ?? [],
+                'badge_label' => $p->badge_label,
+                'is_featured' => $p->is_featured,
             ]),
-            'payments'  => $user->payments()->latest()->get()->map(fn ($p) => [
-                'id'             => $p->id,
-                'amount'         => $p->amount,
-                'currency'       => $p->currency,
-                'payment_method' => $p->payment_method,
-                'status'         => $p->status,
-                'paid_at'        => $p->paid_at,
-                'expires_at'     => $p->access_expires_at,
+            'payments' => $user->payments()->latest()->get()->map(fn ($p) => [
+                'id' => $p->id,
+                'amount' => $p->amount,
+                'currency' => $p->currency,
+                'payment_method' => $p->shownMethod(),
+                'status' => $p->status,
+                'paid_at' => $p->paid_at,
+                'expires_at' => $p->access_expires_at,
             ]),
         ]);
     }
@@ -47,28 +48,28 @@ class PaymentController extends Controller
     public function initiateMomo(Request $request, ItecPayment $itecPayment): RedirectResponse
     {
         $validated = $request->validate([
-            'phone'          => ['required', 'string', 'regex:/^(078|079|073|072)[0-9]{7}$/'],
+            'phone' => ['required', 'string', 'regex:/^(078|079|073|072)[0-9]{7}$/'],
             'payment_method' => 'required|in:mtn_momo,airtel_money',
-            'plan_id'        => 'required|exists:pricing_plans,id',
+            'plan_id' => 'required|exists:pricing_plans,id',
         ]);
 
         /** @var PricingPlan $plan */
         $plan = PricingPlan::findOrFail($validated['plan_id']);
         abort_unless($plan->is_active, 422, __('messages.errors.plan_unavailable'));
 
-        $reference = 'WECAN-' . strtoupper(Str::random(8));
+        $reference = 'WECAN-'.strtoupper(Str::random(8));
 
         $payment = Payment::create([
-            'user_id'              => $request->user()->id,
-            'amount'               => $plan->amount,
-            'currency'             => $plan->currency,
-            'payment_method'       => $validated['payment_method'],
-            'status'               => 'pending',
-            'reference'            => $reference,
+            'user_id' => $request->user()->id,
+            'amount' => $plan->amount,
+            'currency' => $plan->currency,
+            'payment_method' => $validated['payment_method'],
+            'status' => 'pending',
+            'reference' => $reference,
             'access_duration_days' => $plan->duration_days,
-            'metadata'             => [
-                'phone'     => $validated['phone'],
-                'plan_id'   => $plan->id,
+            'metadata' => [
+                'phone' => $validated['phone'],
+                'plan_id' => $plan->id,
                 'plan_name' => $plan->name,
                 'initiated' => now()->toISOString(),
             ],
@@ -76,14 +77,14 @@ class PaymentController extends Controller
 
         try {
             $response = $itecPayment->pay($plan->amount, $validated['phone']);
-            $transId  = $itecPayment->extractTransactionId($response);
+            $transId = $itecPayment->extractTransactionId($response);
 
             if (! $transId) {
                 // ITEC returned a failure response (e.g. status 400 Unauthorized)
                 $errorMsg = $itecPayment->extractErrorMessage($response);
 
                 $payment->update([
-                    'status'   => 'failed',
+                    'status' => 'failed',
                     'metadata' => array_merge($payment->metadata ?? [], [
                         'itec_response' => $response->json(),
                     ]),
@@ -94,7 +95,7 @@ class PaymentController extends Controller
 
             $payment->update([
                 'transaction_id' => $transId,
-                'metadata'       => array_merge($payment->metadata ?? [], [
+                'metadata' => array_merge($payment->metadata ?? [], [
                     'itec_response' => $response->json(),
                 ]),
             ]);
@@ -104,7 +105,7 @@ class PaymentController extends Controller
 
         } catch (\Exception $e) {
             $payment->update([
-                'status'   => 'failed',
+                'status' => 'failed',
                 'metadata' => array_merge($payment->metadata ?? [], ['error' => $e->getMessage()]),
             ]);
 
@@ -120,13 +121,13 @@ class PaymentController extends Controller
 
         return Inertia::render('student/payment-success', [
             'payment' => [
-                'amount'         => $payment->amount,
-                'currency'       => $payment->currency,
-                'payment_method' => $payment->payment_method,
-                'status'         => $payment->status,
-                'expires_at'     => $payment->access_expires_at,
+                'amount' => $payment->amount,
+                'currency' => $payment->currency,
+                'payment_method' => $payment->shownMethod(),
+                'status' => $payment->status,
+                'expires_at' => $payment->access_expires_at,
                 'transaction_id' => $payment->transaction_id,
-                'plan_name'      => $payment->metadata['plan_name'] ?? null,
+                'plan_name' => $payment->metadata['plan_name'] ?? null,
             ],
         ]);
     }
@@ -135,11 +136,11 @@ class PaymentController extends Controller
      * Called by a webhook or background job once ITEC confirms payment.
      * Mark as completed and activate user access.
      */
-    public function webhook(Request $request): \Illuminate\Http\JsonResponse
+    public function webhook(Request $request): JsonResponse
     {
         $request->validate([
             'transID' => 'required|string',
-            'status'  => 'required|string',
+            'status' => 'required|string',
         ]);
 
         $payment = Payment::where('transaction_id', $request->transID)->first();
@@ -164,12 +165,14 @@ class PaymentController extends Controller
     /** Mark a payment as completed and grant user access. */
     private function confirmPayment(Payment $payment, string $txId): void
     {
-        if ($payment->status === 'completed') return;
+        if ($payment->status === 'completed') {
+            return;
+        }
 
         $payment->update([
-            'status'            => 'completed',
-            'transaction_id'    => $txId,
-            'paid_at'           => now(),
+            'status' => 'completed',
+            'transaction_id' => $txId,
+            'paid_at' => now(),
             'access_expires_at' => now()->addDays($payment->access_duration_days),
         ]);
 

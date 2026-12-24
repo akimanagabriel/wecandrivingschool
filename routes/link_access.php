@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\SharedAccessController;
 use App\Http\Controllers\Admin\SharedAccessLinkController;
+use App\Http\Controllers\SharedAccessController;
 use Illuminate\Support\Facades\Route;
 
 // Guest/Shared access routes (no auth required)

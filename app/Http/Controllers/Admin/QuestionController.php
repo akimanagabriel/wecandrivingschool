@@ -1,7 +1,8 @@
 <?php
+
 /**
  * Question Controller
- * 
+ *
  * Handles all CRUD operations for questions and options
  * Features:
  * - Full URL generation for all assets
@@ -14,8 +15,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
-use App\Models\Question;
 use App\Models\Option;
+use App\Models\Question;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -32,12 +33,12 @@ class QuestionController extends Controller
     public function index(Request $request): Response
     {
         $questions = Question::with(['category', 'options'])
-            ->when($request->search, fn($q) => $q->where('question_text', 'like', "%{$request->search}%"))
-            ->when($request->category_id, fn($q) => $q->where('category_id', $request->category_id))
+            ->when($request->search, fn ($q) => $q->where('question_text', 'like', "%{$request->search}%"))
+            ->when($request->category_id, fn ($q) => $q->where('category_id', $request->category_id))
             ->latest()
             ->paginate(20)
             ->withQueryString()
-            ->through(fn($q) => [
+            ->through(fn ($q) => [
                 'id' => $q->id,
                 'question_text' => Str::limit($q->question_text, 100),
                 'category' => $q->category->name,
@@ -46,8 +47,8 @@ class QuestionController extends Controller
                 'options_count' => $q->options->count(),
                 'image_url' => $this->getImageUrl($q->image_path),
                 // ─── New: Count of options that have images ───
-                'options_with_images_count' => $q->options->filter(fn($o) => !empty($o->image_path))->count(),
-                'options' => $q->options->map(fn($o) => [
+                'options_with_images_count' => $q->options->filter(fn ($o) => ! empty($o->image_path))->count(),
+                'options' => $q->options->map(fn ($o) => [
                     'id' => $o->id,
                     'option_text' => Str::limit($o->option_text, 50),
                     'image_url' => $this->getImageUrl($o->image_path),
@@ -143,7 +144,7 @@ class QuestionController extends Controller
                 'image_url' => $this->getImageUrl($question->image_path),
                 'explanation_audio_url' => $this->getImageUrl($question->explanation_audio_path),
                 'is_active' => $question->is_active,
-                'options' => $question->options->map(fn($o) => [
+                'options' => $question->options->map(fn ($o) => [
                     'id' => $o->id,
                     'option_text' => $o->option_text,
                     'image_path' => $o->image_path,
@@ -328,10 +329,11 @@ class QuestionController extends Controller
                 'file',
                 'max:20480', // 20MB
                 function ($attribute, $value, $fail) use ($allowedMimes) {
-                    if ($value === null)
+                    if ($value === null) {
                         return;
+                    }
                     $mime = strtolower(trim(explode(';', $value->getMimeType() ?? '')[0]));
-                    if (!in_array($mime, $allowedMimes, true)) {
+                    if (! in_array($mime, $allowedMimes, true)) {
                         $fail(__('messages.errors.audio_type'));
                     }
                 },
@@ -367,10 +369,10 @@ class QuestionController extends Controller
      */
     private function storeFile($file, string $directory): string
     {
-        $filename = Str::uuid() . '.' . $file->getClientOriginalExtension();
+        $filename = Str::uuid().'.'.$file->getClientOriginalExtension();
         $path = $file->storeAs($directory, $filename, 'public');
 
-        if (!$path) {
+        if (! $path) {
             throw new \Exception(__('messages.errors.upload_failed'));
         }
 
@@ -392,7 +394,7 @@ class QuestionController extends Controller
      */
     private function getImageUrl(?string $path): ?string
     {
-        if (!$path) {
+        if (! $path) {
             return null;
         }
 
@@ -404,7 +406,7 @@ class QuestionController extends Controller
         // Remove 'storage/' prefix if present to avoid duplication
         $cleanPath = str_replace('storage/', '', $path);
 
-        return asset('storage/' . $cleanPath);
+        return asset('storage/'.$cleanPath);
     }
 
     /**

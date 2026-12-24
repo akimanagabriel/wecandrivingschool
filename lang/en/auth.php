@@ -22,6 +22,10 @@ return [
         'no_account' => 'Don\'t have an account?',
         'sign_up' => 'Sign up',
     ],
+    'payment_notice' => [
+        'title' => 'Log in to continue with payment',
+        'description' => 'You must log in so the system can recognise you and add your paid access to your account. No account yet? Create one first.',
+    ],
     'register' => [
         'title' => 'Create an account',
         'description' => 'Enter your details below to create your account',
@@ -46,13 +50,6 @@ return [
         'description' => 'This is a secure area of the application. Please confirm your password before continuing.',
         'head' => 'Confirm password',
         'submit' => 'Confirm password',
-    ],
-    'verify' => [
-        'title' => 'Verify email',
-        'description' => 'Please verify your email address by clicking on the link we just emailed to you.',
-        'head' => 'Email verification',
-        'sent' => 'A new verification link has been sent to the email address you provided during registration.',
-        'resend' => 'Resend verification email',
     ],
     'two_factor' => [
         'head' => 'Two-factor authentication',

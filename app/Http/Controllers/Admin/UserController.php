@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\QuizAttempt;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\Permission\Models\Role;
@@ -25,57 +28,102 @@ class UserController extends Controller
             ->paginate(20)
             ->withQueryString()
             ->through(fn ($u) => [
-                'id'             => $u->id,
-                'name'           => $u->name,
-                'email'          => $u->email,
-                'phone'          => $u->phone ?? null,
-                'roles'          => $u->getRoleNames(),
-                'has_access'     => $u->hasActiveAccess(),
-                'is_active'      => $u->is_active,
+                'id' => $u->id,
+                'name' => $u->name,
+                'email' => $u->email,
+                'phone' => $u->phone ?? null,
+                'roles' => $u->getRoleNames(),
+                'has_access' => $u->hasActiveAccess(),
+                'is_active' => $u->is_active,
                 'total_attempts' => $u->quizAttempts()->where('is_submitted', true)->count(),
-                'pass_rate'      => $u->passRate(),
-                'created_at'     => $u->created_at,
+                'pass_rate' => $u->passRate(),
+                'created_at' => $u->created_at,
             ]);
 
         return Inertia::render('admin/users/index', [
-            'users'   => $users,
-            'roles'   => Role::all(['id', 'name']),
+            'users' => $users,
+            'roles' => Role::all(['id', 'name']),
             'filters' => $request->only(['search', 'role']),
         ]);
     }
 
     public function show(User $user): Response
     {
+        QuizAttempt::finalizeExpiredFor($user);
+
         $attempts = $user->quizAttempts()
             ->where('is_submitted', true)
             ->latest()
             ->get()
             ->map(fn ($a) => [
-                'id'         => $a->id,
-                'score'      => $a->score,
-                'is_passed'  => $a->isPassed(),
+                'id' => $a->id,
+                'score' => $a->score,
+                'is_passed' => $a->isPassed(),
                 'started_at' => $a->started_at,
-                'ended_at'   => $a->ended_at,
+                'ended_at' => $a->ended_at,
             ]);
 
         return Inertia::render('admin/users/show', [
             'user' => [
-                'id'         => $user->id,
-                'name'       => $user->name,
-                'email'      => $user->email,
-                'roles'      => $user->getRoleNames(),
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'roles' => $user->getRoleNames(),
                 'has_access' => $user->hasActiveAccess(),
-                'is_active'  => $user->is_active,
-                'pass_rate'  => $user->passRate(),
+                'is_active' => $user->is_active,
+                'pass_rate' => $user->passRate(),
             ],
             'attempts' => $attempts,
-            'payments' => $user->payments()->latest()->get(),
+            'payments' => $user->payments()->latest()->get()
+                ->map(fn ($p) => [...$p->toArray(), 'payment_method' => $p->shownMethod()]),
         ]);
     }
 
-    public function toggleAccess(User $user): RedirectResponse
+    /** Gives free exam access for a number of days, on top of any time already left. */
+    public function grantAccess(Request $request, User $user): RedirectResponse
     {
-        $user->update(['has_paid_access' => ! $user->has_paid_access]);
+        abort_if($user->hasRole('admin'), 403);
+
+        $days = (int) $request->validate(['days' => 'required|integer|min:1|max:365'])['days'];
+
+        DB::transaction(function () use ($request, $user, $days) {
+            $latest = $user->payments()
+                ->where('status', 'completed')
+                ->where('access_expires_at', '>', now())
+                ->max('access_expires_at');
+
+            $user->payments()->create([
+                'amount' => 0,
+                'currency' => 'RWF',
+                'payment_method' => 'cash',
+                'status' => 'completed',
+                'access_duration_days' => $days,
+                'paid_at' => now(),
+                'access_expires_at' => ($latest ? Carbon::parse($latest) : now())->addDays($days),
+                'metadata' => [
+                    'source' => 'admin_grant',
+                    'granted_by' => $request->user()->id,
+                    'plan_name' => __('billing.method.admin_grant'),
+                ],
+            ]);
+
+            $user->update(['has_paid_access' => true]);
+        });
+
+        return back()->with('success', __('messages.success.user_access'));
+    }
+
+    /** Ends all access now, including paid time. The payment records are kept. */
+    public function revokeAccess(User $user): RedirectResponse
+    {
+        DB::transaction(function () use ($user) {
+            $user->payments()
+                ->where('status', 'completed')
+                ->where(fn ($q) => $q->whereNull('access_expires_at')->orWhere('access_expires_at', '>', now()))
+                ->update(['access_expires_at' => now()]);
+
+            $user->update(['has_paid_access' => false]);
+        });
 
         return back()->with('success', __('messages.success.user_access'));
     }

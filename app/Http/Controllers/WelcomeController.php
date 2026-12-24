@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\PricingPlan;
 use App\Models\PublicQuizLink;
-use Illuminate\Http\Request;
 use Laravel\Fortify\Features;
 
 class WelcomeController extends Controller

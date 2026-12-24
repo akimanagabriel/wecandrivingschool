@@ -15,18 +15,18 @@ class PricingPlanController extends Controller
     {
         return Inertia::render('admin/pricing-plans/index', [
             'plans' => PricingPlan::orderBy('sort_order')->get()->map(fn ($p) => [
-                'id'             => $p->id,
-                'name'           => $p->name,
-                'description'    => $p->description,
-                'amount'         => $p->amount,
-                'currency'       => $p->currency,
-                'duration_days'  => $p->duration_days,
+                'id' => $p->id,
+                'name' => $p->name,
+                'description' => $p->description,
+                'amount' => $p->amount,
+                'currency' => $p->currency,
+                'duration_days' => $p->duration_days,
                 'duration_label' => $p->duration_label,
-                'features'       => $p->features ?? [],
-                'badge_label'    => $p->badge_label,
-                'is_featured'    => $p->is_featured,
-                'is_active'      => $p->is_active,
-                'sort_order'     => $p->sort_order,
+                'features' => $p->features ?? [],
+                'badge_label' => $p->badge_label,
+                'is_featured' => $p->is_featured,
+                'is_active' => $p->is_active,
+                'sort_order' => $p->sort_order,
             ]),
         ]);
     }
@@ -66,17 +66,17 @@ class PricingPlanController extends Controller
     private function validatePlan(Request $request): array
     {
         return $request->validate([
-            'name'           => 'required|string|max:100',
-            'description'    => 'nullable|string|max:500',
-            'amount'         => 'required|integer|min:1',
-            'currency'       => 'required|string|max:10',
-            'duration_days'  => 'required|integer|min:1|max:365',
+            'name' => 'required|string|max:100',
+            'description' => 'nullable|string|max:500',
+            'amount' => 'required|integer|min:1',
+            'currency' => 'required|string|max:10',
+            'duration_days' => 'required|integer|min:1|max:365',
             'duration_label' => 'required|string|max:50',
-            'features'       => 'nullable|array',
-            'features.*'     => 'string|max:200',
-            'badge_label'    => 'nullable|string|max:50',
-            'is_featured'    => 'boolean',
-            'is_active'      => 'boolean',
+            'features' => 'nullable|array',
+            'features.*' => 'string|max:200',
+            'badge_label' => 'nullable|string|max:50',
+            'is_featured' => 'boolean',
+            'is_active' => 'boolean',
         ]);
     }
 }

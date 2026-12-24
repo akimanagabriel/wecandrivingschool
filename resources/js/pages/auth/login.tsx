@@ -1,6 +1,7 @@
 import { Form, Head } from '@inertiajs/react';
 import { useTranslation } from '@/hooks/use-translation';
 import InputError from '@/components/input-error';
+import PaymentLoginNotice from '@/components/payment-login-notice';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
@@ -17,12 +18,14 @@ type Props = {
     status?: string;
     canResetPassword: boolean;
     canRegister: boolean;
+    paymentNotice?: boolean;
 };
 
 export default function Login({
     status,
     canResetPassword,
     canRegister,
+    paymentNotice,
 }: Props) {
     const { t } = useTranslation();
     return (
@@ -31,6 +34,8 @@ export default function Login({
             description={t('auth.login.description')}
         >
             <Head title={t('auth.login.head')} />
+
+            {paymentNotice && <PaymentLoginNotice />}
 
             <Form
                 {...store.form()}
@@ -41,7 +46,9 @@ export default function Login({
                     <>
                         <div className="grid gap-6">
                             <div className="grid gap-2">
-                                <Label htmlFor="email">{t('auth.fields.email_address')}</Label>
+                                <Label htmlFor="email">
+                                    {t('auth.fields.email_address')}
+                                </Label>
                                 <Input
                                     id="email"
                                     type="email"
@@ -57,7 +64,9 @@ export default function Login({
 
                             <div className="grid gap-2">
                                 <div className="flex items-center">
-                                    <Label htmlFor="password">{t('auth.fields.password')}</Label>
+                                    <Label htmlFor="password">
+                                        {t('auth.fields.password')}
+                                    </Label>
                                     {canResetPassword && (
                                         <TextLink
                                             href={request()}
@@ -85,7 +94,9 @@ export default function Login({
                                     name="remember"
                                     tabIndex={3}
                                 />
-                                <Label htmlFor="remember">{t('auth.login.remember')}</Label>
+                                <Label htmlFor="remember">
+                                    {t('auth.login.remember')}
+                                </Label>
                             </div>
 
                             <Button

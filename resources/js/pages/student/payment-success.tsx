@@ -1,6 +1,12 @@
-/* eslint-disable import/order */
 import { Head, router } from '@inertiajs/react';
-import { ArrowRight, CheckCircle, Calendar, CreditCard, Hash, Sparkles } from 'lucide-react';
+import {
+    ArrowRight,
+    CheckCircle,
+    Calendar,
+    CreditCard,
+    Hash,
+    Sparkles,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import AuthLayout from '@/layouts/auth-layout';
@@ -29,7 +35,6 @@ export default function PaymentSuccess({ payment }: Props) {
     const { t, formatDate, locale } = useTranslation();
     // Title-casing suits English only.
     const capitalizeClass = locale === 'en' ? 'capitalize' : '';
-    const isSuccess = payment.status === 'completed' || payment.status === 'pending';
 
     const details = [
         {
@@ -76,35 +81,44 @@ export default function PaymentSuccess({ payment }: Props) {
 
             <div className="flex flex-col gap-5">
                 {/* Success icon + heading */}
-                <div className="flex flex-col items-center text-center pt-2 pb-1">
+                <div className="flex flex-col items-center pt-2 pb-1 text-center">
                     <div className="relative mb-5">
                         {/* Outer glow ring */}
-                        <div className="absolute inset-0 rounded-full bg-emerald-400/20 blur-md scale-125" />
+                        <div className="absolute inset-0 scale-125 rounded-full bg-emerald-400/20 blur-md" />
                         <div className="relative flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 shadow-lg shadow-emerald-500/30">
-                            <CheckCircle className="h-10 w-10 text-white drop-shadow" strokeWidth={2.5} />
+                            <CheckCircle
+                                className="h-10 w-10 text-white drop-shadow"
+                                strokeWidth={2.5}
+                            />
                         </div>
                         {/* Sparkle accents */}
-                        <Sparkles className="absolute -top-1 -right-1 h-5 w-5 text-emerald-400 animate-pulse" />
+                        <Sparkles className="absolute -top-1 -right-1 h-5 w-5 animate-pulse text-emerald-400" />
                     </div>
 
-                    <h2 className="text-2xl font-bold tracking-tight">{t('student.payment_success.all_set')}</h2>
-                    <p className="mt-1.5 text-sm text-muted-foreground max-w-xs">
+                    <h2 className="text-2xl font-bold tracking-tight">
+                        {t('student.payment_success.all_set')}
+                    </h2>
+                    <p className="mt-1.5 max-w-xs text-sm text-muted-foreground">
                         {payment.status === 'pending'
                             ? t('student.payment_success.confirming_text')
                             : t('student.payment_success.active_text')}
                     </p>
 
                     {/* Status pill */}
-                    <div className={`mt-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 ${capitalizeClass}`}>
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 inline-block" />
-                        {payment.status === 'pending' ? t('student.payment_success.confirming_pill') : t('student.payment_success.active_pill')}
+                    <div
+                        className={`mt-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-400 ${capitalizeClass}`}
+                    >
+                        <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                        {payment.status === 'pending'
+                            ? t('student.payment_success.confirming_pill')
+                            : t('student.payment_success.active_pill')}
                     </div>
                 </div>
 
                 {/* Receipt card */}
-                <div className="rounded-2xl border border-border/60 bg-muted/30 overflow-hidden">
-                    <div className="px-5 py-3 border-b border-border/60 bg-muted/50">
-                        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                <div className="overflow-hidden rounded-2xl border border-border/60 bg-muted/30">
+                    <div className="border-b border-border/60 bg-muted/50 px-5 py-3">
+                        <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                             {t('student.payment_success.receipt')}
                         </p>
                     </div>
@@ -112,18 +126,22 @@ export default function PaymentSuccess({ payment }: Props) {
                         {details.map((d) => (
                             <div
                                 key={d.label}
-                                className="flex items-center justify-between px-5 py-3 gap-4"
+                                className="flex items-center justify-between gap-4 px-5 py-3"
                             >
-                                <div className="flex items-center gap-2 text-sm text-muted-foreground shrink-0">
+                                <div className="flex shrink-0 items-center gap-2 text-sm text-muted-foreground">
                                     <d.icon className="h-3.5 w-3.5" />
                                     {d.label}
                                 </div>
                                 <span
                                     className={[
-                                        'text-sm text-right',
-                                        d.highlight ? 'font-bold text-foreground' : 'font-medium',
+                                        'text-right text-sm',
+                                        d.highlight
+                                            ? 'font-bold text-foreground'
+                                            : 'font-medium',
                                         d.capitalize ? capitalizeClass : '',
-                                        d.mono ? 'font-mono text-xs text-muted-foreground truncate max-w-[140px]' : '',
+                                        d.mono
+                                            ? 'max-w-[140px] truncate font-mono text-xs text-muted-foreground'
+                                            : '',
                                     ]
                                         .filter(Boolean)
                                         .join(' ')}
@@ -137,7 +155,7 @@ export default function PaymentSuccess({ payment }: Props) {
 
                 {/* CTA */}
                 <Button
-                    className="w-full h-12 text-base font-semibold gap-2 shadow-sm"
+                    className="h-12 w-full gap-2 text-base font-semibold shadow-sm"
                     onClick={() => router.visit('/student/dashboard')}
                 >
                     {t('student.payment_success.dashboard')}

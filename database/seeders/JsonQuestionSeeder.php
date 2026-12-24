@@ -16,16 +16,18 @@ class JsonQuestionSeeder extends Seeder
         // We'll look in database/seeders/data/driving_questions.json
         $jsonPath = database_path('seeders/driving_questions.json');
 
-        if (!File::exists($jsonPath)) {
+        if (! File::exists($jsonPath)) {
             $this->command->error("JSON file not found at: {$jsonPath}");
+
             return;
         }
 
         $json = File::get($jsonPath);
         $data = json_decode($json, true);
 
-        if (!isset($data['questions']) || !is_array($data['questions'])) {
+        if (! isset($data['questions']) || ! is_array($data['questions'])) {
             $this->command->error('Invalid JSON structure: missing "questions" array.');
+
             return;
         }
 
@@ -49,6 +51,7 @@ class JsonQuestionSeeder extends Seeder
             // Skip if question already exists
             if (Question::where('question_text', $qData['question'])->exists()) {
                 $skipped++;
+
                 continue;
             }
 

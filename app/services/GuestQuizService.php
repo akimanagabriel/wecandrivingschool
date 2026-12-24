@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
-use App\Models\QuizAttempt;
 use App\Models\Question;
+use App\Models\QuizAttempt;
 use App\Models\SharedAccessLink;
 use App\Models\SharedAccessSession;
 use Illuminate\Support\Facades\Session;
@@ -18,8 +18,9 @@ class GuestQuizService
     public function getSharedAccessLink(): ?SharedAccessLink
     {
         $token = Session::get('shared_access_token');
-        if (!$token)
+        if (! $token) {
             return null;
+        }
 
         return SharedAccessLink::where('token', $token)->first();
     }

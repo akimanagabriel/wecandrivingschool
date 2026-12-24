@@ -36,7 +36,7 @@ class SharedAccessLink extends Model
         parent::boot();
 
         static::creating(function ($model) {
-            if (!$model->token) {
+            if (! $model->token) {
                 $model->token = Str::random(32);
             }
         });
@@ -76,14 +76,17 @@ class SharedAccessLink extends Model
     // Helper methods
     public function isValid(): bool
     {
-        if (!$this->is_active)
+        if (! $this->is_active) {
             return false;
+        }
 
-        if ($this->expires_at && $this->expires_at->isPast())
+        if ($this->expires_at && $this->expires_at->isPast()) {
             return false;
+        }
 
-        if ($this->used_count >= $this->max_uses)
+        if ($this->used_count >= $this->max_uses) {
             return false;
+        }
 
         return true;
     }
@@ -95,7 +98,7 @@ class SharedAccessLink extends Model
 
     public function isExpired(): bool
     {
-        return !$this->isValid();
+        return ! $this->isValid();
     }
 
     public function incrementUsage(): void

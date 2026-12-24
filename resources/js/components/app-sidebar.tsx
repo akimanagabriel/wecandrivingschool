@@ -30,17 +30,41 @@ type TranslatedNavItem = Omit<NavItem, 'title'> & {
 };
 
 const studentNavItems: TranslatedNavItem[] = [
-    { titleKey: 'messages.nav.dashboard', href: '/student/dashboard', icon: LayoutGrid },
-    { titleKey: 'messages.nav.pricing_plans', href: '/student/payment', icon: CreditCard },
+    {
+        titleKey: 'messages.nav.dashboard',
+        href: '/student/dashboard',
+        icon: LayoutGrid,
+    },
+    {
+        titleKey: 'messages.nav.pricing_plans',
+        href: '/student/payment',
+        icon: CreditCard,
+    },
 ];
 
 const adminNavItems: TranslatedNavItem[] = [
     { titleKey: 'messages.nav.overview', href: '/admin', icon: BarChart3 },
-    { titleKey: 'messages.nav.questions', href: '/admin/questions', icon: HelpCircle },
+    {
+        titleKey: 'messages.nav.questions',
+        href: '/admin/questions',
+        icon: HelpCircle,
+    },
     { titleKey: 'messages.nav.users', href: '/admin/users', icon: Users },
-    { titleKey: 'messages.nav.payments', href: '/admin/payments', icon: CreditCard },
-    { titleKey: 'messages.nav.pricing_plans', href: '/admin/pricing-plans', icon: Tag },
-    { titleKey: 'messages.nav.links', href: '/admin/shared-links', icon: Link2Icon },
+    {
+        titleKey: 'messages.nav.payments',
+        href: '/admin/payments',
+        icon: CreditCard,
+    },
+    {
+        titleKey: 'messages.nav.pricing_plans',
+        href: '/admin/pricing-plans',
+        icon: Tag,
+    },
+    {
+        titleKey: 'messages.nav.links',
+        href: '/admin/shared-links',
+        icon: Link2Icon,
+    },
 ];
 
 export function AppSidebar() {

@@ -1,9 +1,9 @@
 <?php
 
-if (!function_exists('getImageUrl')) {
+if (! function_exists('getImageUrl')) {
     function getImageUrl(?string $path): ?string
     {
-        if (!$path) {
+        if (! $path) {
             return null;
         }
 
@@ -14,7 +14,7 @@ if (!function_exists('getImageUrl')) {
 
         // If it starts with 'storage/', add leading slash
         if (str_starts_with($path, 'storage/')) {
-            return '/' . $path;
+            return '/'.$path;
         }
 
         // If it starts with '/', return as is
@@ -23,6 +23,6 @@ if (!function_exists('getImageUrl')) {
         }
 
         // Otherwise, prepend /storage/
-        return '/storage/' . $path;
+        return '/storage/'.$path;
     }
 }

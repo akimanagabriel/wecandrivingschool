@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'subscription' => [
+        'title' => 'Your subscription',
+        'ends_on' => 'Ends on :date',
+        'days_left' => ':count day left|:count days left',
+        'renew' => 'Renew subscription',
+    ],
     'dashboard' => [
         'breadcrumb' => 'Dashboard',
         'head_title' => 'Student Dashboard',
@@ -58,6 +64,7 @@ return [
         'mtn_momo' => 'Mtn Momo',
         'airtel_money' => 'Airtel Money',
         'stripe' => 'Stripe',
+        'admin_grant' => 'Free (admin)',
         'cash' => 'Cash',
     ],
     'payment_success' => [

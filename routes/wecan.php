@@ -6,11 +6,10 @@ use App\Http\Controllers\Admin\QuestionController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\StudentDashboardController;
-use App\Services\ItecPayment;
 use Illuminate\Support\Facades\Route;
 
 // ── Student routes ─────────────────────────────────────────────────────────────
-Route::middleware(['auth', 'verified', 'role:student|admin'])->group(function () {
+Route::middleware(['auth', 'role:student|admin'])->group(function () {
 
     // Student dashboard (replaces default inertia dashboard)
     Route::get('student/dashboard', [StudentDashboardController::class, 'index'])->name('student.dashboard');
@@ -29,29 +28,27 @@ Route::middleware(['auth', 'verified', 'role:student|admin'])->group(function ()
 
     // public shareable link
 
-
 });
 
-
-
 // ── Admin routes ───────────────────────────────────────────────────────────────
-Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
 
     Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
     // Questions
-    Route::get('questions', [Admin\QuestionController::class, 'index'])->name('questions.index');
-    Route::get('questions/create', [Admin\QuestionController::class, 'create'])->name('questions.create');
-    Route::post('questions', [Admin\QuestionController::class, 'store'])->name('questions.store');
-    Route::get('questions/{question}/edit', [Admin\QuestionController::class, 'edit'])->name('questions.edit');
-    Route::put('questions/{question}', [Admin\QuestionController::class, 'update'])->name('questions.update');
-    Route::post('questions/{question}', [Admin\QuestionController::class, 'update'])->name('questions.update.post');
-    Route::delete('questions/{question}', [Admin\QuestionController::class, 'destroy'])->name('questions.destroy');
+    Route::get('questions', [QuestionController::class, 'index'])->name('questions.index');
+    Route::get('questions/create', [QuestionController::class, 'create'])->name('questions.create');
+    Route::post('questions', [QuestionController::class, 'store'])->name('questions.store');
+    Route::get('questions/{question}/edit', [QuestionController::class, 'edit'])->name('questions.edit');
+    // POST is used for image uploads; PUT is kept for REST clients.
+    Route::match(['put', 'post'], 'questions/{question}', [QuestionController::class, 'update'])->name('questions.update');
+    Route::delete('questions/{question}', [QuestionController::class, 'destroy'])->name('questions.destroy');
     Route::patch('/questions/{question}/toggle-active', [QuestionController::class, 'toggleActive'])->name('questions.toggle-active');
 
     // Users
     Route::get('users', [Admin\UserController::class, 'index'])->name('users.index');
     Route::get('users/{user}', [Admin\UserController::class, 'show'])->name('users.show');
-    Route::post('users/{user}/toggle-access', [Admin\UserController::class, 'toggleAccess'])->name('users.toggle-access');
+    Route::post('users/{user}/grant-access', [Admin\UserController::class, 'grantAccess'])->name('users.grant-access');
+    Route::post('users/{user}/revoke-access', [Admin\UserController::class, 'revokeAccess'])->name('users.revoke-access');
     Route::post('users/{user}/assign-role', [Admin\UserController::class, 'assignRole'])->name('users.assign-role');
     Route::delete('users/{user}', [Admin\UserController::class, 'destroy'])->name('users.destroy');
 
@@ -67,13 +64,4 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
     Route::put('/pricing-plans/{pricingPlan}', [PricingPlanController::class, 'update'])->name('pricing-plans.update');
     Route::delete('/pricing-plans/{pricingPlan}', [PricingPlanController::class, 'destroy'])->name('pricing-plans.destroy');
     Route::post('/pricing-plans/{pricingPlan}/toggle', [PricingPlanController::class, 'toggleActive'])->name('pricing-plans.toggle');
-});
-
-
-// testing
-Route::get("/pay", function () {
-    $itec = new ItecPayment();
-    $response = $itec->pay(5000, "0789638247");
-
-    return $response->json();
 });

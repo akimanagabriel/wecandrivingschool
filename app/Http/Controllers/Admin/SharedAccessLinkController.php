@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\SharedAccessLink;
-use App\Models\SharedAccessSession;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -15,11 +15,11 @@ class SharedAccessLinkController extends Controller
     public function index(Request $request): Response
     {
         $links = SharedAccessLink::with('creator')
-            ->when($request->search, fn($q) => $q->where('name', 'like', "%{$request->search}%")
+            ->when($request->search, fn ($q) => $q->where('name', 'like', "%{$request->search}%")
                 ->orWhere('token', 'like', "%{$request->search}%"))
             ->latest()
             ->paginate(20)
-            ->through(fn($link) => [
+            ->through(fn ($link) => [
                 'id' => $link->id,
                 'name' => $link->name,
                 'token' => $link->token,
@@ -77,23 +77,23 @@ class SharedAccessLinkController extends Controller
     public function destroy($id)
     {
         SharedAccessLink::destroy($id);
+
         return back()->with('success', __('messages.success.link_deleted'));
     }
 
     public function toggleActive(SharedAccessLink $sharedAccessLink)
     {
-        $sharedAccessLink->update(['is_active' => !$sharedAccessLink->is_active]);
+        $sharedAccessLink->update(['is_active' => ! $sharedAccessLink->is_active]);
 
         return back()->with('success', __('messages.success.link_status'));
     }
 
     public function regenerateToken(SharedAccessLink $sharedAccessLink)
     {
-        $sharedAccessLink->update(['token' => \Illuminate\Support\Str::random(32)]);
+        $sharedAccessLink->update(['token' => Str::random(32)]);
 
         return back()->with('success', __('messages.success.link_regenerated', ['url' => $sharedAccessLink->getFullUrl()]));
     }
-
 
     public function stats(SharedAccessLink $sharedAccessLink)
     {
@@ -101,14 +101,14 @@ class SharedAccessLinkController extends Controller
             ->with('quizAttempt')
             ->latest('accessed_at')
             ->get()
-            ->map(fn($session) => [
+            ->map(fn ($session) => [
                 'accessed_at' => $session->accessed_at?->toIso8601String(),
                 'ip_address' => $session->ip_address,
                 'score' => $session->quizAttempt?->score,
                 'is_passed' => $session->quizAttempt?->isPassed(),
             ]);
 
-        Log::info('Retrieved sessions for link ' . $sharedAccessLink->id, ['count' => $sessions->count()]);
+        Log::info('Retrieved sessions for link '.$sharedAccessLink->id, ['count' => $sessions->count()]);
 
         $totalAttempts = $sessions->whereNotNull('score')->count();
         $averageScore = $totalAttempts > 0

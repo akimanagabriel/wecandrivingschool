@@ -1,6 +1,7 @@
 import { Form, Head } from '@inertiajs/react';
 import { useTranslation } from '@/hooks/use-translation';
 import InputError from '@/components/input-error';
+import PaymentLoginNotice from '@/components/payment-login-notice';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
@@ -11,7 +12,11 @@ import AuthLayout from '@/layouts/auth-layout';
 import { login } from '@/routes';
 import { store } from '@/routes/register';
 
-export default function Register() {
+export default function Register({
+    paymentNotice,
+}: {
+    paymentNotice?: boolean;
+}) {
     const { t } = useTranslation();
     return (
         <AuthLayout
@@ -19,6 +24,7 @@ export default function Register() {
             description={t('auth.register.description')}
         >
             <Head title={t('auth.register.head')} />
+            {paymentNotice && <PaymentLoginNotice />}
             <Form
                 {...store.form()}
                 resetOnSuccess={['password', 'password_confirmation']}
@@ -29,7 +35,9 @@ export default function Register() {
                     <>
                         <div className="grid gap-6">
                             <div className="grid gap-2">
-                                <Label htmlFor="name">{t('auth.fields.name')}</Label>
+                                <Label htmlFor="name">
+                                    {t('auth.fields.name')}
+                                </Label>
                                 <Input
                                     id="name"
                                     type="text"
@@ -47,7 +55,9 @@ export default function Register() {
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="email">{t('auth.fields.email_address')}</Label>
+                                <Label htmlFor="email">
+                                    {t('auth.fields.email_address')}
+                                </Label>
                                 <Input
                                     id="email"
                                     type="email"
@@ -61,7 +71,9 @@ export default function Register() {
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="password">{t('auth.fields.password')}</Label>
+                                <Label htmlFor="password">
+                                    {t('auth.fields.password')}
+                                </Label>
                                 <PasswordInput
                                     id="password"
                                     required
@@ -83,7 +95,9 @@ export default function Register() {
                                     tabIndex={4}
                                     autoComplete="new-password"
                                     name="password_confirmation"
-                                    placeholder={t('auth.fields.confirm_password')}
+                                    placeholder={t(
+                                        'auth.fields.confirm_password',
+                                    )}
                                 />
                                 <InputError
                                     message={errors.password_confirmation}

@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'subscription' => [
+        'title' => 'Ifatabuguzi ryawe',
+        'ends_on' => 'Rirangira ku wa :date',
+        'days_left' => 'Hasigaye umunsi :count|Hasigaye iminsi :count',
+        'renew' => 'Ongera ifatabuguzi',
+    ],
     'dashboard' => [
         'breadcrumb' => 'Imbonerahamwe',
         'head_title' => 'Imbonerahamwe y\'umunyeshuri',
@@ -58,6 +64,7 @@ return [
         'mtn_momo' => 'MTN MoMo',
         'airtel_money' => 'Airtel Money',
         'stripe' => 'Stripe',
+        'admin_grant' => 'Ubuntu (byatanzwe n\'umuyobozi)',
         'cash' => 'Amafaranga mu ntoki',
     ],
     'payment_success' => [

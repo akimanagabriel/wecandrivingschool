@@ -27,16 +27,14 @@ export default function TwoFactorChallenge() {
         if (showRecoveryInput) {
             return {
                 title: t('auth.two_factor.recovery_title'),
-                description:
-                    t('auth.two_factor.recovery_description'),
+                description: t('auth.two_factor.recovery_description'),
                 toggleText: t('auth.two_factor.use_code'),
             };
         }
 
         return {
             title: t('auth.two_factor.code_title'),
-            description:
-                t('auth.two_factor.code_description'),
+            description: t('auth.two_factor.code_description'),
             toggleText: t('auth.two_factor.use_recovery'),
         };
     }, [showRecoveryInput, t]);
@@ -68,7 +66,9 @@ export default function TwoFactorChallenge() {
                                     <Input
                                         name="recovery_code"
                                         type="text"
-                                        placeholder={t('auth.two_factor.recovery_placeholder')}
+                                        placeholder={t(
+                                            'auth.two_factor.recovery_placeholder',
+                                        )}
                                         autoFocus={showRecoveryInput}
                                         required
                                     />

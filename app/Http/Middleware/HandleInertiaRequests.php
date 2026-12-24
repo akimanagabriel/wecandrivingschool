@@ -22,24 +22,24 @@ class HandleInertiaRequests extends Middleware
 
         return [
             ...parent::share($request),
-            'name'        => config('app.name'),
+            'name' => config('app.name'),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
-            'auth'        => [
+            'auth' => [
                 'user' => $user,
             ],
             // ── WeCanDrivingSchool additions ────────────────────────────────
-            'userRoles'       => $user ? $user->getRoleNames() : [],
+            'userRoles' => $user ? $user->getRoleNames() : [],
             'userPermissions' => $user ? $user->getAllPermissions()->pluck('name') : [],
-            'hasAccess'       => $user ? $user->hasActiveAccess() : false,
-            'flash'           => [
+            'hasAccess' => $user ? $user->hasActiveAccess() : false,
+            'flash' => [
                 'success' => fn () => $request->session()->get('success'),
-                'error'   => fn () => $request->session()->get('error'),
+                'error' => fn () => $request->session()->get('error'),
             ],
             // ── Localization ────────────────────────────────────────────────
-            'locale'         => fn () => app()->getLocale(),
+            'locale' => fn () => app()->getLocale(),
             'fallbackLocale' => config('app.fallback_locale'),
-            'locales'        => config('localization.supported'),
-            'translations'   => $this->translations($request),
+            'locales' => config('localization.supported'),
+            'translations' => $this->translations($request),
         ];
     }
 

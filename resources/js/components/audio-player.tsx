@@ -25,7 +25,10 @@ const AudioPlayer = memo(({ url, className }: AudioPlayerProps) => {
 
     const onTimeUpdate = () => {
         if (!audioRef.current) return;
-        setProgress((audioRef.current.currentTime / (audioRef.current.duration || 1)) * 100);
+        setProgress(
+            (audioRef.current.currentTime / (audioRef.current.duration || 1)) *
+                100,
+        );
     };
 
     const onLoadedMetadata = () => {
@@ -40,7 +43,8 @@ const AudioPlayer = memo(({ url, className }: AudioPlayerProps) => {
 
     const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (!audioRef.current) return;
-        const seekTime = (parseFloat(e.target.value) / 100) * audioRef.current.duration;
+        const seekTime =
+            (parseFloat(e.target.value) / 100) * audioRef.current.duration;
         audioRef.current.currentTime = seekTime;
         setProgress(parseFloat(e.target.value));
     };
@@ -52,10 +56,12 @@ const AudioPlayer = memo(({ url, className }: AudioPlayerProps) => {
     };
 
     return (
-        <div className={cn(
-            "flex flex-col gap-2 rounded-xl bg-violet-50 p-4 shadow-inner dark:bg-violet-950/20 border border-violet-100 dark:border-violet-900/40",
-            className
-        )}>
+        <div
+            className={cn(
+                'flex flex-col gap-2 rounded-xl border border-violet-100 bg-violet-50 p-4 shadow-inner dark:border-violet-900/40 dark:bg-violet-950/20',
+                className,
+            )}
+        >
             <audio
                 ref={audioRef}
                 src={url}
@@ -68,13 +74,19 @@ const AudioPlayer = memo(({ url, className }: AudioPlayerProps) => {
                 <button
                     type="button"
                     onClick={togglePlay}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-600 text-white shadow-md transition hover:bg-violet-700 hover:scale-105 active:scale-95"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-600 text-white shadow-md transition hover:scale-105 hover:bg-violet-700 active:scale-95"
                 >
-                    {isPlaying ? <Pause className="h-5 w-5 fill-current" /> : <Play className="h-5 w-5 fill-current ml-0.5" />}
+                    {isPlaying ? (
+                        <Pause className="h-5 w-5 fill-current" />
+                    ) : (
+                        <Play className="ml-0.5 h-5 w-5 fill-current" />
+                    )}
                 </button>
                 <div className="flex-1 space-y-1">
-                    <div className="flex justify-between text-[10px] font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">
-                        <span>{formatTime(audioRef.current?.currentTime || 0)}</span>
+                    <div className="flex justify-between text-[10px] font-bold tracking-wider text-violet-600 uppercase dark:text-violet-400">
+                        <span>
+                            {formatTime(audioRef.current?.currentTime || 0)}
+                        </span>
                         <span>{formatTime(duration)}</span>
                     </div>
                     <input

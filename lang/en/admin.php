@@ -14,6 +14,7 @@ return [
         'stripe' => 'stripe',
         'mtn_momo' => 'mtn momo',
         'airtel_money' => 'airtel money',
+        'admin_grant' => 'free (admin)',
         'cash' => 'cash',
     ],
     'roles' => [
@@ -119,6 +120,13 @@ return [
         'cancel' => 'Cancel',
         'save' => 'Save Changes',
         'create' => 'Create Question',
+    ],
+    'access' => [
+        'title' => 'Exam access for :name',
+        'description' => 'Choose how many days of free exam access to give. Days are added to any time already left.',
+        'days' => 'Number of days',
+        'confirm_revoke' => 'Remove all access for :name? This also ends any time they paid for.',
+        'manage' => 'Manage Access',
     ],
     'users' => [
         'breadcrumb' => 'Users',

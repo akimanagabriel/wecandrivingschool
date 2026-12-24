@@ -104,7 +104,8 @@ export default function QuestionsIndex({
                     />
                     <Link href="/admin/questions/create">
                         <Button size="sm">
-                            <Plus className="mr-1.5 h-4 w-4" /> {t('admin.questions.add')}
+                            <Plus className="mr-1.5 h-4 w-4" />{' '}
+                            {t('admin.questions.add')}
                         </Button>
                     </Link>
                 </div>
@@ -128,7 +129,9 @@ export default function QuestionsIndex({
                         onChange={(e) => setCategory(e.target.value)}
                         className="rounded-md border border-input bg-background px-3 py-2 text-sm"
                     >
-                        <option value="">{t('admin.questions.all_categories')}</option>
+                        <option value="">
+                            {t('admin.questions.all_categories')}
+                        </option>
                         {categories.map((c) => (
                             <option key={c.id} value={c.id}>
                                 {c.name}
@@ -189,7 +192,9 @@ export default function QuestionsIndex({
                                                                 src={
                                                                     q.image_url
                                                                 }
-                                                                alt={t('admin.questions.image_alt')}
+                                                                alt={t(
+                                                                    'admin.questions.image_alt',
+                                                                )}
                                                                 className="h-12 w-auto rounded-lg border border-muted bg-white object-contain"
                                                                 onError={(
                                                                     e,
@@ -215,8 +220,15 @@ export default function QuestionsIndex({
                                                         }
                                                         className="capitalize"
                                                     >
-                                                        {diffLabels[q.difficulty]
-                                                            ? t(diffLabels[q.difficulty])
+                                                        {diffLabels[
+                                                            q.difficulty
+                                                        ]
+                                                            ? t(
+                                                                  diffLabels[
+                                                                      q
+                                                                          .difficulty
+                                                                  ],
+                                                              )
                                                             : q.difficulty}
                                                     </Badge>
                                                 </td>
@@ -258,7 +270,10 @@ export default function QuestionsIndex({
                                                         aria-checked={
                                                             q.is_active
                                                         }
-                                                        aria-label={t('admin.questions.toggle_label', { id: q.id })}
+                                                        aria-label={t(
+                                                            'admin.questions.toggle_label',
+                                                            { id: q.id },
+                                                        )}
                                                     >
                                                         <span
                                                             className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${

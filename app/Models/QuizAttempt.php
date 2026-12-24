@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class QuizAttempt extends Model
 {
@@ -60,6 +61,71 @@ class QuizAttempt extends Model
             ->withPivot(['selected_option_id', 'is_correct']);
     }
 
+    /** Closes a user's exams whose time ran out while the page was not open. */
+    public static function finalizeExpiredFor(User $user): void
+    {
+        static::where('user_id', $user->id)
+            ->where('is_submitted', false)
+            ->where('expires_at', '<=', now())
+            ->get()
+            ->each
+            ->finalize();
+    }
+
+    /**
+     * Records any posted answers, grades everything saved and closes the attempt.
+     */
+    public function finalize(array $answers = []): void
+    {
+        DB::transaction(function () use ($answers) {
+            $validQuestionIds = Question::whereIn('id', $this->question_ids ?? [])
+                ->pluck('id')
+                ->flip();
+
+            foreach ($answers as $questionId => $optionId) {
+                $questionId = (int) $questionId;
+                $optionId = (int) $optionId;
+
+                if (! $questionId || ! $optionId) {
+                    continue;
+                }
+
+                if (! isset($validQuestionIds[$questionId])) {
+                    continue;
+                }
+
+                $option = Option::where('id', $optionId)
+                    ->where('question_id', $questionId)
+                    ->first();
+
+                if (! $option) {
+                    continue;
+                }
+
+                Answer::updateOrCreate(
+                    ['quiz_attempt_id' => $this->id, 'question_id' => $questionId],
+                    ['selected_option_id' => $optionId, 'is_correct' => $option->is_correct]
+                );
+            }
+
+            $correct = Answer::where('quiz_attempt_id', $this->id)->where('is_correct', true)->count();
+            $incorrect = Answer::where('quiz_attempt_id', $this->id)->where('is_correct', false)->count();
+            $score = $this->total_questions > 0
+                ? (int) round(($correct / $this->total_questions) * 100)
+                : 0;
+
+            $this->update([
+                'is_submitted' => true,
+                'is_timed_out' => $this->isExpired(),
+                // An abandoned exam ended at its deadline, not when it was found.
+                'ended_at' => $this->isExpired() ? $this->expires_at : now(),
+                'score' => $score,
+                'correct_answers' => $correct,
+                'incorrect_answers' => $incorrect,
+            ]);
+        });
+    }
+
     public function isExpired(): bool
     {
         return $this->expires_at && now()->isAfter($this->expires_at);
@@ -72,7 +138,7 @@ class QuizAttempt extends Model
 
     public function remainingSeconds(): int
     {
-        if (!$this->expires_at || $this->is_submitted) {
+        if (! $this->expires_at || $this->is_submitted) {
             return 0;
         }
 

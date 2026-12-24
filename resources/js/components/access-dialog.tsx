@@ -1,0 +1,105 @@
+import { router } from '@inertiajs/react';
+import { useState, type FormEvent, type ReactNode } from 'react';
+import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useTranslation } from '@/hooks/use-translation';
+
+type Props = {
+    user: { id: number; name: string; has_access: boolean };
+    children: ReactNode;
+};
+
+export default function AccessDialog({ user, children }: Props) {
+    const { t } = useTranslation();
+    const [open, setOpen] = useState(false);
+    const [days, setDays] = useState('7');
+    const [busy, setBusy] = useState(false);
+
+    const send = (url: string, data: Record<string, number> = {}) =>
+        router.post(url, data, {
+            preserveScroll: true,
+            onStart: () => setBusy(true),
+            onSuccess: () => setOpen(false),
+            onFinish: () => setBusy(false),
+        });
+
+    const grant = (event: FormEvent) => {
+        event.preventDefault();
+        send(`/admin/users/${user.id}/grant-access`, { days: Number(days) });
+    };
+
+    const revoke = () => {
+        if (confirm(t('admin.access.confirm_revoke', { name: user.name }))) {
+            send(`/admin/users/${user.id}/revoke-access`);
+        }
+    };
+
+    return (
+        <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>{children}</DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>
+                        {t('admin.access.title', { name: user.name })}
+                    </DialogTitle>
+                    <DialogDescription>
+                        {t('admin.access.description')}
+                    </DialogDescription>
+                </DialogHeader>
+                <form onSubmit={grant} className="space-y-4">
+                    <div className="grid gap-2">
+                        <Label htmlFor="access-days">
+                            {t('admin.access.days')}
+                        </Label>
+                        <Input
+                            id="access-days"
+                            type="number"
+                            min={1}
+                            max={365}
+                            required
+                            value={days}
+                            onChange={(e) => setDays(e.target.value)}
+                        />
+                        <div className="flex gap-2">
+                            {[1, 3, 7, 30].map((value) => (
+                                <Button
+                                    key={value}
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => setDays(String(value))}
+                                >
+                                    {value}
+                                </Button>
+                            ))}
+                        </div>
+                    </div>
+                    <div className="flex flex-wrap justify-end gap-2">
+                        {user.has_access && (
+                            <Button
+                                type="button"
+                                variant="destructive"
+                                disabled={busy}
+                                onClick={revoke}
+                            >
+                                {t('admin.user_show.revoke')}
+                            </Button>
+                        )}
+                        <Button type="submit" disabled={busy}>
+                            {t('admin.user_show.grant')}
+                        </Button>
+                    </div>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
+}

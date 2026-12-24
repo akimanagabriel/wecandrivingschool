@@ -62,7 +62,9 @@ export default function Security({
                     <Heading
                         variant="small"
                         title={t('settings.security.update_password')}
-                        description={t('settings.security.update_password_description')}
+                        description={t(
+                            'settings.security.update_password_description',
+                        )}
                     />
 
                     <Form
@@ -91,7 +93,9 @@ export default function Security({
                             <>
                                 <div className="grid gap-2">
                                     <Label htmlFor="current_password">
-                                        {t('settings.security.current_password')}
+                                        {t(
+                                            'settings.security.current_password',
+                                        )}
                                     </Label>
 
                                     <PasswordInput
@@ -100,7 +104,9 @@ export default function Security({
                                         name="current_password"
                                         className="mt-1 block w-full"
                                         autoComplete="current-password"
-                                        placeholder={t('settings.security.current_password')}
+                                        placeholder={t(
+                                            'settings.security.current_password',
+                                        )}
                                     />
 
                                     <InputError
@@ -119,7 +125,9 @@ export default function Security({
                                         name="password"
                                         className="mt-1 block w-full"
                                         autoComplete="new-password"
-                                        placeholder={t('settings.security.new_password')}
+                                        placeholder={t(
+                                            'settings.security.new_password',
+                                        )}
                                     />
 
                                     <InputError message={errors.password} />
@@ -127,7 +135,9 @@ export default function Security({
 
                                 <div className="grid gap-2">
                                     <Label htmlFor="password_confirmation">
-                                        {t('settings.security.confirm_password')}
+                                        {t(
+                                            'settings.security.confirm_password',
+                                        )}
                                     </Label>
 
                                     <PasswordInput
@@ -135,7 +145,9 @@ export default function Security({
                                         name="password_confirmation"
                                         className="mt-1 block w-full"
                                         autoComplete="new-password"
-                                        placeholder={t('settings.security.confirm_password')}
+                                        placeholder={t(
+                                            'settings.security.confirm_password',
+                                        )}
                                     />
 
                                     <InputError
@@ -189,7 +201,9 @@ export default function Security({
                                                 type="submit"
                                                 disabled={processing}
                                             >
-                                                {t('settings.two_factor.disable')}
+                                                {t(
+                                                    'settings.two_factor.disable',
+                                                )}
                                             </Button>
                                         )}
                                     </Form>
@@ -215,7 +229,9 @@ export default function Security({
                                             }
                                         >
                                             <ShieldCheck />
-                                            {t('settings.two_factor.continue_setup')}
+                                            {t(
+                                                'settings.two_factor.continue_setup',
+                                            )}
                                         </Button>
                                     ) : (
                                         <Form
@@ -229,7 +245,9 @@ export default function Security({
                                                     type="submit"
                                                     disabled={processing}
                                                 >
-                                                    {t('settings.two_factor.enable')}
+                                                    {t(
+                                                        'settings.two_factor.enable',
+                                                    )}
                                                 </Button>
                                             )}
                                         </Form>

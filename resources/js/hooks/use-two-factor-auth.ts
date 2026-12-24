@@ -39,7 +39,10 @@ export const useTwoFactorAuth = (): UseTwoFactorAuthReturn => {
     const [errorKeys, setErrors] = useState<TranslationKey[]>([]);
     const { t } = useTranslation();
     // Translated on render so messages follow a language switch.
-    const errors = useMemo(() => errorKeys.map((key) => t(key)), [errorKeys, t]);
+    const errors = useMemo(
+        () => errorKeys.map((key) => t(key)),
+        [errorKeys, t],
+    );
 
     const hasSetupData = qrCodeSvg !== null && manualSetupKey !== null;
 

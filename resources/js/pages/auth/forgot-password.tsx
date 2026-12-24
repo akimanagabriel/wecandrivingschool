@@ -31,7 +31,9 @@ export default function ForgotPassword({ status }: { status?: string }) {
                     {({ processing, errors }) => (
                         <>
                             <div className="grid gap-2">
-                                <Label htmlFor="email">{t('auth.fields.email_address')}</Label>
+                                <Label htmlFor="email">
+                                    {t('auth.fields.email_address')}
+                                </Label>
                                 <Input
                                     id="email"
                                     type="email"

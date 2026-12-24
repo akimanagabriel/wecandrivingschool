@@ -14,7 +14,7 @@ class HandleSharedAccess
     {
         $token = $request->route('token');
 
-        if (!$token) {
+        if (! $token) {
             return $next($request);
         }
 
@@ -23,23 +23,23 @@ class HandleSharedAccess
 
         $link = SharedAccessLink::where('token', $token)->first();
 
-        if (!$link) {
+        if (! $link) {
             abort(403, __('messages.errors.link_exhausted'));
         }
 
         $hasExistingGuestAccess = Session::get('shared_access_token') === $token;
 
-        if (!$link->is_active) {
+        if (! $link->is_active) {
             abort(403, __('messages.errors.link_exhausted'));
         }
 
-        if (!$hasExistingGuestAccess) {
+        if (! $hasExistingGuestAccess) {
             if (($link->expires_at && $link->expires_at->isPast()) || $link->used_count >= $link->max_uses) {
                 abort(403, __('messages.errors.link_exhausted'));
             }
         }
 
-        if (!$hasExistingGuestAccess) {
+        if (! $hasExistingGuestAccess) {
             $link->incrementUsage();
             Session::put('shared_access_token', $token);
         }

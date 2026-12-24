@@ -22,6 +22,10 @@ return [
         'no_account' => 'Nta konti ufite?',
         'sign_up' => 'Iyandikishe',
     ],
+    'payment_notice' => [
+        'title' => 'Injira kugira ngo ukomeze wishyure',
+        'description' => 'Ugomba kubanza kwinjira kugira ngo sisitemu ikumenye, maze uburenganzira wishyuriye bushyirwe kuri konti yawe. Niba nta konti ufite, banza uyifungure.',
+    ],
     'register' => [
         'title' => 'Fungura konti',
         'description' => 'Andika amakuru yawe hano hepfo kugira ngo ufungure konti',
@@ -46,13 +50,6 @@ return [
         'description' => 'Aha ni ahantu harinzwe muri porogaramu. Banza wemeze ijambo ry\'ibanga ryawe mbere yo gukomeza.',
         'head' => 'Emeza ijambo ry\'ibanga',
         'submit' => 'Emeza ijambo ry\'ibanga',
-    ],
-    'verify' => [
-        'title' => 'Emeza imeyili',
-        'description' => 'Emeza aderesi ya imeyili yawe ukanda ku ihuza tumaze kukoherereza.',
-        'head' => 'Kwemeza imeyili',
-        'sent' => 'Ihuza rishya ryo kwemeza ryoherejwe kuri aderesi ya imeyili watanze wiyandikisha.',
-        'resend' => 'Ongera wohereze imeyili yo kwemeza',
     ],
     'two_factor' => [
         'head' => 'Kwemeza mu ntambwe ebyiri',

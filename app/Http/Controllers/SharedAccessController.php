@@ -2,15 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\SharedAccessLink;
-use App\Models\QuizAttempt;
-use App\Models\Question;
 use App\Models\Answer;
 use App\Models\Option;
+use App\Models\Question;
+use App\Models\QuizAttempt;
+use App\Models\SharedAccessLink;
 use App\Models\SharedAccessSession;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Session;
 use Inertia\Inertia;
 
 class SharedAccessController extends Controller
@@ -19,7 +19,7 @@ class SharedAccessController extends Controller
     {
         $link = SharedAccessLink::where('token', $token)->first();
 
-        if (!$link) {
+        if (! $link) {
             return redirect()->back()->with('error', __('messages.errors.link_exhausted'));
         }
 
@@ -34,7 +34,7 @@ class SharedAccessController extends Controller
     {
         $link = SharedAccessLink::where('token', $token)->first();
 
-        if (!$link) {
+        if (! $link) {
             return redirect()->route('shared.access', ['token' => $token])->with('error', __('messages.errors.link_exhausted'));
         }
 
@@ -49,7 +49,7 @@ class SharedAccessController extends Controller
         if ($existingAttempt) {
             return redirect()->route('shared.quiz.take', [
                 'token' => $token,
-                'attempt' => $existingAttempt->id
+                'attempt' => $existingAttempt->id,
             ]);
         }
 
@@ -84,7 +84,7 @@ class SharedAccessController extends Controller
 
         return redirect()->route('shared.quiz.take', [
             'token' => $token,
-            'attempt' => $attempt->id
+            'attempt' => $attempt->id,
         ]);
     }
 
@@ -92,38 +92,39 @@ class SharedAccessController extends Controller
     {
         $link = SharedAccessLink::where('token', $token)->first();
 
-        if (!$link) {
+        if (! $link) {
             return redirect()->route('shared.access', ['token' => $token])->with('error', __('messages.errors.link_exhausted'));
         }
 
-        $this->ensureAttemptMatchesToken($link, $attempt);
+        $this->ensureOwnGuestAttempt($attempt);
 
         if ($attempt->is_submitted) {
             return redirect()->route('shared.quiz.results', [
                 'token' => $token,
-                'attempt' => $attempt->id
+                'attempt' => $attempt->id,
             ]);
         }
 
         if ($attempt->isExpired()) {
             $this->processSubmission($attempt, []);
+
             return redirect()->route('shared.quiz.results', [
                 'token' => $token,
-                'attempt' => $attempt->id
+                'attempt' => $attempt->id,
             ]);
         }
 
         $questions = Question::with(['options', 'category'])
             ->whereIn('id', $attempt->question_ids)
             ->get()
-            ->sortBy(fn($q) => array_search($q->id, $attempt->question_ids))
+            ->sortBy(fn ($q) => array_search($q->id, $attempt->question_ids))
             ->values()
-            ->map(fn($q) => [
+            ->map(fn ($q) => [
                 'id' => $q->id,
                 'question_text' => $q->question_text,
                 'image_path' => $q->image_path,
                 'category' => $q->category->name,
-                'options' => $q->options->shuffle()->values()->map(fn($o) => [
+                'options' => $q->options->shuffle()->values()->map(fn ($o) => [
                     'id' => $o->id,
                     'option_text' => $o->option_text,
                     'image_path' => $o->image_path,
@@ -150,13 +151,13 @@ class SharedAccessController extends Controller
     {
         $link = SharedAccessLink::where('token', $token)->first();
 
-        if (!$link) {
+        if (! $link) {
             return redirect()->back()->with('error', __('messages.errors.link_expired_short'));
         }
 
-        $this->ensureAttemptMatchesToken($link, $attempt);
+        $this->ensureOwnGuestAttempt($attempt);
 
-        if (!$attempt->is_guest_attempt) {
+        if (! $attempt->is_guest_attempt) {
             return redirect()->back()->with('error', __('messages.errors.invalid_attempt'));
         }
 
@@ -176,7 +177,7 @@ class SharedAccessController extends Controller
         $questionId = (int) $validated['question_id'];
         $optionId = (int) $validated['option_id'];
 
-        if (!in_array($questionId, $attempt->question_ids ?? [])) {
+        if (! in_array($questionId, $attempt->question_ids ?? [])) {
             return redirect()->back()->with('error', __('messages.errors.question_not_in_quiz'));
         }
 
@@ -184,18 +185,18 @@ class SharedAccessController extends Controller
             ->where('question_id', $questionId)
             ->first();
 
-        if (!$option) {
+        if (! $option) {
             return redirect()->back()->with('error', __('messages.errors.invalid_option'));
         }
 
         Answer::updateOrCreate(
             [
                 'quiz_attempt_id' => $attempt->id,
-                'question_id' => $questionId
+                'question_id' => $questionId,
             ],
             [
                 'selected_option_id' => $optionId,
-                'is_correct' => $option->is_correct
+                'is_correct' => $option->is_correct,
             ]
         );
 
@@ -206,16 +207,16 @@ class SharedAccessController extends Controller
     {
         $link = SharedAccessLink::where('token', $token)->first();
 
-        if (!$link) {
+        if (! $link) {
             return redirect()->back()->with('error', __('messages.errors.link_expired_short'));
         }
 
-        $this->ensureAttemptMatchesToken($link, $attempt);
+        $this->ensureOwnGuestAttempt($attempt);
 
         if ($attempt->is_submitted) {
             return redirect()->route('shared.quiz.results', [
                 'token' => $token,
-                'attempt' => $attempt->id
+                'attempt' => $attempt->id,
             ]);
         }
 
@@ -223,7 +224,7 @@ class SharedAccessController extends Controller
 
         return redirect()->route('shared.quiz.results', [
             'token' => $token,
-            'attempt' => $attempt->id
+            'attempt' => $attempt->id,
         ]);
     }
 
@@ -231,16 +232,16 @@ class SharedAccessController extends Controller
     {
         $link = SharedAccessLink::where('token', $token)->first();
 
-        if (!$link) {
+        if (! $link) {
             return redirect()->route('shared.access', ['token' => $token])->with('error', __('messages.errors.link_exhausted'));
         }
 
-        $this->ensureAttemptMatchesToken($link, $attempt);
+        $this->ensureOwnGuestAttempt($attempt);
 
         $answers = Answer::with(['question.options', 'question.category', 'selectedOption'])
             ->where('quiz_attempt_id', $attempt->id)
             ->get()
-            ->map(fn($a) => [
+            ->map(fn ($a) => [
                 'question_id' => $a->question_id,
                 'question_text' => $a->question->question_text,
                 'image_path' => $a->question->image_path,
@@ -251,7 +252,7 @@ class SharedAccessController extends Controller
                 'selected_option_image' => $a->selectedOption?->image_path,
                 'correct_option' => $a->question->options->firstWhere('is_correct', true)?->option_text,
                 'correct_option_image' => $a->question->options->firstWhere('is_correct', true)?->image_path,
-                'all_options' => $a->question->options->map(fn($o) => [
+                'all_options' => $a->question->options->map(fn ($o) => [
                     'id' => $o->id,
                     'text' => $o->option_text,
                     'image_path' => $o->image_path,
@@ -273,15 +274,16 @@ class SharedAccessController extends Controller
         ]);
     }
 
-    private function ensureAttemptMatchesToken(SharedAccessLink $link, QuizAttempt $attempt): void
+    /**
+     * A guest may only reach the attempt that was started in their own session.
+     */
+    private function ensureOwnGuestAttempt(QuizAttempt $attempt): void
     {
-        $exists = SharedAccessSession::where('shared_access_link_id', $link->id)
-            ->where('quiz_attempt_id', $attempt->id)
-            ->exists();
-
-        if (!$exists) {
-            redirect()->route('shared.access', ['token' => $link->token])->with('error', __('messages.errors.link_exhausted'));
-        }
+        abort_unless(
+            $attempt->is_guest_attempt && hash_equals((string) $attempt->guest_session_id, Session::getId()),
+            403,
+            __('messages.errors.unauthorized_quiz'),
+        );
     }
 
     private function processSubmission(QuizAttempt $attempt, array $answers): void
@@ -291,11 +293,11 @@ class SharedAccessController extends Controller
                 $questionId = (int) $questionId;
                 $optionId = (int) $optionId;
 
-                if (!$questionId || !$optionId) {
+                if (! $questionId || ! $optionId) {
                     continue;
                 }
 
-                if (!in_array($questionId, $attempt->question_ids ?? [])) {
+                if (! in_array($questionId, $attempt->question_ids ?? [])) {
                     continue;
                 }
 
@@ -303,18 +305,18 @@ class SharedAccessController extends Controller
                     ->where('question_id', $questionId)
                     ->first();
 
-                if (!$option) {
+                if (! $option) {
                     continue;
                 }
 
                 Answer::updateOrCreate(
                     [
                         'quiz_attempt_id' => $attempt->id,
-                        'question_id' => $questionId
+                        'question_id' => $questionId,
                     ],
                     [
                         'selected_option_id' => $optionId,
-                        'is_correct' => $option->is_correct
+                        'is_correct' => $option->is_correct,
                     ]
                 );
             }

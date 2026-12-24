@@ -2,16 +2,16 @@
 
 namespace App\Models;
 
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Fortify\TwoFactorAuthenticatable;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements HasLocalePreference
 {
-    use HasFactory, Notifiable, HasRoles;
+    use HasFactory, HasRoles, Notifiable, TwoFactorAuthenticatable;
 
     protected $fillable = [
         'name',
@@ -25,13 +25,16 @@ class User extends Authenticatable implements HasLocalePreference
     protected $hidden = [
         'password',
         'remember_token',
+        'two_factor_secret',
+        'two_factor_recovery_codes',
     ];
 
     protected $casts = [
         'email_verified_at' => 'datetime',
-        'password'          => 'hashed',
-        'is_active'         => 'boolean',
-        'has_paid_access'   => 'boolean',
+        'password' => 'hashed',
+        'is_active' => 'boolean',
+        'has_paid_access' => 'boolean',
+        'two_factor_confirmed_at' => 'datetime',
     ];
 
     /** Language used for notification emails. */
@@ -65,7 +68,7 @@ class User extends Authenticatable implements HasLocalePreference
             ->where('status', 'completed')
             ->where(function ($query) {
                 $query->whereNull('access_expires_at')
-                      ->orWhere('access_expires_at', '>', now());
+                    ->orWhere('access_expires_at', '>', now());
             })
             ->exists();
     }

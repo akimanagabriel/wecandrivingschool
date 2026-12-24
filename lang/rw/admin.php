@@ -14,6 +14,7 @@ return [
         'stripe' => 'Stripe',
         'mtn_momo' => 'MTN MoMo',
         'airtel_money' => 'Airtel Money',
+        'admin_grant' => 'ubuntu (umuyobozi)',
         'cash' => 'Mu ntoki',
     ],
     'roles' => [
@@ -119,6 +120,13 @@ return [
         'cancel' => 'Reka',
         'save' => 'Bika impinduka',
         'create' => 'Ongeraho ikibazo',
+    ],
+    'access' => [
+        'title' => 'Uburenganzira bwo gukora ikizamini bwa :name',
+        'description' => 'Hitamo umubare w\'iminsi y\'uburenganzira bw\'ubuntu. Iminsi yongerwa ku yo asigaranye.',
+        'days' => 'Umubare w\'iminsi',
+        'confirm_revoke' => 'Gukuraho uburenganzira bwose bwa :name? Bizahagarika n\'igihe yishyuriye.',
+        'manage' => 'Genzura uburenganzira',
     ],
     'users' => [
         'breadcrumb' => 'Abakoresha',

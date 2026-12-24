@@ -1,4 +1,4 @@
-// resources/js/pages/public/quiz.tsx
+// resources/js/pages/guest/quiz.tsx (shared-link quiz)
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { useTranslation } from '@/hooks/use-translation';
 import { useCallback, useEffect, useRef, useState, memo } from 'react';
@@ -12,7 +12,6 @@ import {
     Clock,
     LayoutGrid,
     X,
-    User,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -38,17 +37,11 @@ interface Props {
         totalQuestions: number;
         userName: string;
         startedAt: string;
-        attemptNumber: number;
-        maxAttempts: number;
         passingScore: number;
         remainingSeconds?: number;
     };
     questions: Question[];
     savedAnswers: Record<number, number>;
-    remainingAttempts: number;
-    maxAttempts: number;
-    remainingIpAttempts: number;
-    maxAttemptsPerIp: number;
 }
 
 // ── Helper function to get correct image URL ──────────────────────────────
@@ -138,12 +131,8 @@ export default function PublicQuiz({
     attempt,
     questions,
     savedAnswers,
-    remainingAttempts,
-    maxAttempts,
-    remainingIpAttempts,
-    maxAttemptsPerIp,
 }: Props) {
-    const { t, tc } = useTranslation();
+    const { t } = useTranslation();
     const [answers, setAnswers] = useState<Record<number, number>>(
         savedAnswers ?? {},
     );
@@ -168,18 +157,21 @@ export default function PublicQuiz({
             clearTimeout(debounce.current[questionId]);
             debounce.current[questionId] = setTimeout(() => {
                 router.post(
-                    `/public/quiz/${token}/take/${attempt.id}/save`,
+                    `/shared/quiz/${token}/save-answer/${attempt.id}`,
                     { question_id: questionId, option_id: optionId },
                     {
                         preserveScroll: true,
                         preserveState: true,
-                        onError: () =>
-                            toast.error(t('guest.quiz.save_failed')),
+                        // Leave the questions (and their option order) alone,
+                        // and do not cancel an earlier save still in flight.
+                        only: ['flash', 'errors'],
+                        async: true,
+                        onError: () => toast.error(t('guest.quiz.save_failed')),
                     },
                 );
             }, 400);
         },
-        [token, attempt.id],
+        [token, attempt.id, t],
     );
 
     const selectAnswer = useCallback(
@@ -195,7 +187,7 @@ export default function PublicQuiz({
         if (isSubmitting) return;
         setIsSubmitting(true);
         router.post(
-            `/public/quiz/${token}/take/${attempt.id}/submit`,
+            `/shared/quiz/${token}/submit/${attempt.id}`,
             { answers },
             {
                 preserveState: false,
@@ -206,12 +198,12 @@ export default function PublicQuiz({
                 },
             },
         );
-    }, [token, attempt.id, answers, isSubmitting]);
+    }, [token, attempt.id, answers, isSubmitting, t]);
 
     const handleAutoSubmit = useCallback(() => {
         toast.warning(t('guest.quiz.time_up'));
         handleSubmit();
-    }, [handleSubmit]);
+    }, [handleSubmit, t]);
 
     // ── Keyboard Navigation ───────────────────────────────────────────────────
     useEffect(() => {
@@ -285,7 +277,9 @@ export default function PublicQuiz({
     if (!current) {
         return (
             <div className="flex min-h-screen items-center justify-center">
-                <p className="text-muted-foreground">{t('guest.quiz.loading')}</p>
+                <p className="text-muted-foreground">
+                    {t('guest.quiz.loading')}
+                </p>
             </div>
         );
     }
@@ -308,17 +302,19 @@ export default function PublicQuiz({
                             </span>
                             <div className="flex flex-col">
                                 <span className="text-sm font-medium">
-                                    {t('guest.quiz.question_of', { current: currentIndex + 1, total: totalQuestions })}
+                                    {t('guest.quiz.question_of', {
+                                        current: currentIndex + 1,
+                                        total: totalQuestions,
+                                    })}
                                 </span>
                                 <span className="text-xs text-muted-foreground md:hidden">
-                                    {t('guest.quiz.completed', { count: answeredCount })}
+                                    {t('guest.quiz.completed', {
+                                        count: answeredCount,
+                                    })}
                                 </span>
                             </div>
                             <span className="hidden text-xs text-muted-foreground md:inline-block">
                                 · {attempt.userName}
-                            </span>
-                            <span className="hidden text-xs text-muted-foreground md:inline-block">
-                                {t('guest.quiz.attempt_of', { number: attempt.attemptNumber, max: attempt.maxAttempts })}
                             </span>
                         </div>
 
@@ -327,7 +323,7 @@ export default function PublicQuiz({
 
                             <CountdownTimer
                                 initialSeconds={
-                                    attempt.remainingSeconds || 20 * 60
+                                    attempt.remainingSeconds ?? 20 * 60
                                 }
                                 onExpire={handleAutoSubmit}
                             />
@@ -339,7 +335,9 @@ export default function PublicQuiz({
                                 disabled={isSubmitting}
                             >
                                 <CheckSquare className="mr-2 h-4 w-4" />
-                                {isSubmitting ? t('guest.quiz.submitting') : t('guest.quiz.submit')}
+                                {isSubmitting
+                                    ? t('guest.quiz.submitting')
+                                    : t('guest.quiz.submit')}
                             </Button>
 
                             <Button
@@ -372,7 +370,11 @@ export default function PublicQuiz({
                                     <Badge
                                         variant="secondary"
                                         className="bg-primary/10 px-3 py-1 font-medium text-primary transition-colors hover:bg-primary/20"
-                                    >{t('guest.quiz.question_number', { number: currentIndex + 1 })}</Badge>
+                                    >
+                                        {t('guest.quiz.question_number', {
+                                            number: currentIndex + 1,
+                                        })}
+                                    </Badge>
                                     <Badge
                                         variant="outline"
                                         className="px-3 py-1 font-medium"
@@ -470,7 +472,14 @@ export default function PublicQuiz({
                                                                 src={
                                                                     optionImageUrl
                                                                 }
-                                                                alt={t('guest.quiz.option_alt', { letter: labels[i] })}
+                                                                alt={t(
+                                                                    'guest.quiz.option_alt',
+                                                                    {
+                                                                        letter: labels[
+                                                                            i
+                                                                        ],
+                                                                    },
+                                                                )}
                                                                 className={cn(
                                                                     'rounded-lg border object-contain transition-all',
                                                                     selected
@@ -534,7 +543,8 @@ export default function PublicQuiz({
                                 }
                                 disabled={currentIndex === totalQuestions - 1}
                             >
-                                {t('guest.quiz.next')} <ChevronRight className="ml-2 h-5 w-5" />
+                                {t('guest.quiz.next')}{' '}
+                                <ChevronRight className="ml-2 h-5 w-5" />
                             </Button>
                         </div>
                     </div>
@@ -544,7 +554,8 @@ export default function PublicQuiz({
                         <Card className="sticky top-24 border-muted shadow-sm">
                             <CardContent className="p-5">
                                 <h3 className="mb-4 flex items-center gap-2 text-xs font-bold tracking-wider text-muted-foreground uppercase">
-                                    <LayoutGrid className="h-4 w-4" /> {t('guest.quiz.grid')}
+                                    <LayoutGrid className="h-4 w-4" />{' '}
+                                    {t('guest.quiz.grid')}
                                 </h3>
 
                                 {renderGrid()}
@@ -553,7 +564,9 @@ export default function PublicQuiz({
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-2">
                                             <span className="inline-block h-3 w-3 rounded-full bg-primary" />
-                                            <span>{t('guest.quiz.answered')}</span>
+                                            <span>
+                                                {t('guest.quiz.answered')}
+                                            </span>
                                         </div>
                                         <span className="font-semibold">
                                             {answeredCount}
@@ -562,19 +575,12 @@ export default function PublicQuiz({
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-2">
                                             <span className="inline-block h-3 w-3 rounded-full border border-muted-foreground/20 bg-muted" />
-                                            <span>{t('guest.quiz.unanswered')}</span>
+                                            <span>
+                                                {t('guest.quiz.unanswered')}
+                                            </span>
                                         </div>
                                         <span className="font-semibold">
                                             {totalQuestions - answeredCount}
-                                        </span>
-                                    </div>
-                                    <div className="flex items-center justify-between border-t border-muted/50 pt-2 text-xs">
-                                        <span className="text-muted-foreground">
-                                            {t('guest.quiz.attempts_left')}
-                                        </span>
-                                        <span className="font-semibold">
-                                            {remainingIpAttempts} /{' '}
-                                            {maxAttemptsPerIp}
                                         </span>
                                     </div>
                                 </div>
@@ -602,7 +608,9 @@ export default function PublicQuiz({
                         disabled={isSubmitting}
                     >
                         <CheckSquare className="mr-2 h-5 w-5" />
-                        {isSubmitting ? t('guest.quiz.submitting') : t('guest.quiz.submit_now')}
+                        {isSubmitting
+                            ? t('guest.quiz.submitting')
+                            : t('guest.quiz.submit_now')}
                     </Button>
                 </div>
 
@@ -634,12 +642,16 @@ export default function PublicQuiz({
                             <div className="flex items-center justify-around rounded-xl bg-muted/50 px-4 py-3 text-sm font-medium">
                                 <div className="flex items-center gap-2">
                                     <span className="h-3 w-3 rounded-full bg-primary shadow-sm" />
-                                    {t('guest.quiz.answered_count', { count: answeredCount })}
+                                    {t('guest.quiz.answered_count', {
+                                        count: answeredCount,
+                                    })}
                                 </div>
                                 <div className="h-6 w-px bg-border" />
                                 <div className="flex items-center gap-2">
                                     <span className="h-3 w-3 rounded-full border border-muted-foreground/30 bg-muted shadow-sm" />
-                                    {t('guest.quiz.left_count', { count: totalQuestions - answeredCount })}
+                                    {t('guest.quiz.left_count', {
+                                        count: totalQuestions - answeredCount,
+                                    })}
                                 </div>
                             </div>
                         </div>
@@ -677,20 +689,18 @@ export default function PublicQuiz({
                                             <p className="flex items-start gap-2 text-sm font-medium text-yellow-800 dark:text-yellow-400">
                                                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                                                 <span>
-                                                    {t('guest.quiz.unanswered_warning', {
-                                                        count: totalQuestions - answeredCount,
-                                                    })}
+                                                    {t(
+                                                        'guest.quiz.unanswered_warning',
+                                                        {
+                                                            count:
+                                                                totalQuestions -
+                                                                answeredCount,
+                                                        },
+                                                    )}
                                                 </span>
                                             </p>
                                         </div>
                                     )}
-                                    <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 dark:border-blue-900/50 dark:bg-blue-900/20">
-                                        <p className="flex items-start gap-2 text-sm font-medium text-blue-800 dark:text-blue-400">
-                                            <span>
-                                                {tc('guest.quiz.attempts_remaining', remainingIpAttempts)}
-                                            </span>
-                                        </p>
-                                    </div>
                                 </div>
 
                                 <div className="flex gap-3">
@@ -711,7 +721,7 @@ export default function PublicQuiz({
                                     >
                                         {isSubmitting
                                             ? t('guest.quiz.submitting')
-                                    : t('guest.quiz.submit')}
+                                            : t('guest.quiz.submit')}
                                     </Button>
                                 </div>
                             </CardContent>

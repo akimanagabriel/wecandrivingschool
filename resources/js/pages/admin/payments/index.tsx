@@ -1,4 +1,3 @@
-/* eslint-disable import/order */
 import { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
 import {
@@ -16,9 +15,8 @@ import {
     SlidersHorizontal,
 } from 'lucide-react';
 import Heading from '@/components/heading';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { useTranslation } from '@/hooks/use-translation';
 import AppLayout from '@/layouts/app-layout';
@@ -30,8 +28,6 @@ import type {
     PaginatedData,
     WeCanPageProps,
 } from '@/types/wecan';
-
-
 
 type Totals = { total: number; thisMonth: number; pending: number };
 type Props = WeCanPageProps<{
@@ -84,6 +80,7 @@ const methodKeys: Record<string, TranslationKey> = {
     airtel_money: 'billing.method.airtel_money',
     stripe: 'billing.method.stripe',
     cash: 'billing.method.cash',
+    admin_grant: 'billing.method.admin_grant',
 };
 
 const methodOptions: [string, TranslationKey][] = [
@@ -159,11 +156,7 @@ export default function PaymentsIndex({ payments, totals, filters }: Props) {
     };
 
     const refund = (id: number) => {
-        if (
-            confirm(
-                t('billing.payments.refund_confirm'),
-            )
-        ) {
+        if (confirm(t('billing.payments.refund_confirm'))) {
             router.post(`/admin/payments/${id}/refund`);
         }
     };
@@ -258,7 +251,9 @@ export default function PaymentsIndex({ payments, totals, filters }: Props) {
                                 onChange={(e) => setStatus(e.target.value)}
                                 className="h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground"
                             >
-                                <option value="">{t('billing.payments.all_statuses')}</option>
+                                <option value="">
+                                    {t('billing.payments.all_statuses')}
+                                </option>
                                 {[
                                     'pending',
                                     'completed',
@@ -283,7 +278,9 @@ export default function PaymentsIndex({ payments, totals, filters }: Props) {
                                 onChange={(e) => setMethod(e.target.value)}
                                 className="h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground"
                             >
-                                <option value="">{t('billing.payments.all_methods')}</option>
+                                <option value="">
+                                    {t('billing.payments.all_methods')}
+                                </option>
                                 {methodOptions.map(([m, key]) => (
                                     <option key={m} value={m}>
                                         {t(key)}
@@ -344,7 +341,6 @@ export default function PaymentsIndex({ payments, totals, filters }: Props) {
                                             statusConfig[
                                                 p.status as keyof typeof statusConfig
                                             ] ?? statusConfig.pending;
-                                        const Icon = cfg.icon;
                                         return (
                                             <tr
                                                 key={p.id}
@@ -391,7 +387,9 @@ export default function PaymentsIndex({ payments, totals, filters }: Props) {
                                                 {/* Method */}
                                                 <td className="px-4 py-3">
                                                     <span className="inline-flex items-center rounded-md bg-muted px-2 py-0.5 text-xs font-medium whitespace-nowrap text-muted-foreground">
-                                                        {methodKeys[p.payment_method]
+                                                        {methodKeys[
+                                                            p.payment_method
+                                                        ]
                                                             ? t(
                                                                   methodKeys[
                                                                       p
@@ -472,7 +470,9 @@ export default function PaymentsIndex({ payments, totals, filters }: Props) {
                                                         </div>
                                                     ) : (
                                                         <span className="text-xs text-muted-foreground italic">
-                                                            {t('billing.payments.not_yet')}
+                                                            {t(
+                                                                'billing.payments.not_yet',
+                                                            )}
                                                         </span>
                                                     )}
                                                 </td>
@@ -489,7 +489,9 @@ export default function PaymentsIndex({ payments, totals, filters }: Props) {
                                                                 refund(p.id)
                                                             }
                                                         >
-                                                            {t('billing.payments.refund')}
+                                                            {t(
+                                                                'billing.payments.refund',
+                                                            )}
                                                         </Button>
                                                     )}
                                                 </td>
@@ -506,11 +508,15 @@ export default function PaymentsIndex({ payments, totals, filters }: Props) {
                                                 <div className="flex flex-col items-center gap-2 text-muted-foreground">
                                                     <CreditCard className="h-8 w-8 opacity-30" />
                                                     <p className="text-sm font-medium">
-                                                        {t('billing.payments.empty')}
+                                                        {t(
+                                                            'billing.payments.empty',
+                                                        )}
                                                     </p>
                                                     {hasFilters && (
                                                         <p className="text-xs">
-                                                            {t('billing.payments.adjust_filters')}
+                                                            {t(
+                                                                'billing.payments.adjust_filters',
+                                                            )}
                                                         </p>
                                                     )}
                                                 </div>
@@ -543,7 +549,6 @@ export default function PaymentsIndex({ payments, totals, filters }: Props) {
                                         const isNext =
                                             l.label.includes('Next') ||
                                             l.label.includes('&raquo;');
-                                        const isNum = !isPrev && !isNext;
 
                                         return (
                                             <button

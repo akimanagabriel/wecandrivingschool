@@ -1,7 +1,8 @@
 <?php
+
 /**
  * Public Quiz Link Model
- * 
+ *
  * Represents the single reusable public quiz link.
  * All visitors use the same link but are tracked by IP.
  */
@@ -41,7 +42,7 @@ class PublicQuizLink extends Model
         parent::boot();
 
         static::creating(function ($model) {
-            if (!$model->token) {
+            if (! $model->token) {
                 $model->token = Str::random(32);
             }
         });
@@ -59,12 +60,13 @@ class PublicQuizLink extends Model
 
     public function isValid(): bool
     {
-        if (!$this->is_active) {
+        if (! $this->is_active) {
             return false;
         }
         if ($this->expires_at && $this->expires_at->isPast()) {
             return false;
         }
+
         return true;
     }
 
@@ -108,7 +110,7 @@ class PublicQuizLink extends Model
         }
 
         // Check if IP can create a new attempt
-        if (!$this->canIpAttempt($ip)) {
+        if (! $this->canIpAttempt($ip)) {
             return null;
         }
 

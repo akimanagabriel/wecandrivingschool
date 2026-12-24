@@ -24,10 +24,10 @@ class PricingPlan extends Model
     ];
 
     protected $casts = [
-        'features'    => 'array',
+        'features' => 'array',
         'is_featured' => 'boolean',
-        'is_active'   => 'boolean',
-        'amount'      => 'integer',
+        'is_active' => 'boolean',
+        'amount' => 'integer',
     ];
 
     public function scopeActive($query)
@@ -37,6 +37,6 @@ class PricingPlan extends Model
 
     public function getFormattedAmountAttribute(): string
     {
-        return number_format($this->amount) . ' ' . $this->currency;
+        return number_format($this->amount).' '.$this->currency;
     }
 }

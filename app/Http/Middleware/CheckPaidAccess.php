@@ -13,21 +13,19 @@ class CheckPaidAccess
     /**
      * Handle an incoming request.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure  $next
      * @return mixed
      */
     public function handle(Request $request, Closure $next)
     {
         $user = User::find(Auth::id());
 
-        if (!$user) {
+        if (! $user) {
             return redirect()->route('login');
         }
 
         $this->syncPaidAccessStatus($user);
 
-        if (!$user->hasActiveAccess()) {
+        if (! $user->hasActiveAccess()) {
             session()->put('url.intended', $request->fullUrl());
 
             if ($request->expectsJson() || $request->is('api/*')) {
@@ -35,12 +33,12 @@ class CheckPaidAccess
                     'success' => false,
                     'message' => __('messages.errors.access_expired'),
                     'code' => 'ACCESS_EXPIRED',
-                    'redirect_url' => route('pricing')
+                    'redirect_url' => route('pricing'),
                 ], 403);
             }
 
             // Flash error message and redirect to pricing page
-            return redirect("/student/payment")
+            return redirect('/student/payment')
                 ->with('error', __('messages.errors.access_expired'));
         }
 
@@ -56,8 +54,7 @@ class CheckPaidAccess
      * Sync the has_paid_access flag with actual payment status
      * This updates the boolean flag without modifying the model structure
      *
-     * @param \App\Models\User $user
-     * @return void
+     * @param  User  $user
      */
     protected function syncPaidAccessStatus($user): void
     {
@@ -80,14 +77,14 @@ class CheckPaidAccess
                     'user_id' => $user->id,
                     'email' => $user->email,
                     'new_status' => $hasActivePayment,
-                    'previous_status' => !$hasActivePayment
+                    'previous_status' => ! $hasActivePayment,
                 ]);
             }
         } catch (\Exception $e) {
             // Don't let middleware fail if status sync fails
             Log::error('Failed to sync paid access status', [
                 'user_id' => $user->id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
         }
     }

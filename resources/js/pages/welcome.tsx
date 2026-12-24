@@ -6,16 +6,13 @@ import {
     CheckCircle,
     Clock,
     Mail,
-    MapPin,
     Phone,
     Play,
     Shield,
     Star,
-    Trophy,
     Users,
     Car,
     Zap,
-    Sparkles,
     ChevronLeft,
     ChevronRight,
     Pause,
@@ -55,7 +52,6 @@ const carImages: {
     titleKey: TranslationKey;
     subtitleKey: TranslationKey;
 }[] = [
-
     {
         id: 2,
         url: 'https://images.unsplash.com/photo-1580273916550-e323be2ae537?w=1200&q=80',
@@ -182,7 +178,11 @@ export default function Welcome({
     // ── Stats ──
     const stats = [
         { value: '400+', label: t('welcome.stats.questions'), icon: FileText },
-        { value: t('welcome.stats.duration'), label: t('welcome.stats.timed'), icon: Clock },
+        {
+            value: t('welcome.stats.duration'),
+            label: t('welcome.stats.timed'),
+            icon: Clock,
+        },
         { value: '5', label: t('welcome.stats.categories'), icon: BookOpen },
         { value: '70%', label: t('welcome.stats.pass_mark'), icon: Award },
     ];
@@ -527,10 +527,11 @@ export default function Welcome({
                         {carImages.map((image, index) => (
                             <div
                                 key={image.id}
-                                className={`absolute inset-0 transition-all duration-1000 ${index === currentSlide
-                                    ? 'scale-100 opacity-100'
-                                    : 'scale-105 opacity-0'
-                                    }`}
+                                className={`absolute inset-0 transition-all duration-1000 ${
+                                    index === currentSlide
+                                        ? 'scale-100 opacity-100'
+                                        : 'scale-105 opacity-0'
+                                }`}
                             >
                                 <div
                                     className="absolute inset-0 bg-cover bg-center"
@@ -558,7 +559,9 @@ export default function Welcome({
                                                     <Link href={dashboard()}>
                                                         <button className="pulse-gold gold-gradient flex items-center gap-2 rounded-xl px-8 py-4 text-base font-bold text-[#1B2A4A] shadow-lg transition hover:opacity-90">
                                                             <Play className="h-5 w-5" />{' '}
-                                                            {t('welcome.nav.dashboard')}
+                                                            {t(
+                                                                'welcome.nav.dashboard',
+                                                            )}
                                                         </button>
                                                     </Link>
                                                 ) : publicQuizUrl ? (
@@ -569,20 +572,26 @@ export default function Welcome({
                                                         rel="noopener noreferrer"
                                                     >
                                                         <Play className="h-5 w-5" />{' '}
-                                                        {t('welcome.hero.start_free')}
+                                                        {t(
+                                                            'welcome.hero.start_free',
+                                                        )}
                                                     </a>
                                                 ) : (
                                                     <Link href={register()}>
                                                         <button className="pulse-gold gold-gradient flex items-center gap-2 rounded-xl px-8 py-4 text-base font-bold text-[#1B2A4A] shadow-lg transition hover:opacity-90">
                                                             <Play className="h-5 w-5" />{' '}
-                                                            {t('welcome.hero.start_free')}
+                                                            {t(
+                                                                'welcome.hero.start_free',
+                                                            )}
                                                         </button>
                                                     </Link>
                                                 )}
 
                                                 <Link href={login()}>
                                                     <button className="flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-8 py-4 text-base font-semibold text-white backdrop-blur transition hover:bg-white/20">
-                                                        {t('welcome.hero.have_account')}
+                                                        {t(
+                                                            'welcome.hero.have_account',
+                                                        )}
                                                         <ArrowRight className="h-5 w-5" />
                                                     </button>
                                                 </Link>
@@ -590,11 +599,15 @@ export default function Welcome({
                                             <div className="mt-8 flex flex-wrap items-center gap-6 text-sm text-white/50">
                                                 <span className="flex items-center gap-1.5">
                                                     <CheckCircle className="h-4 w-4 text-[#F5C518]" />{' '}
-                                                    {t('welcome.hero.free_trial')}
+                                                    {t(
+                                                        'welcome.hero.free_trial',
+                                                    )}
                                                 </span>
                                                 <span className="flex items-center gap-1.5">
                                                     <Users className="h-4 w-4 text-[#F5C518]" />{' '}
-                                                    {t('welcome.hero.attempts_per_person')}
+                                                    {t(
+                                                        'welcome.hero.attempts_per_person',
+                                                    )}
                                                 </span>
                                             </div>
                                         </div>
@@ -627,10 +640,11 @@ export default function Welcome({
                                 <button
                                     key={index}
                                     onClick={() => goToSlide(index)}
-                                    className={`carousel-dot h-3 rounded-full transition-all ${index === currentSlide
-                                        ? 'w-10 bg-[#F5C518]'
-                                        : 'w-3 bg-white/40 hover:bg-white/60'
-                                        }`}
+                                    className={`carousel-dot h-3 rounded-full transition-all ${
+                                        index === currentSlide
+                                            ? 'w-10 bg-[#F5C518]'
+                                            : 'w-3 bg-white/40 hover:bg-white/60'
+                                    }`}
                                     aria-label={t('welcome.carousel.go_to', {
                                         number: index + 1,
                                     })}
@@ -694,7 +708,9 @@ export default function Welcome({
                                                     {t(car.labelKey)}
                                                 </span>
                                                 <p className="mt-2 text-sm font-medium text-white">
-                                                    {t('welcome.fleet.features')}
+                                                    {t(
+                                                        'welcome.fleet.features',
+                                                    )}
                                                 </p>
                                             </div>
                                         </div>
@@ -852,13 +868,17 @@ export default function Welcome({
                                 {canRegister ? (
                                     <Link href={register()}>
                                         <button className="gold-gradient w-full rounded-xl py-3.5 text-base font-bold text-[#1B2A4A] shadow-lg transition hover:opacity-90">
-                                            {t('welcome.pricing.get_started_today')}
+                                            {t(
+                                                'welcome.pricing.get_started_today',
+                                            )}
                                         </button>
                                     </Link>
                                 ) : (
                                     <Link href={login()}>
                                         <button className="gold-gradient w-full rounded-xl py-3.5 text-base font-bold text-[#1B2A4A] shadow-lg transition hover:opacity-90">
-                                            {t('welcome.pricing.login_to_access')}
+                                            {t(
+                                                'welcome.pricing.login_to_access',
+                                            )}
                                         </button>
                                     </Link>
                                 )}
@@ -870,12 +890,12 @@ export default function Welcome({
                                     plans.length === 1
                                         ? 'max-w-sm'
                                         : plans.length === 2
-                                            ? 'max-w-2xl grid-cols-1 sm:grid-cols-2'
-                                            : plans.length === 3
-                                                ? 'max-w-4xl grid-cols-1 sm:grid-cols-3'
-                                                : plans.length === 4
-                                                    ? 'max-w-5xl grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
-                                                    : 'max-w-6xl grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
+                                          ? 'max-w-2xl grid-cols-1 sm:grid-cols-2'
+                                          : plans.length === 3
+                                            ? 'max-w-4xl grid-cols-1 sm:grid-cols-3'
+                                            : plans.length === 4
+                                              ? 'max-w-5xl grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
+                                              : 'max-w-6xl grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
                                 ].join(' ')}
                             >
                                 {plans.map((plan) => {
@@ -885,8 +905,8 @@ export default function Welcome({
                                     const PlanIcon = isPractical
                                         ? Car
                                         : isHighEnd
-                                            ? Star
-                                            : Zap;
+                                          ? Star
+                                          : Zap;
                                     return (
                                         <div
                                             key={plan.id}
@@ -895,8 +915,8 @@ export default function Welcome({
                                                 plan.is_featured
                                                     ? 'plan-featured border-[#F5C518]'
                                                     : isPractical
-                                                        ? 'border-[#1B2A4A]/30 shadow-lg'
-                                                        : 'border-[#1B2A4A]/10 shadow-sm',
+                                                      ? 'border-[#1B2A4A]/30 shadow-lg'
+                                                      : 'border-[#1B2A4A]/10 shadow-sm',
                                                 isPractical && plans.length >= 3
                                                     ? 'sm:col-span-2 lg:col-span-1'
                                                     : '',
@@ -908,10 +928,10 @@ export default function Welcome({
                                                     plan.is_featured
                                                         ? 'bg-[#F5C518]'
                                                         : isPractical
-                                                            ? 'bg-[#1B2A4A]'
-                                                            : isHighEnd
-                                                                ? 'bg-amber-400'
-                                                                : 'bg-[#1B2A4A]/20',
+                                                          ? 'bg-[#1B2A4A]'
+                                                          : isHighEnd
+                                                            ? 'bg-amber-400'
+                                                            : 'bg-[#1B2A4A]/20',
                                                 ].join(' ')}
                                             />
 
@@ -923,8 +943,8 @@ export default function Welcome({
                                                             plan.is_featured
                                                                 ? 'bg-[#F5C518] text-[#1B2A4A]'
                                                                 : isPractical
-                                                                    ? 'bg-[#1B2A4A] text-white'
-                                                                    : 'bg-[#FEF3C7] text-[#D4A800]',
+                                                                  ? 'bg-[#1B2A4A] text-white'
+                                                                  : 'bg-[#FEF3C7] text-[#D4A800]',
                                                         ].join(' ')}
                                                     >
                                                         {plan.badge_label}
@@ -939,8 +959,8 @@ export default function Welcome({
                                                         plan.is_featured
                                                             ? 'bg-[#FEF3C7]'
                                                             : isPractical
-                                                                ? 'bg-[#1B2A4A]/10'
-                                                                : 'bg-[#F8FAFF]',
+                                                              ? 'bg-[#1B2A4A]/10'
+                                                              : 'bg-[#F8FAFF]',
                                                     ].join(' ')}
                                                 >
                                                     <PlanIcon
@@ -949,10 +969,10 @@ export default function Welcome({
                                                             plan.is_featured
                                                                 ? 'text-[#D4A800]'
                                                                 : isPractical
-                                                                    ? 'text-[#1B2A4A]'
-                                                                    : isHighEnd
-                                                                        ? 'text-amber-500'
-                                                                        : 'text-blue-500',
+                                                                  ? 'text-[#1B2A4A]'
+                                                                  : isHighEnd
+                                                                    ? 'text-amber-500'
+                                                                    : 'text-blue-500',
                                                         ].join(' ')}
                                                     />
                                                 </div>
@@ -978,16 +998,19 @@ export default function Welcome({
                                                         </span>
                                                     </div>
                                                     <p className="mt-0.5 text-sm font-medium text-[#1B2A4A]/40">
-                                                        {t('welcome.pricing.duration_access', {
-                                                            duration:
-                                                                plan.duration_label,
-                                                        })}
+                                                        {t(
+                                                            'welcome.pricing.duration_access',
+                                                            {
+                                                                duration:
+                                                                    plan.duration_label,
+                                                            },
+                                                        )}
                                                     </p>
                                                 </div>
 
                                                 {plan.features &&
                                                     plan.features.length >
-                                                    0 && (
+                                                        0 && (
                                                         <ul className="mb-8 flex-1 space-y-2.5">
                                                             {plan.features.map(
                                                                 (f) => (
@@ -1001,8 +1024,8 @@ export default function Welcome({
                                                                                 plan.is_featured
                                                                                     ? 'text-[#D4A800]'
                                                                                     : isPractical
-                                                                                        ? 'text-[#1B2A4A]'
-                                                                                        : 'text-emerald-500',
+                                                                                      ? 'text-[#1B2A4A]'
+                                                                                      : 'text-emerald-500',
                                                                             ].join(
                                                                                 ' ',
                                                                             )}
@@ -1023,13 +1046,17 @@ export default function Welcome({
                                                                     plan.is_featured
                                                                         ? 'gold-gradient text-[#1B2A4A] shadow-lg hover:opacity-90'
                                                                         : isPractical
-                                                                            ? 'bg-[#1B2A4A] text-white hover:bg-[#2D4270]'
-                                                                            : 'border-2 border-[#1B2A4A]/20 text-[#1B2A4A] hover:border-[#1B2A4A]/50 hover:bg-[#1B2A4A]/5',
+                                                                          ? 'bg-[#1B2A4A] text-white hover:bg-[#2D4270]'
+                                                                          : 'border-2 border-[#1B2A4A]/20 text-[#1B2A4A] hover:border-[#1B2A4A]/50 hover:bg-[#1B2A4A]/5',
                                                                 ].join(' ')}
                                                             >
                                                                 {isPractical
-                                                                    ? t('welcome.pricing.book_practical')
-                                                                    : t('welcome.nav.get_started')}
+                                                                    ? t(
+                                                                          'welcome.pricing.book_practical',
+                                                                      )
+                                                                    : t(
+                                                                          'welcome.nav.get_started',
+                                                                      )}
                                                             </button>
                                                         </Link>
                                                     ) : (
@@ -1042,7 +1069,9 @@ export default function Welcome({
                                                                         : 'border-2 border-[#1B2A4A]/20 text-[#1B2A4A] hover:border-[#1B2A4A]/50',
                                                                 ].join(' ')}
                                                             >
-                                                                {t('welcome.pricing.login_to_access')}
+                                                                {t(
+                                                                    'welcome.pricing.login_to_access',
+                                                                )}
                                                             </button>
                                                         </Link>
                                                     )}
@@ -1122,14 +1151,14 @@ export default function Welcome({
                                     className="card-hover rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur"
                                 >
                                     <div className="mb-4 flex gap-1">
-                                        {Array.from({ length: item.rating }).map(
-                                            (_, i) => (
-                                                <Star
-                                                    key={i}
-                                                    className="h-4 w-4 fill-[#F5C518] text-[#F5C518]"
-                                                />
-                                            ),
-                                        )}
+                                        {Array.from({
+                                            length: item.rating,
+                                        }).map((_, i) => (
+                                            <Star
+                                                key={i}
+                                                className="h-4 w-4 fill-[#F5C518] text-[#F5C518]"
+                                            />
+                                        ))}
                                     </div>
                                     <p className="mb-4 text-sm leading-relaxed font-medium text-white/80">
                                         "{item.text}"
@@ -1216,7 +1245,9 @@ export default function Welcome({
                                 {canRegister && (
                                     <Link href={register()}>
                                         <button className="gold-gradient mx-auto block rounded-xl px-8 py-3.5 font-bold text-[#1B2A4A] shadow-lg transition hover:opacity-90">
-                                            {t('welcome.contact.create_account')}
+                                            {t(
+                                                'welcome.contact.create_account',
+                                            )}
                                         </button>
                                     </Link>
                                 )}

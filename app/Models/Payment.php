@@ -24,15 +24,21 @@ class Payment extends Model
     ];
 
     protected $casts = [
-        'paid_at'           => 'datetime',
+        'paid_at' => 'datetime',
         'access_expires_at' => 'datetime',
-        'metadata'          => 'array',
-        'amount'            => 'decimal:2',
+        'metadata' => 'array',
+        'amount' => 'decimal:2',
     ];
 
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** Free access given by an admin is stored as a zero "cash" payment. */
+    public function shownMethod(): string
+    {
+        return ($this->metadata['source'] ?? null) === 'admin_grant' ? 'admin_grant' : $this->payment_method;
     }
 
     public function isCompleted(): bool

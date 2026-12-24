@@ -12,6 +12,7 @@ return [
         'mtn_momo' => 'Mtn Momo',
         'airtel_money' => 'Airtel Money',
         'stripe' => 'Stripe',
+        'admin_grant' => 'Free (admin)',
         'cash' => 'Cash',
     ],
     'method_option' => [
@@ -227,6 +228,7 @@ return [
             'mtn_momo' => 'Mtn momo',
             'airtel_money' => 'Airtel money',
             'stripe' => 'Stripe',
+            'admin_grant' => 'Free (admin)',
             'cash' => 'Cash',
         ],
     ],

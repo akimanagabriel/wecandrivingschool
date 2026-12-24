@@ -8,7 +8,6 @@ use App\Models\QuizAttempt;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 use Session;
@@ -23,7 +22,7 @@ class QuizController extends Controller
             return redirect()->route('shared.quiz.start', ['token' => Session::get('shared_access_token')]);
         }
 
-        if (!$user->hasActiveAccess()) {
+        if (! $user->hasActiveAccess()) {
             return redirect()->route('student.payment')->with('error', __('messages.errors.purchase_required'));
         }
 
@@ -66,33 +65,35 @@ class QuizController extends Controller
         $user = $request->user();
 
         if ($attempt->is_guest_attempt) {
-            if (!Session::get('is_guest_user')) {
+            if (! Session::get('is_guest_user')) {
                 abort(403);
             }
+
             return redirect()->route('shared.quiz.take', [
                 'token' => Session::get('shared_access_token'),
-                'attempt' => $attempt->id
+                'attempt' => $attempt->id,
             ]);
         }
 
         $this->authorizeAttempt($request->user(), $attempt);
 
-        if ($attempt->isExpired() && !$attempt->is_submitted) {
-            $this->processSubmit($attempt, []);
+        if ($attempt->isExpired() && ! $attempt->is_submitted) {
+            $attempt->finalize();
+
             return redirect()->route('quiz.results', $attempt->id);
         }
 
         $questions = Question::with(['options', 'category'])
             ->whereIn('id', $attempt->question_ids)
             ->get()
-            ->sortBy(fn($q) => array_search($q->id, $attempt->question_ids))
+            ->sortBy(fn ($q) => array_search($q->id, $attempt->question_ids))
             ->values()
-            ->map(fn($q) => [
+            ->map(fn ($q) => [
                 'id' => $q->id,
                 'question_text' => $q->question_text,
                 'image_path' => $q->image_path,
                 'category' => $q->category->name,
-                'options' => $q->options->shuffle()->values()->map(fn($o) => [
+                'options' => $q->options->shuffle()->values()->map(fn ($o) => [
                     'id' => $o->id,
                     'option_text' => $o->option_text,
                     'image_path' => $o->image_path,
@@ -130,12 +131,12 @@ class QuizController extends Controller
         $optionId = (int) $validated['option_id'];
 
         $question = Question::find($questionId);
-        if (!$question || !in_array($questionId, $attempt->question_ids ?? [], true)) {
+        if (! $question || ! in_array($questionId, $attempt->question_ids ?? [], true)) {
             return response()->json(['warning' => __('messages.errors.question_unavailable')], 200);
         }
 
         $option = $question->options()->find($optionId);
-        if (!$option) {
+        if (! $option) {
             return response()->json(['warning' => __('messages.errors.option_invalid')], 200);
         }
 
@@ -155,7 +156,7 @@ class QuizController extends Controller
             return redirect()->route('quiz.results', $attempt->id);
         }
 
-        $this->processSubmit($attempt, $request->input('answers', []));
+        $attempt->finalize($request->input('answers', []));
 
         return redirect()->route('quiz.results', $attempt->id);
     }
@@ -164,28 +165,28 @@ class QuizController extends Controller
     {
         $this->authorizeAttempt($request->user(), $attempt);
 
-        if (!$attempt->is_submitted) {
+        if (! $attempt->is_submitted) {
             return redirect()->route('quiz.take', $attempt->id);
         }
 
         $answers = Answer::with(['question.options', 'question.category', 'selectedOption'])
             ->where('quiz_attempt_id', $attempt->id)
             ->get()
-            ->map(fn($a) => [
+            ->map(fn ($a) => [
                 'question_id' => $a->question_id,
                 'question_text' => $a->question->question_text,
                 'image_path' => $a->question->image_path,
                 'category' => $a->question->category->name,
                 'explanation' => $a->question->explanation,
                 'explanation_audio_url' => $a->question->explanation_audio_path
-                    ? asset('storage/' . $a->question->explanation_audio_path)
+                    ? asset('storage/'.$a->question->explanation_audio_path)
                     : null,
                 'is_correct' => $a->is_correct,
                 'selected_option' => $a->selectedOption?->option_text,
                 'selected_option_image' => $a->selectedOption?->image_path,
                 'correct_option' => $a->question->options->firstWhere('is_correct', true)?->option_text,
                 'correct_option_image' => $a->question->options->firstWhere('is_correct', true)?->image_path,
-                'all_options' => $a->question->options->map(fn($o) => [
+                'all_options' => $a->question->options->map(fn ($o) => [
                     'id' => $o->id,
                     'text' => $o->option_text,
                     'image_path' => $o->image_path,
@@ -211,58 +212,8 @@ class QuizController extends Controller
 
     private function authorizeAttempt($user, QuizAttempt $attempt): void
     {
-        if ($attempt->user_id !== $user->id && !$user->hasRole('admin')) {
+        if ($attempt->user_id !== $user->id && ! $user->hasRole('admin')) {
             abort(403);
         }
-    }
-
-    private function processSubmit(QuizAttempt $attempt, array $answers): void
-    {
-        DB::transaction(function () use ($attempt, $answers) {
-            $validQuestionIds = Question::whereIn('id', $attempt->question_ids ?? [])
-                ->pluck('id')
-                ->flip();
-
-            foreach ($answers as $questionId => $optionId) {
-                $questionId = (int) $questionId;
-                $optionId = (int) $optionId;
-
-                if (!$questionId || !$optionId) {
-                    continue;
-                }
-
-                if (!isset($validQuestionIds[$questionId])) {
-                    continue;
-                }
-
-                $option = \App\Models\Option::where('id', $optionId)
-                    ->where('question_id', $questionId)
-                    ->first();
-
-                if (!$option) {
-                    continue;
-                }
-
-                Answer::updateOrCreate(
-                    ['quiz_attempt_id' => $attempt->id, 'question_id' => $questionId],
-                    ['selected_option_id' => $optionId, 'is_correct' => $option->is_correct]
-                );
-            }
-
-            $correct = Answer::where('quiz_attempt_id', $attempt->id)->where('is_correct', true)->count();
-            $incorrect = Answer::where('quiz_attempt_id', $attempt->id)->where('is_correct', false)->count();
-            $score = $attempt->total_questions > 0
-                ? (int) round(($correct / $attempt->total_questions) * 100)
-                : 0;
-
-            $attempt->update([
-                'is_submitted' => true,
-                'is_timed_out' => $attempt->isExpired(),
-                'ended_at' => now(),
-                'score' => $score,
-                'correct_answers' => $correct,
-                'incorrect_answers' => $incorrect,
-            ]);
-        });
     }
 }

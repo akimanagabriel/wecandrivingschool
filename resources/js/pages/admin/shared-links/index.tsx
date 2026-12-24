@@ -1,6 +1,4 @@
-/* eslint-disable react-hooks/purity */
 /* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable curly */
 // resources/js/pages/admin/shared-links/index.tsx
 import { useTranslation } from '@/hooks/use-translation';
 import { Head, router } from '@inertiajs/react';
@@ -54,7 +52,6 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-
 
 interface SharedLink {
     id: number;
@@ -123,7 +120,8 @@ export default function SharedLinksIndex({ links, filters }: Props) {
     const handleDelete = (id: number, name: string) => {
         if (confirm(t('billing.links.delete_confirm', { name }))) {
             router.delete(`/admin/shared-links/${id}`, {
-                onSuccess: () => toast.success(t('billing.links.deleted_toast')),
+                onSuccess: () =>
+                    toast.success(t('billing.links.deleted_toast')),
             });
         }
     };
@@ -135,18 +133,16 @@ export default function SharedLinksIndex({ links, filters }: Props) {
             {
                 onSuccess: () =>
                     toast.success(
-                        link.is_active ? t('billing.links.disabled_toast') : t('billing.links.enabled_toast'),
+                        link.is_active
+                            ? t('billing.links.disabled_toast')
+                            : t('billing.links.enabled_toast'),
                     ),
             },
         );
     };
 
     const handleRegenerateToken = (id: number, name: string) => {
-        if (
-            confirm(
-                t('billing.links.regenerate_confirm', { name }),
-            )
-        ) {
+        if (confirm(t('billing.links.regenerate_confirm', { name }))) {
             router.post(
                 `/admin/shared-links/${id}/regenerate-token`,
                 {},
@@ -171,7 +167,11 @@ export default function SharedLinksIndex({ links, filters }: Props) {
 
     const getStatusBadge = (link: SharedLink) => {
         if (!link.is_active) {
-            return <Badge variant="destructive">{t('billing.links.disabled')}</Badge>;
+            return (
+                <Badge variant="destructive">
+                    {t('billing.links.disabled')}
+                </Badge>
+            );
         }
 
         if (!link.is_valid) {
@@ -186,7 +186,9 @@ export default function SharedLinksIndex({ links, filters }: Props) {
         }
 
         if (link.remaining_uses === 0) {
-            return <Badge variant="secondary">{t('billing.links.used_up')}</Badge>;
+            return (
+                <Badge variant="secondary">{t('billing.links.used_up')}</Badge>
+            );
         }
 
         return (
@@ -311,7 +313,9 @@ export default function SharedLinksIndex({ links, filters }: Props) {
                         <div className="relative">
                             <Search className="absolute top-2.5 left-2.5 h-4 w-4 text-muted-foreground" />
                             <Input
-                                placeholder={t('billing.links.search_placeholder')}
+                                placeholder={t(
+                                    'billing.links.search_placeholder',
+                                )}
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 onKeyPress={(e) =>
@@ -320,10 +324,13 @@ export default function SharedLinksIndex({ links, filters }: Props) {
                                 className="w-64 pl-8"
                             />
                         </div>
-                        <Button onClick={handleSearch} variant="secondary">{t('billing.links.search')}</Button>
+                        <Button onClick={handleSearch} variant="secondary">
+                            {t('billing.links.search')}
+                        </Button>
                     </div>
                     <Button onClick={() => setShowCreateModal(true)}>
-                        <Plus className="mr-2 h-4 w-4" /> {t('billing.links.create_new')}
+                        <Plus className="mr-2 h-4 w-4" />{' '}
+                        {t('billing.links.create_new')}
                     </Button>
                 </div>
 
@@ -333,14 +340,23 @@ export default function SharedLinksIndex({ links, filters }: Props) {
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead>{t('billing.links.name_details')}</TableHead>
-                                    <TableHead>{t('billing.links.link')}</TableHead>
-                                    <TableHead>{t('billing.links.usage')}</TableHead>
-                                    <TableHead>{t('billing.links.expires')}</TableHead>
-                                    <TableHead>{t('billing.links.status')}</TableHead>
+                                    <TableHead>
+                                        {t('billing.links.name_details')}
+                                    </TableHead>
+                                    <TableHead>
+                                        {t('billing.links.link')}
+                                    </TableHead>
+                                    <TableHead>
+                                        {t('billing.links.usage')}
+                                    </TableHead>
+                                    <TableHead>
+                                        {t('billing.links.expires')}
+                                    </TableHead>
+                                    <TableHead>
+                                        {t('billing.links.status')}
+                                    </TableHead>
                                     <TableHead className="text-right">
                                         {t('billing.links.actions')}
-
                                     </TableHead>
                                 </TableRow>
                             </TableHeader>
@@ -362,14 +378,25 @@ export default function SharedLinksIndex({ links, filters }: Props) {
                                                     {link.name}
                                                 </div>
                                                 <div className="text-xs text-muted-foreground">
-                                                    {t('billing.links.created_on', { date: formatDate(link.created_at) })}
+                                                    {t(
+                                                        'billing.links.created_on',
+                                                        {
+                                                            date: formatDate(
+                                                                link.created_at,
+                                                            ),
+                                                        },
+                                                    )}
                                                     {link.created_by &&
                                                         ` ${t('billing.links.created_by', { name: link.created_by })}`}
                                                 </div>
                                                 {link.last_used_at && (
                                                     <div className="text-xs text-muted-foreground">
-                                                        {t('billing.links.last_used')}{' '}
-                                                        {formatDateTime(link.last_used_at)}
+                                                        {t(
+                                                            'billing.links.last_used',
+                                                        )}{' '}
+                                                        {formatDateTime(
+                                                            link.last_used_at,
+                                                        )}
                                                     </div>
                                                 )}
                                             </TableCell>
@@ -399,7 +426,11 @@ export default function SharedLinksIndex({ links, filters }: Props) {
                                                                     <Copy className="h-3 w-3" />
                                                                 </Button>
                                                             </TooltipTrigger>
-                                                            <TooltipContent>{t('billing.links.copy')}</TooltipContent>
+                                                            <TooltipContent>
+                                                                {t(
+                                                                    'billing.links.copy',
+                                                                )}
+                                                            </TooltipContent>
                                                         </Tooltip>
                                                     </TooltipProvider>
                                                 </div>
@@ -424,25 +455,40 @@ export default function SharedLinksIndex({ links, filters }: Props) {
                                                     />
                                                 </div>
                                                 <div className="mt-1 text-xs text-muted-foreground">
-                                                    {t('billing.links.remaining', { count: link.remaining_uses })}
+                                                    {t(
+                                                        'billing.links.remaining',
+                                                        {
+                                                            count: link.remaining_uses,
+                                                        },
+                                                    )}
                                                 </div>
                                             </TableCell>
                                             <TableCell>
                                                 {link.expires_at ? (
                                                     <>
                                                         <div className="text-sm">
-                                                            {formatDateTime(link.expires_at)}
+                                                            {formatDateTime(
+                                                                link.expires_at,
+                                                            )}
                                                         </div>
                                                         <div className="text-xs text-muted-foreground">
                                                             {new Date(
                                                                 link.expires_at,
                                                             ) <= new Date()
-                                                                ? t('billing.links.expired')
-                                                                : t('billing.links.active')}
+                                                                ? t(
+                                                                      'billing.links.expired',
+                                                                  )
+                                                                : t(
+                                                                      'billing.links.active',
+                                                                  )}
                                                         </div>
                                                     </>
                                                 ) : (
-                                                    <span className="text-sm text-muted-foreground">{t('billing.links.never')}</span>
+                                                    <span className="text-sm text-muted-foreground">
+                                                        {t(
+                                                            'billing.links.never',
+                                                        )}
+                                                    </span>
                                                 )}
                                             </TableCell>
                                             <TableCell>
@@ -468,7 +514,11 @@ export default function SharedLinksIndex({ links, filters }: Props) {
                                                                     <BarChart3 className="h-4 w-4" />
                                                                 </Button>
                                                             </TooltipTrigger>
-                                                            <TooltipContent>{t('billing.links.view_stats')}</TooltipContent>
+                                                            <TooltipContent>
+                                                                {t(
+                                                                    'billing.links.view_stats',
+                                                                )}
+                                                            </TooltipContent>
                                                         </Tooltip>
                                                     </TooltipProvider>
 
@@ -490,7 +540,11 @@ export default function SharedLinksIndex({ links, filters }: Props) {
                                                                     <ExternalLink className="h-4 w-4" />
                                                                 </Button>
                                                             </TooltipTrigger>
-                                                            <TooltipContent>{t('billing.links.open')}</TooltipContent>
+                                                            <TooltipContent>
+                                                                {t(
+                                                                    'billing.links.open',
+                                                                )}
+                                                            </TooltipContent>
                                                         </Tooltip>
                                                     </TooltipProvider>
 
@@ -512,7 +566,11 @@ export default function SharedLinksIndex({ links, filters }: Props) {
                                                                     <RefreshCw className="h-4 w-4" />
                                                                 </Button>
                                                             </TooltipTrigger>
-                                                            <TooltipContent>{t('billing.links.regenerate')}</TooltipContent>
+                                                            <TooltipContent>
+                                                                {t(
+                                                                    'billing.links.regenerate',
+                                                                )}
+                                                            </TooltipContent>
                                                         </Tooltip>
                                                     </TooltipProvider>
 
@@ -537,8 +595,12 @@ export default function SharedLinksIndex({ links, filters }: Props) {
                                                             </TooltipTrigger>
                                                             <TooltipContent>
                                                                 {link.is_active
-                                                                    ? t('billing.links.disable')
-                                                                : t('billing.links.enable')}
+                                                                    ? t(
+                                                                          'billing.links.disable',
+                                                                      )
+                                                                    : t(
+                                                                          'billing.links.enable',
+                                                                      )}
                                                             </TooltipContent>
                                                         </Tooltip>
                                                     </TooltipProvider>
@@ -561,7 +623,11 @@ export default function SharedLinksIndex({ links, filters }: Props) {
                                                                     <Trash2 className="h-4 w-4 text-red-500" />
                                                                 </Button>
                                                             </TooltipTrigger>
-                                                            <TooltipContent>{t('billing.links.delete')}</TooltipContent>
+                                                            <TooltipContent>
+                                                                {t(
+                                                                    'billing.links.delete',
+                                                                )}
+                                                            </TooltipContent>
                                                         </Tooltip>
                                                     </TooltipProvider>
                                                 </div>
@@ -578,7 +644,10 @@ export default function SharedLinksIndex({ links, filters }: Props) {
                 {links.last_page > 1 && (
                     <div className="flex items-center justify-between">
                         <div className="text-sm text-muted-foreground">
-                            {t('billing.links.showing', { shown: Math.min(links.per_page, links.total), total: links.total })}
+                            {t('billing.links.showing', {
+                                shown: Math.min(links.per_page, links.total),
+                                total: links.total,
+                            })}
                         </div>
                         <div className="flex gap-2">
                             <Button
@@ -591,7 +660,9 @@ export default function SharedLinksIndex({ links, filters }: Props) {
                                     })
                                 }
                                 disabled={links.current_page === 1}
-                            >{t('billing.links.previous')}</Button>
+                            >
+                                {t('billing.links.previous')}
+                            </Button>
                             <div className="flex gap-1">
                                 {Array.from(
                                     { length: Math.min(5, links.last_page) },
@@ -650,7 +721,9 @@ export default function SharedLinksIndex({ links, filters }: Props) {
                                 disabled={
                                     links.current_page === links.last_page
                                 }
-                            >{t('billing.links.next')}</Button>
+                            >
+                                {t('billing.links.next')}
+                            </Button>
                         </div>
                     </div>
                 )}
@@ -662,15 +735,23 @@ export default function SharedLinksIndex({ links, filters }: Props) {
                 >
                     <DialogContent>
                         <DialogHeader>
-                            <DialogTitle>{t('billing.links.modal_title')}</DialogTitle>
-                            <DialogDescription>{t('billing.links.modal_description')}</DialogDescription>
+                            <DialogTitle>
+                                {t('billing.links.modal_title')}
+                            </DialogTitle>
+                            <DialogDescription>
+                                {t('billing.links.modal_description')}
+                            </DialogDescription>
                         </DialogHeader>
                         <div className="space-y-4 py-4">
                             <div className="space-y-2">
-                                <Label htmlFor="name">{t('billing.links.name_label')}</Label>
+                                <Label htmlFor="name">
+                                    {t('billing.links.name_label')}
+                                </Label>
                                 <Input
                                     id="name"
-                                    placeholder={t('billing.links.name_placeholder')}
+                                    placeholder={t(
+                                        'billing.links.name_placeholder',
+                                    )}
                                     value={formData.name}
                                     onChange={(e) =>
                                         setFormData({
@@ -679,10 +760,14 @@ export default function SharedLinksIndex({ links, filters }: Props) {
                                         })
                                     }
                                 />
-                                <p className="text-xs text-muted-foreground">{t('billing.links.name_help')}</p>
+                                <p className="text-xs text-muted-foreground">
+                                    {t('billing.links.name_help')}
+                                </p>
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="max_uses">{t('billing.links.max_uses')}</Label>
+                                <Label htmlFor="max_uses">
+                                    {t('billing.links.max_uses')}
+                                </Label>
                                 <Input
                                     id="max_uses"
                                     type="number"
@@ -696,10 +781,14 @@ export default function SharedLinksIndex({ links, filters }: Props) {
                                         })
                                     }
                                 />
-                                <p className="text-xs text-muted-foreground">{t('billing.links.max_uses_help')}</p>
+                                <p className="text-xs text-muted-foreground">
+                                    {t('billing.links.max_uses_help')}
+                                </p>
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="expires_at">{t('billing.links.expiration_date')}</Label>
+                                <Label htmlFor="expires_at">
+                                    {t('billing.links.expiration_date')}
+                                </Label>
                                 <Input
                                     id="expires_at"
                                     type="datetime-local"
@@ -711,19 +800,25 @@ export default function SharedLinksIndex({ links, filters }: Props) {
                                         })
                                     }
                                 />
-                                <p className="text-xs text-muted-foreground">{t('billing.links.expiration_help')}</p>
+                                <p className="text-xs text-muted-foreground">
+                                    {t('billing.links.expiration_help')}
+                                </p>
                             </div>
                         </div>
                         <DialogFooter>
                             <Button
                                 variant="outline"
                                 onClick={() => setShowCreateModal(false)}
-                            >{t('billing.links.cancel')}</Button>
+                            >
+                                {t('billing.links.cancel')}
+                            </Button>
                             <Button
                                 onClick={handleCreate}
                                 disabled={isSubmitting}
                             >
-                                {isSubmitting ? t('billing.links.creating') : t('billing.links.create')}
+                                {isSubmitting
+                                    ? t('billing.links.creating')
+                                    : t('billing.links.create')}
                             </Button>
                         </DialogFooter>
                     </DialogContent>

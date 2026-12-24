@@ -1,29 +1,30 @@
 <?php
+
 /**
  * Public Quiz Link Controller
- * 
+ *
  * This controller handles all public quiz functionality including:
  * - Single reusable link for all visitors
  * - 2 free attempts per IP address
  * - Tracking user attempts by IP
  * - Managing quiz sessions, answers, and results
  * - Displaying payment modal after max attempts
- * 
+ *
  * Each IP can attempt the quiz twice before being prompted to upgrade.
  * Passing score is 12/20 (60%).
  */
 
 namespace App\Http\Controllers;
 
-use App\Models\PublicQuizLink;
-use App\Models\PublicQuizAttempt;
-use App\Models\Question;
 use App\Models\PricingPlan;
+use App\Models\PublicQuizAttempt;
+use App\Models\PublicQuizLink;
+use App\Models\Question;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Request as RequestFacade;
-use Inertia\Inertia;
+use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
+use Inertia\Inertia;
 
 class PublicQuizLinkController extends Controller
 {
@@ -35,16 +36,13 @@ class PublicQuizLinkController extends Controller
     /** Total number of questions per quiz */
     const TOTAL_QUESTIONS = 20;
 
-    /** Quiz duration in minutes */
-    const QUIZ_DURATION_MINUTES = 20;
-
     // ─── IP Detection ────────────────────────────────────────────────────────
 
     /**
      * Get the real client IP address
      * Checks various proxy headers to get the actual user IP
-     * 
-     * @param Request $request The HTTP request
+     *
+     * @param  Request  $request  The HTTP request
      * @return string The client's real IP address
      */
     private function getClientIp(Request $request): string
@@ -56,7 +54,7 @@ class PublicQuizLinkController extends Controller
             'HTTP_X_CLUSTER_CLIENT_IP',
             'HTTP_FORWARDED_FOR',
             'HTTP_FORWARDED',
-            'REMOTE_ADDR'
+            'REMOTE_ADDR',
         ];
 
         foreach ($headers as $header) {
@@ -77,7 +75,7 @@ class PublicQuizLinkController extends Controller
     /**
      * Get the single reusable public quiz link (singleton pattern)
      * This ensures only one link exists for all visitors
-     * 
+     *
      * @return PublicQuizLink The public quiz link
      */
     private function getLink(): PublicQuizLink
@@ -107,7 +105,7 @@ class PublicQuizLinkController extends Controller
         $ip = $this->getClientIp($request);
         $result = $this->validateLink($token, $ip);
 
-        if (!$result['valid']) {
+        if (! $result['valid']) {
             return Inertia::render('public/link-expired', [
                 'token' => $token,
                 'message' => $result['message'],
@@ -126,10 +124,10 @@ class PublicQuizLinkController extends Controller
             ]);
         }
 
-        if (isset($result['existing_attempt']) && !$result['existing_attempt']->is_completed) {
+        if (isset($result['existing_attempt']) && ! $result['existing_attempt']->is_completed) {
             return redirect()->route('public.quiz.take', [
                 'token' => $token,
-                'attempt' => $result['existing_attempt']->id
+                'attempt' => $result['existing_attempt']->id,
             ]);
         }
 
@@ -137,9 +135,10 @@ class PublicQuizLinkController extends Controller
             try {
                 $attempt = $this->createFreshAttempt($result['link'], $ip, $result['user_name'] ?? 'User');
                 $this->initializeQuiz($attempt);
+
                 return redirect()->route('public.quiz.take', [
                     'token' => $token,
-                    'attempt' => $attempt->id
+                    'attempt' => $attempt->id,
                 ]);
             } catch (\Exception $e) {
                 return back()->with('error', $e->getMessage());
@@ -166,20 +165,20 @@ class PublicQuizLinkController extends Controller
     {
         $link = PublicQuizLink::where('token', $token)->first();
 
-        if (!$link) {
+        if (! $link) {
             return [
                 'valid' => false,
                 'message' => __('messages.errors.link_not_found'),
-                'code' => 'not_found'
+                'code' => 'not_found',
             ];
         }
 
-        if (!$link->isValid()) {
+        if (! $link->isValid()) {
             return [
                 'valid' => false,
                 'message' => $this->getExpirationMessage($link),
                 'code' => 'expired',
-                'link' => $link
+                'link' => $link,
             ];
         }
 
@@ -266,7 +265,6 @@ class PublicQuizLinkController extends Controller
             'user_email' => $lastAttempt?->user_email ?? null,
             'attempt_number' => $completedCount + 1,
             'started_at' => now(),
-            'expires_at' => now()->addMinutes(self::QUIZ_DURATION_MINUTES),
             'total_questions' => self::TOTAL_QUESTIONS,
             'is_completed' => false,
         ]);
@@ -284,23 +282,27 @@ class PublicQuizLinkController extends Controller
         $link = PublicQuizLink::where('token', $token)->firstOrFail();
         $ip = $this->getClientIp($request);
 
-        if (!$link->canIpAttempt($ip)) {
+        if (! $link->canIpAttempt($ip)) {
             return back()->with('error', __('messages.errors.all_attempts_used', ['count' => $link->max_attempts_per_ip]));
         }
 
         try {
             $attempt = $this->createOrUpdateAttempt($link, $ip, $validated);
-            $this->initializeQuiz($attempt);
+            if (empty($attempt->question_ids)) {
+                $this->initializeQuiz($attempt);
+            }
+
             return redirect()->route('public.quiz.take', [
                 'token' => $token,
-                'attempt' => $attempt->id
+                'attempt' => $attempt->id,
             ]);
         } catch (\Exception $e) {
             \Log::error('Quiz initialization failed:', [
                 'error' => $e->getMessage(),
                 'token' => $token,
-                'ip' => $ip
+                'ip' => $ip,
             ]);
+
             return back()->with('error', $e->getMessage());
         }
     }
@@ -314,6 +316,7 @@ class PublicQuizLinkController extends Controller
                 'user_name' => $userData['name'],
                 'user_email' => $userData['email'] ?? null,
             ]);
+
             return $attempt;
         }
 
@@ -328,7 +331,6 @@ class PublicQuizLinkController extends Controller
             'user_email' => $userData['email'] ?? null,
             'attempt_number' => $completedCount + 1,
             'started_at' => now(),
-            'expires_at' => now()->addMinutes(self::QUIZ_DURATION_MINUTES),
             'total_questions' => self::TOTAL_QUESTIONS,
             'is_completed' => false,
         ]);
@@ -356,7 +358,6 @@ class PublicQuizLinkController extends Controller
             'question_ids' => $questionIds,
             'total_questions' => $questions->count(),
             'started_at' => now(),
-            'expires_at' => now()->addMinutes(self::QUIZ_DURATION_MINUTES),
         ]);
 
         $link = $attempt->link;
@@ -380,7 +381,7 @@ class PublicQuizLinkController extends Controller
         if ($attempt->is_completed) {
             return redirect()->route('public.quiz.results', [
                 'token' => $token,
-                'attempt' => $attempt->id
+                'attempt' => $attempt->id,
             ]);
         }
 
@@ -393,12 +394,13 @@ class PublicQuizLinkController extends Controller
             } catch (\Exception $e) {
                 return back()->with('error', $e->getMessage());
             }
-        } else {
-            // If questions exist but expires_at is missing (edge case), set it now.
-            if (empty($attempt->expires_at)) {
-                $attempt->update(['expires_at' => now()->addMinutes(self::QUIZ_DURATION_MINUTES)]);
-                $attempt->refresh();
-            }
+        } elseif ($attempt->isExpired()) {
+            $this->gradeQuiz($attempt, $attempt->answers ?? []);
+
+            return redirect()->route('public.quiz.results', [
+                'token' => $token,
+                'attempt' => $attempt->id,
+            ]);
         }
 
         // ─── Get formatted questions ──────────────────────────────────────
@@ -407,11 +409,6 @@ class PublicQuizLinkController extends Controller
         // ─── Get remaining attempts for this IP ──────────────────────────
         $completedCount = $link->getCompletedAttemptsCount($ip);
         $remainingIpAttempts = max(0, $link->max_attempts_per_ip - $completedCount);
-
-        // ─── Calculate remaining seconds using expires_at ────────────────
-        $remainingSeconds = $attempt->expires_at
-            ? max(0, now()->diffInSeconds($attempt->expires_at, false))
-            : self::QUIZ_DURATION_MINUTES * 60;
 
         return Inertia::render('public/quiz', [
             'token' => $token,
@@ -423,7 +420,7 @@ class PublicQuizLinkController extends Controller
                 'attemptNumber' => $attempt->attempt_number,
                 'maxAttempts' => $link->max_attempts_per_ip,
                 'passingScore' => self::PASSING_SCORE,
-                'remainingSeconds' => $remainingSeconds,
+                'remainingSeconds' => $attempt->remainingSeconds(),
             ],
             'questions' => $questions,
             'savedAnswers' => $attempt->answers ?? [],
@@ -481,6 +478,10 @@ class PublicQuizLinkController extends Controller
             return response()->json(['error' => __('messages.errors.quiz_completed')], 422);
         }
 
+        if ($attempt->isExpired(graceSeconds: 15)) {
+            return response()->json(['error' => __('messages.errors.quiz_expired')], 422);
+        }
+
         $answers = $attempt->answers ?? [];
         $answers[$validated['question_id']] = $validated['option_id'];
         $attempt->update(['answers' => $answers]);
@@ -502,19 +503,25 @@ class PublicQuizLinkController extends Controller
         if ($attempt->is_completed) {
             return redirect()->route('public.quiz.results', [
                 'token' => $token,
-                'attempt' => $attempt->id
+                'attempt' => $attempt->id,
             ]);
         }
 
-        $submittedAnswers = $request->input('answers', []);
-        if (empty($submittedAnswers)) {
+        // After the deadline only what was saved in time counts.
+        $timedOut = $attempt->isExpired(graceSeconds: 15);
+        $submittedAnswers = $timedOut
+            ? ($attempt->answers ?? [])
+            : $request->input('answers', []);
+
+        if (empty($submittedAnswers) && ! $attempt->isExpired()) {
             return back()->with('error', __('messages.errors.no_answers'));
         }
 
         $this->gradeQuiz($attempt, $submittedAnswers);
+
         return redirect()->route('public.quiz.results', [
             'token' => $token,
-            'attempt' => $attempt->id
+            'attempt' => $attempt->id,
         ]);
     }
 
@@ -525,19 +532,20 @@ class PublicQuizLinkController extends Controller
         $incorrect = 0;
 
         foreach ($submittedAnswers as $questionId => $optionId) {
-            if (!is_numeric($questionId) || !is_numeric($optionId)) {
+            if (! is_numeric($questionId) || ! is_numeric($optionId)) {
                 continue;
             }
             $questionId = (int) $questionId;
             $optionId = (int) $optionId;
 
-            if (!in_array($questionId, $questionIds)) {
+            if (! in_array($questionId, $questionIds)) {
                 continue;
             }
 
             $question = Question::find($questionId);
-            if (!$question)
+            if (! $question) {
                 continue;
+            }
 
             $option = $question->options()->find($optionId);
             $isCorrect = $option && $option->is_correct;
@@ -582,7 +590,7 @@ class PublicQuizLinkController extends Controller
         $remainingIpAttempts = max(0, $link->max_attempts_per_ip - $completedCount);
         $hasRemainingAttempts = $remainingIpAttempts > 0;
 
-        $attemptHistory = $completedAttempts->map(fn($a) => [
+        $attemptHistory = $completedAttempts->map(fn ($a) => [
             'score' => $a->score,
             'is_passed' => $a->is_passed,
             'completed_at' => $a->completed_at,
@@ -613,7 +621,7 @@ class PublicQuizLinkController extends Controller
                 'max_attempts_per_ip' => $link->max_attempts_per_ip,
             ],
             'plans' => $this->getPricingPlans(),
-            'showUpgradeModal' => !$hasRemainingAttempts,
+            'showUpgradeModal' => ! $hasRemainingAttempts,
             'remainingIpAttempts' => $remainingIpAttempts,
             'maxAttemptsPerIp' => $link->max_attempts_per_ip,
             'hasRemainingAttempts' => $hasRemainingAttempts,
@@ -630,8 +638,9 @@ class PublicQuizLinkController extends Controller
 
         foreach ($questionIds as $questionId) {
             $question = Question::with(['options', 'category'])->find($questionId);
-            if (!$question)
+            if (! $question) {
                 continue;
+            }
 
             $selectedOptionId = $answers[$questionId] ?? null;
             $selectedOption = $question->options()->find($selectedOptionId);
@@ -666,7 +675,7 @@ class PublicQuizLinkController extends Controller
 
     private function getExpirationMessage(PublicQuizLink $link): string
     {
-        if (!$link->is_active) {
+        if (! $link->is_active) {
             return __('messages.errors.link_deactivated');
         }
 
@@ -681,7 +690,7 @@ class PublicQuizLinkController extends Controller
     {
         return PricingPlan::active()
             ->get()
-            ->map(fn($p) => [
+            ->map(fn ($p) => [
                 'id' => $p->id,
                 'name' => $p->name,
                 'description' => $p->description,

@@ -32,7 +32,7 @@ class Option extends Model
     // Helper to get the full image URL
     public function getImageUrlAttribute(): ?string
     {
-        if (!$this->image_path) {
+        if (! $this->image_path) {
             return null;
         }
 
@@ -43,7 +43,7 @@ class Option extends Model
 
         // If it starts with 'storage/', add leading slash
         if (str_starts_with($this->image_path, 'storage/')) {
-            return '/' . $this->image_path;
+            return '/'.$this->image_path;
         }
 
         // If it starts with '/', return as is
@@ -52,6 +52,6 @@ class Option extends Model
         }
 
         // Otherwise, prepend /storage/
-        return '/storage/' . $this->image_path;
+        return '/storage/'.$this->image_path;
     }
 }

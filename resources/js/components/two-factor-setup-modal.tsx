@@ -269,8 +269,7 @@ export default function TwoFactorSetupModal({
         if (twoFactorEnabled) {
             return {
                 title: t('settings.two_factor.enabled_title'),
-                description:
-                    t('settings.two_factor.enabled_description'),
+                description: t('settings.two_factor.enabled_description'),
                 buttonText: t('settings.two_factor.close'),
             };
         }
@@ -278,16 +277,14 @@ export default function TwoFactorSetupModal({
         if (showVerificationStep) {
             return {
                 title: t('settings.two_factor.verify_title'),
-                description:
-                    t('settings.two_factor.verify_description'),
+                description: t('settings.two_factor.verify_description'),
                 buttonText: t('settings.two_factor.continue'),
             };
         }
 
         return {
             title: t('settings.two_factor.enable_title'),
-            description:
-                t('settings.two_factor.enable_description'),
+            description: t('settings.two_factor.enable_description'),
             buttonText: t('settings.two_factor.continue'),
         };
     }, [twoFactorEnabled, showVerificationStep, t]);

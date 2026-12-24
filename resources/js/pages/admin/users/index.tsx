@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable import/order */
 import { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
 import { Eye, Search, Trash2 } from 'lucide-react';
+import AccessDialog from '@/components/access-dialog';
 import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -46,8 +46,6 @@ export default function UsersIndex({ users, roles, filters }: Props) {
             router.delete(`/admin/users/${id}`);
         }
     };
-    const toggleAccess = (id: number) =>
-        router.post(`/admin/users/${id}/toggle-access`);
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
@@ -117,25 +115,33 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                                                     className="capitalize"
                                                 >
                                                     {roleLabels[u.roles[0]]
-                                                        ? t(roleLabels[u.roles[0]])
+                                                        ? t(
+                                                              roleLabels[
+                                                                  u.roles[0]
+                                                              ],
+                                                          )
                                                         : (u.roles[0] ?? '—')}
                                                 </Badge>
                                             </td>
                                             <td className="px-4 py-3">
-                                                <button
-                                                    onClick={() =>
-                                                        toggleAccess(u.id)
-                                                    }
-                                                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold transition ${
-                                                        u.has_access
-                                                            ? 'bg-green-100 text-green-700 hover:bg-green-200 dark:bg-green-950 dark:text-green-400'
-                                                            : 'bg-muted text-muted-foreground hover:bg-muted/70'
-                                                    }`}
-                                                >
-                                                    {u.has_access
-                                                        ? t('admin.users.access_active')
-                                                        : t('admin.users.access_none')}
-                                                </button>
+                                                <AccessDialog user={u}>
+                                                    <button
+                                                        type="button"
+                                                        className={`rounded-full px-2.5 py-0.5 text-xs font-semibold transition ${
+                                                            u.has_access
+                                                                ? 'bg-green-100 text-green-700 hover:bg-green-200 dark:bg-green-950 dark:text-green-400'
+                                                                : 'bg-muted text-muted-foreground hover:bg-muted/70'
+                                                        }`}
+                                                    >
+                                                        {u.has_access
+                                                            ? t(
+                                                                  'admin.users.access_active',
+                                                              )
+                                                            : t(
+                                                                  'admin.users.access_none',
+                                                              )}
+                                                    </button>
+                                                </AccessDialog>
                                             </td>
                                             <td className="px-4 py-3 text-muted-foreground">
                                                 {u.total_attempts}
