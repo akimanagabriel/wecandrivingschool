@@ -14,6 +14,7 @@ import {
     Sparkles,
     GraduationCap,
 } from 'lucide-react';
+import { LanguageSwitcher } from '@/components/language-switcher';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -27,6 +28,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
+import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 
 interface Props {
@@ -42,6 +44,7 @@ interface Props {
 }
 
 export default function EnterDetails({ token, link }: Props) {
+    const { t, tc } = useTranslation();
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -76,9 +79,10 @@ export default function EnterDetails({ token, link }: Props) {
 
     return (
         <>
-            <Head title="Enter Your Details - WeCanDrivingSchool" />
+            <Head title={t('public.details.page_title')} />
 
-            <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#1B2A4A] to-[#0F1C35] p-4">
+            <div className="relative flex min-h-screen items-center justify-center bg-gradient-to-br from-[#1B2A4A] to-[#0F1C35] p-4 py-16">
+                <LanguageSwitcher className="absolute top-3 right-3 text-white hover:bg-white/10 hover:text-white" />
                 <Card className="w-full max-w-md overflow-hidden border-0 shadow-2xl">
                     {/* ─── Top Accent Bar ──────────────────────────────────── */}
                     <div
@@ -100,13 +104,16 @@ export default function EnterDetails({ token, link }: Props) {
                         </div>
                         <CardTitle className="text-2xl font-bold text-foreground">
                             {isFirstAttempt
-                                ? 'Enter Your Details'
-                                : 'Ready for Another Attempt?'}
+                                ? t('public.details.title_first')
+                                : t('public.details.title_again')}
                         </CardTitle>
                         <CardDescription className="text-sm text-muted-foreground">
                             {isFirstAttempt
-                                ? 'Please provide your name to start the quiz'
-                                : `You have ${remainingAttempts} attempt${remainingAttempts !== 1 ? 's' : ''} remaining`}
+                                ? t('public.details.description_first')
+                                : tc(
+                                      'public.details.description_again',
+                                      remainingAttempts,
+                                  )}
                         </CardDescription>
                     </CardHeader>
 
@@ -117,11 +124,11 @@ export default function EnterDetails({ token, link }: Props) {
                                 <div className="flex items-center gap-2">
                                     <Users className="h-4 w-4 text-muted-foreground" />
                                     <span className="text-sm text-muted-foreground">
-                                        Quiz
+                                        {t('public.common.quiz')}
                                     </span>
                                 </div>
                                 <span className="text-sm font-medium text-foreground">
-                                    {link.name || 'Practice Quiz'}
+                                    {link.name || t('public.common.practice_quiz')}
                                 </span>
                             </div>
 
@@ -131,7 +138,7 @@ export default function EnterDetails({ token, link }: Props) {
                                 <div className="flex items-center gap-2">
                                     <Award className="h-4 w-4 text-muted-foreground" />
                                     <span className="text-sm text-muted-foreground">
-                                        Attempts
+                                        {t('public.details.attempts')}
                                     </span>
                                 </div>
                                 <Badge
@@ -142,16 +149,20 @@ export default function EnterDetails({ token, link }: Props) {
                                     }
                                     className="font-medium"
                                 >
-                                    {attemptsUsed} of {maxAttempts} used
+                                    {t('public.details.attempts_used', {
+                                        used: attemptsUsed,
+                                        max: maxAttempts,
+                                    })}
                                 </Badge>
                             </div>
 
                             <div className="space-y-1.5">
                                 <Progress value={progress} className="h-2" />
                                 <p className="text-center text-xs text-muted-foreground">
-                                    {remainingAttempts} attempt
-                                    {remainingAttempts !== 1 ? 's' : ''}{' '}
-                                    remaining
+                                    {tc(
+                                        'public.details.attempts_remaining',
+                                        remainingAttempts,
+                                    )}
                                 </p>
                             </div>
                         </div>
@@ -163,7 +174,7 @@ export default function EnterDetails({ token, link }: Props) {
                                     htmlFor="name"
                                     className="text-sm font-medium"
                                 >
-                                    Full Name{' '}
+                                    {t('public.details.full_name')}{' '}
                                     <span className="text-destructive">*</span>
                                 </Label>
                                 <div className="relative">
@@ -176,7 +187,9 @@ export default function EnterDetails({ token, link }: Props) {
                                             setName(e.target.value)
                                         }
                                         className="pl-10"
-                                        placeholder="Enter your full name"
+                                        placeholder={t(
+                                            'public.details.full_name_placeholder',
+                                        )}
                                         required
                                         disabled={isSubmitting}
                                     />
@@ -194,9 +207,9 @@ export default function EnterDetails({ token, link }: Props) {
                                     htmlFor="email"
                                     className="text-sm font-medium"
                                 >
-                                    Email Address{' '}
+                                    {t('public.details.email')}{' '}
                                     <span className="text-muted-foreground">
-                                        (Optional)
+                                        {t('public.details.optional')}
                                     </span>
                                 </Label>
                                 <div className="relative">
@@ -209,7 +222,9 @@ export default function EnterDetails({ token, link }: Props) {
                                             setEmail(e.target.value)
                                         }
                                         className="pl-10"
-                                        placeholder="Enter your email (optional)"
+                                        placeholder={t(
+                                            'public.details.email_placeholder',
+                                        )}
                                         disabled={isSubmitting}
                                     />
                                 </div>
@@ -220,8 +235,7 @@ export default function EnterDetails({ token, link }: Props) {
                                     </p>
                                 )}
                                 <p className="text-[10px] text-muted-foreground">
-                                    We'll send your results and special offers
-                                    to this email.
+                                    {t('public.details.email_hint')}
                                 </p>
                             </div>
 
@@ -230,11 +244,10 @@ export default function EnterDetails({ token, link }: Props) {
                                 <Shield className="mt-0.5 h-4 w-4 shrink-0" />
                                 <div>
                                     <p className="font-medium text-inherit">
-                                        Privacy Protected
+                                        {t('public.details.privacy_title')}
                                     </p>
                                     <p className="text-xs text-blue-600 dark:text-blue-400/70">
-                                        Your information is securely stored and
-                                        will not be shared with third parties.
+                                        {t('public.details.privacy_text')}
                                     </p>
                                 </div>
                             </div>
@@ -249,13 +262,15 @@ export default function EnterDetails({ token, link }: Props) {
                                 {isSubmitting ? (
                                     <>
                                         <div className="h-4 w-4 animate-spin rounded-full border-2 border-background border-t-transparent" />
-                                        Starting Quiz...
+                                        {t('public.details.starting')}
                                     </>
                                 ) : (
                                     <>
                                         <Sparkles className="h-4 w-4" />
-                                        Start Attempt {attemptsUsed + 1} of{' '}
-                                        {maxAttempts}
+                                        {t('public.details.start_attempt', {
+                                            current: attemptsUsed + 1,
+                                            max: maxAttempts,
+                                        })}
                                         <ArrowRight className="h-4 w-4" />
                                     </>
                                 )}
@@ -263,19 +278,19 @@ export default function EnterDetails({ token, link }: Props) {
 
                             {/* ─── Footer Note ────────────────────────────── */}
                             <p className="text-center text-[10px] text-muted-foreground">
-                                By continuing, you agree to our{' '}
+                                {t('public.details.agree_prefix')}{' '}
                                 <a
                                     href="/terms"
                                     className="text-primary hover:underline"
                                 >
-                                    Terms of Service
+                                    {t('public.details.terms')}
                                 </a>{' '}
-                                and{' '}
+                                {t('public.details.and')}{' '}
                                 <a
                                     href="/privacy"
                                     className="text-primary hover:underline"
                                 >
-                                    Privacy Policy
+                                    {t('public.details.privacy_policy')}
                                 </a>
                             </p>
                         </form>

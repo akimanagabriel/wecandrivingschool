@@ -3,8 +3,10 @@ import { ArrowLeft, CheckCircle, XCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useTranslation } from '@/hooks/use-translation';
 import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem } from '@/types';
+import type { TranslationKey } from '@/types/translation-keys';
 import type { WeCanPageProps } from '@/types/wecan';
 
 type AttemptRow = {
@@ -38,16 +40,36 @@ type Props = WeCanPageProps<{
     payments: PaymentRow[];
 }>;
 
+const statusLabels: Record<string, TranslationKey> = {
+    completed: 'admin.status.completed',
+    pending: 'admin.status.pending',
+    failed: 'admin.status.failed',
+    refunded: 'admin.status.refunded',
+};
+
+const methodLabels: Record<string, TranslationKey> = {
+    stripe: 'admin.methods.stripe',
+    mtn_momo: 'admin.methods.mtn_momo',
+    airtel_money: 'admin.methods.airtel_money',
+    cash: 'admin.methods.cash',
+};
+
+const roleLabels: Record<string, TranslationKey> = {
+    admin: 'admin.roles.admin',
+    student: 'admin.roles.student',
+};
+
 export default function UserShow({ user, attempts, payments }: Props) {
+    const { t, formatDate } = useTranslation();
     const breadcrumbs: BreadcrumbItem[] = [
-        { title: 'Admin', href: '/admin' },
-        { title: 'Users', href: '/admin/users' },
+        { title: t('admin.common.admin'), href: '/admin' },
+        { title: t('admin.users.breadcrumb'), href: '/admin/users' },
         { title: user.name, href: '#' },
     ];
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title={`User: ${user.name}`} />
+            <Head title={t('admin.user_show.head_title', { name: user.name })} />
             <div className="flex flex-col gap-6 p-4 md:p-6">
                 <Button
                     variant="ghost"
@@ -55,7 +77,7 @@ export default function UserShow({ user, attempts, payments }: Props) {
                     className="self-start"
                     onClick={() => router.visit('/admin/users')}
                 >
-                    <ArrowLeft className="mr-1.5 h-4 w-4" /> Back to Users
+                    <ArrowLeft className="mr-1.5 h-4 w-4" /> {t('admin.user_show.back')}
                 </Button>
 
                 <Card>
@@ -78,7 +100,10 @@ export default function UserShow({ user, attempts, payments }: Props) {
                                     }
                                     className="capitalize"
                                 >
-                                    {user.roles[0] ?? 'No role'}
+                                    {roleLabels[user.roles[0]]
+                                        ? t(roleLabels[user.roles[0]])
+                                        : (user.roles[0] ??
+                                          t('admin.roles.none'))}
                                 </Badge>
                                 <Badge
                                     variant={
@@ -86,8 +111,8 @@ export default function UserShow({ user, attempts, payments }: Props) {
                                     }
                                 >
                                     {user.has_access
-                                        ? 'Access Active'
-                                        : 'No Access'}
+                                        ? t('admin.user_show.access_active')
+                                        : t('admin.user_show.no_access')}
                                 </Badge>
                             </div>
                         </div>
@@ -98,7 +123,7 @@ export default function UserShow({ user, attempts, payments }: Props) {
                                     {attempts.length}
                                 </p>
                                 <p className="text-xs text-muted-foreground">
-                                    Attempts
+                                    {t('admin.user_show.attempts')}
                                 </p>
                             </div>
                             <div>
@@ -106,7 +131,7 @@ export default function UserShow({ user, attempts, payments }: Props) {
                                     {user.pass_rate}%
                                 </p>
                                 <p className="text-xs text-muted-foreground">
-                                    Pass Rate
+                                    {t('admin.user_show.pass_rate')}
                                 </p>
                             </div>
                             <div>
@@ -119,7 +144,7 @@ export default function UserShow({ user, attempts, payments }: Props) {
                                     %
                                 </p>
                                 <p className="text-xs text-muted-foreground">
-                                    Best Score
+                                    {t('admin.user_show.best_score')}
                                 </p>
                             </div>
                         </div>
@@ -138,8 +163,8 @@ export default function UserShow({ user, attempts, payments }: Props) {
                                 }
                             >
                                 {user.has_access
-                                    ? 'Revoke Access'
-                                    : 'Grant Access'}
+                                    ? t('admin.user_show.revoke')
+                                    : t('admin.user_show.grant')}
                             </Button>
                         </div>
                     </CardContent>
@@ -149,7 +174,7 @@ export default function UserShow({ user, attempts, payments }: Props) {
                     <Card>
                         <CardHeader>
                             <CardTitle className="text-base">
-                                Quiz History
+                                {t('admin.user_show.quiz_history')}
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="p-0">
@@ -177,15 +202,16 @@ export default function UserShow({ user, attempts, payments }: Props) {
                                                         className="ml-2 text-[10px]"
                                                     >
                                                         {a.is_passed
-                                                            ? 'PASS'
-                                                            : 'FAIL'}
+                                                            ? t('admin.user_show.pass')
+                                                            : t('admin.user_show.fail')}
                                                     </Badge>
                                                 </p>
                                                 <p className="text-xs text-muted-foreground">
                                                     {a.started_at
-                                                        ? new Date(
+                                                        ? formatDate(
                                                               a.started_at,
-                                                          ).toLocaleString()
+                                                              'datetime',
+                                                          )
                                                         : ''}
                                                 </p>
                                             </div>
@@ -199,7 +225,7 @@ export default function UserShow({ user, attempts, payments }: Props) {
                                                 )
                                             }
                                         >
-                                            View →
+                                            {t('admin.user_show.view')}
                                         </Button>
                                     </div>
                                 ))}
@@ -212,7 +238,7 @@ export default function UserShow({ user, attempts, payments }: Props) {
                     <Card>
                         <CardHeader>
                             <CardTitle className="text-base">
-                                Payment History
+                                {t('admin.user_show.payment_history')}
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="p-0">
@@ -230,16 +256,16 @@ export default function UserShow({ user, attempts, payments }: Props) {
                                                 {p.currency}
                                             </p>
                                             <p className="text-xs text-muted-foreground capitalize">
-                                                {p.payment_method.replace(
-                                                    '_',
-                                                    ' ',
-                                                )}{' '}
+                                                {methodLabels[p.payment_method]
+                                                    ? t(methodLabels[p.payment_method])
+                                                    : p.payment_method.replace(
+                                                          '_',
+                                                          ' ',
+                                                      )}{' '}
                                                 ·{' '}
                                                 {p.paid_at
-                                                    ? new Date(
-                                                          p.paid_at,
-                                                      ).toLocaleDateString()
-                                                    : 'Pending'}
+                                                    ? formatDate(p.paid_at)
+                                                    : t('admin.user_show.pending')}
                                             </p>
                                         </div>
                                         <Badge
@@ -251,7 +277,9 @@ export default function UserShow({ user, attempts, payments }: Props) {
                                                       : 'destructive'
                                             }
                                         >
-                                            {p.status}
+                                            {statusLabels[p.status]
+                                                ? t(statusLabels[p.status])
+                                                : p.status}
                                         </Badge>
                                     </div>
                                 ))}

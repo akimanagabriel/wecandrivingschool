@@ -57,7 +57,7 @@ class SharedAccessLinkController extends Controller
             'is_active' => true,
         ]);
 
-        return back()->with('success', 'Access link created successfully. URL: ' . $link->getFullUrl());
+        return back()->with('success', __('messages.success.link_created', ['url' => $link->getFullUrl()]));
     }
 
     public function update(Request $request, SharedAccessLink $sharedAccessLink)
@@ -71,27 +71,27 @@ class SharedAccessLinkController extends Controller
 
         $sharedAccessLink->update($validated);
 
-        return back()->with('success', 'Access link updated successfully.');
+        return back()->with('success', __('messages.success.link_updated'));
     }
 
     public function destroy($id)
     {
         SharedAccessLink::destroy($id);
-        return back()->with('success', 'Access link deleted successfully.');
+        return back()->with('success', __('messages.success.link_deleted'));
     }
 
     public function toggleActive(SharedAccessLink $sharedAccessLink)
     {
         $sharedAccessLink->update(['is_active' => !$sharedAccessLink->is_active]);
 
-        return back()->with('success', 'Link status updated.');
+        return back()->with('success', __('messages.success.link_status'));
     }
 
     public function regenerateToken(SharedAccessLink $sharedAccessLink)
     {
         $sharedAccessLink->update(['token' => \Illuminate\Support\Str::random(32)]);
 
-        return back()->with('success', 'New link generated: ' . $sharedAccessLink->getFullUrl());
+        return back()->with('success', __('messages.success.link_regenerated', ['url' => $sharedAccessLink->getFullUrl()]));
     }
 
 

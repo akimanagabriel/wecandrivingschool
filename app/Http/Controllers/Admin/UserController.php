@@ -77,7 +77,7 @@ class UserController extends Controller
     {
         $user->update(['has_paid_access' => ! $user->has_paid_access]);
 
-        return back()->with('success', 'User access updated.');
+        return back()->with('success', __('messages.success.user_access'));
     }
 
     public function assignRole(Request $request, User $user): RedirectResponse
@@ -85,14 +85,14 @@ class UserController extends Controller
         $request->validate(['role' => 'required|exists:roles,name']);
         $user->syncRoles([$request->role]);
 
-        return back()->with('success', 'Role updated.');
+        return back()->with('success', __('messages.success.role_updated'));
     }
 
     public function destroy(User $user): RedirectResponse
     {
-        abort_if($user->hasRole('admin'), 403, 'Cannot delete admin users.');
+        abort_if($user->hasRole('admin'), 403, __('messages.errors.cannot_delete_admin'));
         $user->delete();
 
-        return back()->with('success', 'User deleted.');
+        return back()->with('success', __('messages.success.user_deleted'));
     }
 }

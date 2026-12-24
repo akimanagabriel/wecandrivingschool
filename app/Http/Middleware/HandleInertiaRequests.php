@@ -2,7 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Locales;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -33,6 +35,27 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn () => $request->session()->get('success'),
                 'error'   => fn () => $request->session()->get('error'),
             ],
+            // ── Localization ────────────────────────────────────────────────
+            'locale'         => fn () => app()->getLocale(),
+            'fallbackLocale' => config('app.fallback_locale'),
+            'locales'        => config('localization.supported'),
+            'translations'   => $this->translations($request),
         ];
+    }
+
+    /**
+     * Sent once per language; the browser keeps it across Inertia navigations.
+     */
+    private function translations(Request $request): mixed
+    {
+        $locale = app()->getLocale();
+        $isAdmin = (bool) $request->user()?->hasRole('admin');
+        $groups = [
+            ...config('localization.groups'),
+            ...($isAdmin ? config('localization.admin_groups') : []),
+        ];
+
+        return Inertia::once(fn () => Locales::translations($locale, $groups))
+            ->as('translations:'.$locale.($isAdmin ? ':admin' : ''));
     }
 }

@@ -22,6 +22,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
+import { useTranslation } from '@/hooks/use-translation';
 import AppLayout from '@/layouts/app-layout';
 import AudioPlayer from '@/components/audio-player';
 import { cn } from '@/lib/utils';
@@ -80,12 +81,13 @@ type FormData = {
 };
 
 export default function QuestionForm({ question, categories }: Props) {
+    const { t } = useTranslation();
     const isEditing = !!question;
 
     const breadcrumbs: BreadcrumbItem[] = [
-        { title: 'Admin', href: '/admin' },
-        { title: 'Questions', href: '/admin/questions' },
-        { title: isEditing ? 'Edit Question' : 'New Question', href: '#' },
+        { title: t('admin.common.admin'), href: '/admin' },
+        { title: t('admin.questions.breadcrumb'), href: '/admin/questions' },
+        { title: isEditing ? t('admin.question_form.edit_title') : t('admin.question_form.new_title'), href: '#' },
     ];
 
     const defaultOptions: QuestionOption[] = [
@@ -212,11 +214,9 @@ export default function QuestionForm({ question, categories }: Props) {
                 1000,
             );
         } catch {
-            alert(
-                'Microphone access was denied. Please allow it in your browser settings.',
-            );
+            alert(t('admin.question_form.mic_denied'));
         }
-    }, [setData]);
+    }, [setData, t]);
 
     const stopRecording = useCallback(() => {
         mediaRecorderRef.current?.stop();
@@ -341,7 +341,7 @@ export default function QuestionForm({ question, categories }: Props) {
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title={isEditing ? 'Edit Question' : 'Add Question'} />
+            <Head title={isEditing ? t('admin.question_form.edit_title') : t('admin.question_form.add_title')} />
             <div className="p-4 md:p-8">
                 <div className="mb-8 flex items-center justify-between">
                     <div>
@@ -350,11 +350,10 @@ export default function QuestionForm({ question, categories }: Props) {
                             size="sm"
                             onClick={() => router.visit('/admin/questions')}
                         >
-                            <ArrowLeft className="mr-1.5 h-4 w-4" /> Back to
-                            Questions
+                            <ArrowLeft className="mr-1.5 h-4 w-4" /> {t('admin.question_form.back')}
                         </Button>
                         <Heading
-                            title={isEditing ? 'Edit Question' : 'New Question'}
+                            title={isEditing ? t('admin.question_form.edit_title') : t('admin.question_form.new_title')}
                         />
                     </div>
                 </div>
@@ -370,7 +369,7 @@ export default function QuestionForm({ question, categories }: Props) {
                                             htmlFor="category"
                                             className="text-sm font-bold tracking-wider text-muted-foreground uppercase"
                                         >
-                                            Category *
+                                            {t('admin.question_form.category')}
                                         </Label>
                                         <Select
                                             value={data.category_id}
@@ -380,7 +379,7 @@ export default function QuestionForm({ question, categories }: Props) {
                                             required
                                         >
                                             <SelectTrigger>
-                                                <SelectValue placeholder="Select a category" />
+                                                <SelectValue placeholder={t('admin.question_form.select_category')} />
                                             </SelectTrigger>
                                             <SelectContent>
                                                 {categories.map((c) => (
@@ -400,7 +399,7 @@ export default function QuestionForm({ question, categories }: Props) {
 
                                     <div className="space-y-2">
                                         <Label className="text-sm font-bold tracking-wider text-muted-foreground uppercase">
-                                            Difficulty
+                                            {t('admin.question_form.difficulty')}
                                         </Label>
                                         <Select
                                             value={data.difficulty}
@@ -409,17 +408,17 @@ export default function QuestionForm({ question, categories }: Props) {
                                             }
                                         >
                                             <SelectTrigger>
-                                                <SelectValue placeholder="Select a difficulty" />
+                                                <SelectValue placeholder={t('admin.question_form.select_difficulty')} />
                                             </SelectTrigger>
                                             <SelectContent>
                                                 <SelectItem value="easy">
-                                                    Easy
+                                                    {t('admin.difficulty.easy')}
                                                 </SelectItem>
                                                 <SelectItem value="medium">
-                                                    Medium
+                                                    {t('admin.difficulty.medium')}
                                                 </SelectItem>
                                                 <SelectItem value="hard">
-                                                    Hard
+                                                    {t('admin.difficulty.hard')}
                                                 </SelectItem>
                                             </SelectContent>
                                         </Select>
@@ -431,7 +430,7 @@ export default function QuestionForm({ question, categories }: Props) {
                                         htmlFor="question_text"
                                         className="text-sm font-bold tracking-wider text-muted-foreground uppercase"
                                     >
-                                        Question Content *
+                                        {t('admin.question_form.content')}
                                     </Label>
                                     <Textarea
                                         id="question_text"
@@ -444,7 +443,7 @@ export default function QuestionForm({ question, categories }: Props) {
                                             )
                                         }
                                         required
-                                        placeholder="Type the question as it should appear to students..."
+                                        placeholder={t('admin.question_form.content_placeholder')}
                                     />
                                     <InputError
                                         message={errors.question_text}
@@ -455,11 +454,10 @@ export default function QuestionForm({ question, categories }: Props) {
                                 <div className="space-y-3 rounded-2xl border border-dashed border-muted/80 bg-muted/10 p-6">
                                     <Label className="flex items-center gap-2 text-sm font-bold tracking-wider text-muted-foreground uppercase">
                                         <ImageIcon className="h-4 w-4" />{' '}
-                                        Question Image (Optional)
+                                        {t('admin.question_form.image_heading')}
                                     </Label>
                                     <p className="-mt-1 text-xs text-muted-foreground">
-                                        Add a road sign, diagram, or any image
-                                        related to this question.
+                                        {t('admin.question_form.image_help')}
                                     </p>
 
                                     {/* Existing image banner */}
@@ -470,12 +468,12 @@ export default function QuestionForm({ question, categories }: Props) {
                                             <div className="flex items-start gap-4 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-blue-800 dark:border-blue-900/40 dark:bg-blue-950/20 dark:text-blue-300">
                                                 <img
                                                     src={`/storage/${question.image_path}`}
-                                                    alt="Question image"
+                                                    alt={t('admin.question_form.image_alt')}
                                                     className="h-24 w-auto rounded-lg border border-blue-200 bg-white object-contain"
                                                 />
                                                 <div className="min-w-0 flex-1">
                                                     <p className="mb-1 text-xs font-black tracking-widest text-blue-600 uppercase">
-                                                        Current Image
+                                                        {t('admin.question_form.current_image')}
                                                     </p>
                                                     <p className="truncate text-xs text-blue-500">
                                                         {question.image_path
@@ -494,7 +492,7 @@ export default function QuestionForm({ question, categories }: Props) {
                                                             true,
                                                         )
                                                     }
-                                                    title="Remove existing image"
+                                                    title={t('admin.question_form.remove_existing_image')}
                                                 >
                                                     <Trash2 className="h-4 w-4" />
                                                 </Button>
@@ -522,7 +520,7 @@ export default function QuestionForm({ question, categories }: Props) {
                                                                 questionImagePreview ||
                                                                 undefined
                                                             }
-                                                            alt="Preview"
+                                                            alt={t('admin.question_form.preview')}
                                                             className="max-h-40 w-auto rounded-lg border border-muted object-contain shadow-sm"
                                                         />
                                                         <span className="text-xs font-bold text-blue-700">
@@ -541,19 +539,17 @@ export default function QuestionForm({ question, categories }: Props) {
                                                             }}
                                                         >
                                                             <Trash2 className="mr-1 h-3.5 w-3.5" />{' '}
-                                                            Remove
+                                                            {t('admin.question_form.remove')}
                                                         </Button>
                                                     </div>
                                                 ) : (
                                                     <>
                                                         <ImageIcon className="mb-2 h-8 w-8 text-muted-foreground opacity-30" />
                                                         <p className="text-sm font-bold text-muted-foreground">
-                                                            Click to upload an
-                                                            image
+                                                            {t('admin.question_form.click_upload')}
                                                         </p>
                                                         <p className="mt-1 text-xs text-muted-foreground/60">
-                                                            PNG, JPG, GIF, WebP
-                                                            — max 5 MB
+                                                            {t('admin.question_form.image_formats')}
                                                         </p>
                                                         <input
                                                             id="question_image"
@@ -574,7 +570,7 @@ export default function QuestionForm({ question, categories }: Props) {
                                                             variant="link"
                                                             className="mt-1 h-auto py-0 text-[10px] font-black tracking-widest uppercase hover:text-primary"
                                                         >
-                                                            Browse Files
+                                                            {t('admin.question_form.browse')}
                                                         </Button>
                                                     </>
                                                 )}
@@ -604,11 +600,10 @@ export default function QuestionForm({ question, categories }: Props) {
                                             htmlFor="is_active"
                                             className="block cursor-pointer font-bold"
                                         >
-                                            Active Status
+                                            {t('admin.question_form.active_status')}
                                         </Label>
                                         <p className="text-xs text-muted-foreground">
-                                            When active, this question will
-                                            appear in randomized quizzes.
+                                            {t('admin.question_form.active_help')}
                                         </p>
                                     </div>
                                 </div>
@@ -618,7 +613,7 @@ export default function QuestionForm({ question, categories }: Props) {
                                         htmlFor="explanation"
                                         className="text-sm font-bold tracking-wider text-muted-foreground uppercase"
                                     >
-                                        Text Explanation (Optional)
+                                        {t('admin.question_form.explanation')}
                                     </Label>
                                     <Textarea
                                         id="explanation"
@@ -630,15 +625,14 @@ export default function QuestionForm({ question, categories }: Props) {
                                                 e.target.value,
                                             )
                                         }
-                                        placeholder="Provide context for the correct answer..."
+                                        placeholder={t('admin.question_form.explanation_placeholder')}
                                     />
                                 </div>
 
                                 {/* Audio Explanation Section - unchanged */}
                                 <div className="space-y-3 rounded-2xl border border-dashed border-muted/80 bg-muted/10 p-6">
                                     <Label className="flex items-center gap-2 text-sm font-bold tracking-wider text-muted-foreground uppercase">
-                                        <Mic className="h-4 w-4" /> Audio
-                                        Explanation
+                                        <Mic className="h-4 w-4" /> {t('admin.question_form.audio_heading')}
                                     </Label>
 
                                     {/* Existing audio banner */}
@@ -649,7 +643,7 @@ export default function QuestionForm({ question, categories }: Props) {
                                             <div className="flex items-center gap-4 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-violet-800 dark:border-violet-900/40 dark:bg-violet-950/20 dark:text-violet-300">
                                                 <div className="flex-1">
                                                     <p className="text-xs font-black tracking-widest text-violet-600 uppercase">
-                                                        Existing Recording
+                                                        {t('admin.question_form.existing_recording')}
                                                     </p>
                                                     <AudioPlayer
                                                         url={`/storage/${question.explanation_audio_path}`}
@@ -669,7 +663,7 @@ export default function QuestionForm({ question, categories }: Props) {
                                                         );
                                                         discardRecording();
                                                     }}
-                                                    title="Remove existing audio"
+                                                    title={t('admin.question_form.remove_existing_audio')}
                                                 >
                                                     <Trash2 className="h-4 w-4" />
                                                 </Button>
@@ -713,12 +707,12 @@ export default function QuestionForm({ question, categories }: Props) {
                                                         {tab === 'upload' ? (
                                                             <>
                                                                 <Upload className="mr-2 inline h-3 w-3" />{' '}
-                                                                Upload
+                                                                {t('admin.question_form.upload')}
                                                             </>
                                                         ) : (
                                                             <>
                                                                 <Mic className="mr-2 inline h-3 w-3" />{' '}
-                                                                Record
+                                                                {t('admin.question_form.record')}
                                                             </>
                                                         )}
                                                     </button>
@@ -765,15 +759,14 @@ export default function QuestionForm({ question, categories }: Props) {
                                                                 }
                                                             >
                                                                 <Trash2 className="mr-1 h-3.5 w-3.5" />{' '}
-                                                                Remove
-                                                            </Button>
+                                                            {t('admin.question_form.remove')}
+                                                        </Button>
                                                         </div>
                                                     ) : (
                                                         <>
                                                             <Upload className="mb-2 h-8 w-8 text-muted-foreground opacity-30" />
                                                             <p className="text-sm font-bold text-muted-foreground">
-                                                                Drag file here
-                                                                or click below
+                                                                {t('admin.question_form.drag')}
                                                             </p>
                                                             <input
                                                                 id="explanation_audio"
@@ -794,7 +787,7 @@ export default function QuestionForm({ question, categories }: Props) {
                                                                 variant="link"
                                                                 className="mt-1 h-auto py-0 text-[10px] font-black tracking-widest uppercase hover:text-primary"
                                                             >
-                                                                Browse Files
+                                                                {t('admin.question_form.browse')}
                                                             </Button>
                                                         </>
                                                     )}
@@ -843,8 +836,7 @@ export default function QuestionForm({ question, categories }: Props) {
                                                                         }
                                                                     >
                                                                         <Square className="mr-2 h-5 w-5 fill-current" />{' '}
-                                                                        Stop
-                                                                        Recording
+                                                                        {t('admin.question_form.stop_recording')}
                                                                     </Button>
                                                                 </div>
                                                             ) : (
@@ -853,9 +845,7 @@ export default function QuestionForm({ question, categories }: Props) {
                                                                         <Mic className="h-8 w-8" />
                                                                     </div>
                                                                     <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase">
-                                                                        Mic
-                                                                        Access
-                                                                        Required
+                                                                        {t('admin.question_form.mic_required')}
                                                                     </p>
                                                                     <Button
                                                                         type="button"
@@ -864,9 +854,7 @@ export default function QuestionForm({ question, categories }: Props) {
                                                                             startRecording
                                                                         }
                                                                     >
-                                                                        Start
-                                                                        Live
-                                                                        Recording
+                                                                        {t('admin.question_form.start_recording')}
                                                                     </Button>
                                                                 </div>
                                                             )}
@@ -878,12 +866,9 @@ export default function QuestionForm({ question, categories }: Props) {
                                                                     <MicOff className="h-5 w-5" />
                                                                 </div>
                                                                 <span className="text-xs font-black tracking-widest text-green-600 uppercase">
-                                                                    Recording
-                                                                    Finished (
-                                                                    {fmtTime(
-                                                                        recordingTime,
-                                                                    )}
-                                                                    )
+                                                                    {t('admin.question_form.recording_finished', {
+                                                                        time: fmtTime(recordingTime),
+                                                                    })}
                                                                 </span>
                                                             </div>
                                                             <AudioPlayer
@@ -902,8 +887,7 @@ export default function QuestionForm({ question, categories }: Props) {
                                                                 }
                                                             >
                                                                 <Trash2 className="mr-2 h-3.5 w-3.5" />{' '}
-                                                                Discard &
-                                                                Re-record
+                                                                {t('admin.question_form.discard')}
                                                             </Button>
                                                         </div>
                                                     )}
@@ -922,7 +906,7 @@ export default function QuestionForm({ question, categories }: Props) {
                                 <div className="space-y-4">
                                     <div className="flex items-center justify-between">
                                         <Label className="text-sm font-bold tracking-wider text-muted-foreground uppercase">
-                                            Answer Options *
+                                            {t('admin.question_form.answer_options')}
                                         </Label>
                                         <Badge
                                             variant="outline"
@@ -998,7 +982,7 @@ export default function QuestionForm({ question, categories }: Props) {
                                                                         .value,
                                                                 )
                                                             }
-                                                            placeholder={`Enter option ${labels[i]} here...`}
+                                                            placeholder={t('admin.question_form.option_placeholder', { label: labels[i] })}
                                                             required
                                                             className="min-w-0 flex-1 bg-transparent text-[15px] font-medium transition-all outline-none placeholder:text-muted-foreground/50 focus:text-primary"
                                                         />
@@ -1052,7 +1036,7 @@ export default function QuestionForm({ question, categories }: Props) {
                                                                 className="h-8 text-[10px] font-bold tracking-widest uppercase"
                                                             >
                                                                 <ImageIcon className="mr-1.5 h-3.5 w-3.5" />
-                                                                Add Image
+                                                                {t('admin.question_form.add_image')}
                                                             </Button>
                                                         </div>
 
@@ -1063,7 +1047,7 @@ export default function QuestionForm({ question, categories }: Props) {
                                                                     src={
                                                                         previewImage
                                                                     }
-                                                                    alt={`Option ${labels[i]}`}
+                                                                    alt={t('admin.question_form.option_alt', { label: labels[i] })}
                                                                     className="h-12 w-12 rounded-lg border border-muted bg-white object-contain"
                                                                 />
                                                                 <Button
@@ -1093,7 +1077,7 @@ export default function QuestionForm({ question, categories }: Props) {
                                                                             );
                                                                         }
                                                                     }}
-                                                                    title="Remove image"
+                                                                    title={t('admin.question_form.remove_image')}
                                                                 >
                                                                     <X className="h-3.5 w-3.5" />
                                                                 </Button>
@@ -1104,8 +1088,7 @@ export default function QuestionForm({ question, categories }: Props) {
                                                         {opt.remove_image &&
                                                             opt.image_path && (
                                                                 <span className="text-[10px] font-bold text-red-500 uppercase">
-                                                                    (will be
-                                                                    removed)
+                                                                    {t('admin.question_form.will_be_removed')}
                                                                 </span>
                                                             )}
                                                     </div>
@@ -1126,7 +1109,7 @@ export default function QuestionForm({ question, categories }: Props) {
                                         >
                                             <Plus className="mr-2 h-4 w-4 transition-transform group-hover:rotate-90" />
                                             <span className="text-[11px] font-bold tracking-widest uppercase">
-                                                Add Another Option
+                                                {t('admin.question_form.add_option')}
                                             </span>
                                         </Button>
                                     )}
@@ -1144,7 +1127,7 @@ export default function QuestionForm({ question, categories }: Props) {
                                         router.visit('/admin/questions')
                                     }
                                 >
-                                    <Ban className="mr-2 h-4 w-4" /> Cancel
+                                    <Ban className="mr-2 h-4 w-4" /> {t('admin.question_form.cancel')}
                                 </Button>
                                 <Button
                                     type="submit"
@@ -1158,8 +1141,8 @@ export default function QuestionForm({ question, categories }: Props) {
                                         <>
                                             <Save className="mr-2 h-4 w-4" />{' '}
                                             {isEditing
-                                                ? 'Save Changes'
-                                                : 'Create Question'}
+                                                ? t('admin.question_form.save')
+                                                : t('admin.question_form.create')}
                                         </>
                                     )}
                                 </Button>

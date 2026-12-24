@@ -1,4 +1,6 @@
 // resources/js/pages/guest/results.tsx
+import { LanguageSwitcher } from '@/components/language-switcher';
+import { useTranslation } from '@/hooks/use-translation';
 import { useState } from 'react';
 import { router, Head } from '@inertiajs/react';
 import {
@@ -54,6 +56,7 @@ interface Props {
 }
 
 export default function GuestResults({ token, attempt, answers }: Props) {
+    const { t, tc } = useTranslation();
     const [expandedQuestion, setExpandedQuestion] = useState<number | null>(
         null,
     );
@@ -77,18 +80,20 @@ export default function GuestResults({ token, attempt, answers }: Props) {
 
     return (
         <>
-            <Head title="Quiz Results" />
+            <Head title={t('guest.results.head_title')} />
 
             <div className="min-h-screen bg-background py-8">
                 <div className="container mx-auto max-w-4xl px-4">
+                    <div className="mb-2 flex justify-end">
+                        <LanguageSwitcher />
+                    </div>
                     {/* ─── Header ───────────────────────────────────────────── */}
                     <div className="mb-6">
                         <h1 className="text-2xl font-bold text-foreground">
-                            Quiz Results
+                            {t('guest.results.title')}
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            Review your performance and see where you can
-                            improve
+                            {t('guest.results.subtitle')}
                         </p>
                     </div>
 
@@ -116,7 +121,9 @@ export default function GuestResults({ token, attempt, answers }: Props) {
                                 )}
                             </div>
                             <CardTitle className="text-3xl font-bold">
-                                {passed ? '🎉 You Passed!' : 'Keep Practicing!'}
+                                {passed
+                                    ? t('guest.results.passed_title')
+                                    : t('guest.results.failed_title')}
                             </CardTitle>
                             <CardDescription className="text-lg font-semibold text-foreground">
                                 {scoreOutOf20} / {total} • {scoreOutOf100}%
@@ -130,7 +137,7 @@ export default function GuestResults({ token, attempt, answers }: Props) {
                                         {correct}
                                     </p>
                                     <p className="text-sm text-muted-foreground">
-                                        Correct
+                                        {t('guest.results.correct')}
                                     </p>
                                 </div>
                                 <div className="rounded-lg bg-red-50 p-4 text-center dark:bg-red-950/20">
@@ -138,7 +145,7 @@ export default function GuestResults({ token, attempt, answers }: Props) {
                                         {incorrect}
                                     </p>
                                     <p className="text-sm text-muted-foreground">
-                                        Incorrect
+                                        {t('guest.results.incorrect')}
                                     </p>
                                 </div>
                                 <div className="rounded-lg bg-gray-50 p-4 text-center dark:bg-gray-800/50">
@@ -146,7 +153,7 @@ export default function GuestResults({ token, attempt, answers }: Props) {
                                         {total}
                                     </p>
                                     <p className="text-sm text-muted-foreground">
-                                        Total
+                                        {t('guest.results.total')}
                                     </p>
                                 </div>
                             </div>
@@ -167,7 +174,7 @@ export default function GuestResults({ token, attempt, answers }: Props) {
                                     >
                                         <div className="flex flex-col items-center">
                                             <span className="text-[10px] text-muted-foreground">
-                                                Pass
+                                                {t('guest.results.pass')}
                                             </span>
                                             <span className="text-[10px] font-bold text-primary">
                                                 {passingScoreOutOf20}/{total} (
@@ -182,7 +189,7 @@ export default function GuestResults({ token, attempt, answers }: Props) {
                             <div className="mt-6 grid grid-cols-2 gap-4 rounded-lg bg-muted/50 p-4">
                                 <div className="text-center">
                                     <p className="text-sm text-muted-foreground">
-                                        Score (out of {total})
+                                        {t('guest.results.score_out_of', { total })}
                                     </p>
                                     <p
                                         className={cn(
@@ -195,12 +202,12 @@ export default function GuestResults({ token, attempt, answers }: Props) {
                                         {correct} / {total}
                                     </p>
                                     <p className="text-xs text-muted-foreground">
-                                        Passing: {passingScoreOutOf20} / {total}
+                                        {t('guest.results.passing')} {passingScoreOutOf20} / {total}
                                     </p>
                                 </div>
                                 <div className="text-center">
                                     <p className="text-sm text-muted-foreground">
-                                        Score (out of 100)
+                                        {t('guest.results.score_out_of_100')}
                                     </p>
                                     <p
                                         className={cn(
@@ -213,7 +220,7 @@ export default function GuestResults({ token, attempt, answers }: Props) {
                                         {scoreOutOf100}%
                                     </p>
                                     <p className="text-xs text-muted-foreground">
-                                        Passing: {passingPercentage}%
+                                        {t('guest.results.passing')} {passingPercentage}%
                                     </p>
                                 </div>
                             </div>
@@ -230,15 +237,12 @@ export default function GuestResults({ token, attempt, answers }: Props) {
                                 {passed ? (
                                     <>
                                         <CheckCircle className="mr-2 inline h-4 w-4" />
-                                        You got {correct}/{total} correct! You
-                                        passed!
+                                        {t('guest.results.passed_message', { correct, total })}
                                     </>
                                 ) : (
                                     <>
                                         <XCircle className="mr-2 inline h-4 w-4" />
-                                        You got {correct}/{total} correct. You
-                                        need {passingScoreOutOf20}/{total} to
-                                        pass.
+                                        {t('guest.results.failed_message', { correct, total, required: passingScoreOutOf20 })}
                                     </>
                                 )}
                             </div>
@@ -250,11 +254,10 @@ export default function GuestResults({ token, attempt, answers }: Props) {
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2 text-base">
                                 <BarChart3 className="h-4 w-4" />
-                                Detailed Answers
+                                {t('guest.results.detailed')}
                             </CardTitle>
                             <CardDescription>
-                                {answers.filter((a) => a.is_correct).length} of{' '}
-                                {answers.length} correct
+                                {t('guest.results.correct_of', { correct: answers.filter((a) => a.is_correct).length, total: answers.length })}
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">
@@ -282,14 +285,14 @@ export default function GuestResults({ token, attempt, answers }: Props) {
                                         <div className="flex-1">
                                             <div className="mb-2 flex flex-wrap items-center gap-2">
                                                 <span className="text-sm font-medium text-foreground">
-                                                    Question {index + 1}
+                                                    {t('guest.results.question_number', { number: index + 1 })}
                                                 </span>
                                                 <Badge
                                                     variant="secondary"
                                                     className="text-xs"
                                                 >
                                                     {answer.category ||
-                                                        'General'}
+                                                        t('guest.results.general')}
                                                 </Badge>
                                                 {answer.is_correct ? (
                                                     <Badge
@@ -297,7 +300,7 @@ export default function GuestResults({ token, attempt, answers }: Props) {
                                                         className="text-xs"
                                                     >
                                                         <CheckCircle className="mr-1 h-3 w-3" />
-                                                        Correct
+                                                        {t('guest.results.correct')}
                                                     </Badge>
                                                 ) : (
                                                     <Badge
@@ -305,7 +308,7 @@ export default function GuestResults({ token, attempt, answers }: Props) {
                                                         className="text-xs"
                                                     >
                                                         <XCircle className="mr-1 h-3 w-3" />
-                                                        Incorrect
+                                                        {t('guest.results.incorrect')}
                                                     </Badge>
                                                 )}
                                             </div>
@@ -336,7 +339,7 @@ export default function GuestResults({ token, attempt, answers }: Props) {
                                                 </div>
                                                 <div>
                                                     <p className="text-sm text-muted-foreground">
-                                                        Your answer:
+                                                        {t('guest.results.your_answer')}
                                                     </p>
                                                     <p
                                                         className={cn(
@@ -347,7 +350,7 @@ export default function GuestResults({ token, attempt, answers }: Props) {
                                                         )}
                                                     >
                                                         {answer.selected_option ||
-                                                            'Not answered'}
+                                                            t('guest.results.not_answered')}
                                                     </p>
                                                 </div>
                                             </div>
@@ -360,7 +363,7 @@ export default function GuestResults({ token, attempt, answers }: Props) {
                                                     </div>
                                                     <div>
                                                         <p className="text-sm text-muted-foreground">
-                                                            Correct answer:
+                                                            {t('guest.results.correct_answer')}
                                                         </p>
                                                         <p className="text-sm font-medium text-green-600">
                                                             {
@@ -375,7 +378,7 @@ export default function GuestResults({ token, attempt, answers }: Props) {
                                             {answer.explanation && (
                                                 <div className="mt-2 rounded-lg bg-blue-50 p-3 dark:bg-blue-950/20">
                                                     <p className="text-sm font-medium text-blue-700 dark:text-blue-400">
-                                                        Explanation:
+                                                        {t('guest.results.explanation')}
                                                     </p>
                                                     <p className="text-sm text-blue-600 dark:text-blue-300">
                                                         {answer.explanation}
@@ -393,7 +396,7 @@ export default function GuestResults({ token, attempt, answers }: Props) {
                     <div className="mt-6 flex flex-wrap justify-center gap-4">
                         <Button onClick={handleTryAgain} className="gap-2">
                             <RotateCcw className="h-4 w-4" />
-                            Try Again
+                            {t('guest.results.try_again')}
                         </Button>
                         <Button
                             onClick={handleBackToHome}
@@ -401,7 +404,7 @@ export default function GuestResults({ token, attempt, answers }: Props) {
                             className="gap-2"
                         >
                             <Home className="h-4 w-4" />
-                            Back to Home
+                            {t('guest.results.home')}
                         </Button>
                     </div>
                 </div>

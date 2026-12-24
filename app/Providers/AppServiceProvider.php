@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
+use App\Support\Locales;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -24,6 +26,12 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+
+        // Unmatched URLs never reach the web middleware, so error pages
+        // resolve the language themselves (from the locale cookie).
+        View::composer(['errors.*', 'errors::*'], function () {
+            app()->setLocale(Locales::resolve(request()));
+        });
     }
 
     /**

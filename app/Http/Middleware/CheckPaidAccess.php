@@ -33,7 +33,7 @@ class CheckPaidAccess
             if ($request->expectsJson() || $request->is('api/*')) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Your access has expired. Please purchase a plan to continue.',
+                    'message' => __('messages.errors.access_expired'),
                     'code' => 'ACCESS_EXPIRED',
                     'redirect_url' => route('pricing')
                 ], 403);
@@ -41,7 +41,7 @@ class CheckPaidAccess
 
             // Flash error message and redirect to pricing page
             return redirect("/student/payment")
-                ->with('error', 'Your access has expired. Please purchase a plan to continue.');
+                ->with('error', __('messages.errors.access_expired'));
         }
 
         // Optional: Add access info to request for controllers

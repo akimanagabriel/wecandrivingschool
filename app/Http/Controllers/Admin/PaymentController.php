@@ -55,7 +55,7 @@ class PaymentController extends Controller
 
     public function refund(Payment $payment): RedirectResponse
     {
-        abort_if($payment->status !== 'completed', 422, 'Only completed payments can be refunded.');
+        abort_if($payment->status !== 'completed', 422, __('messages.errors.refund_completed_only'));
 
         $payment->update(['status' => 'refunded']);
 
@@ -70,7 +70,7 @@ class PaymentController extends Controller
             $user->update(['has_paid_access' => false]);
         }
 
-        return back()->with('success', 'Payment refunded.');
+        return back()->with('success', __('messages.success.payment_refunded'));
     }
 
 
@@ -89,7 +89,7 @@ class PaymentController extends Controller
             'id' => $p->id,
             'user_name' => $p->user->name,
             'user_email' => $p->user->email,
-            'plan_name' => $p->metadata['plan_name'] ?? 'Unknown plan',
+            'plan_name' => $p->metadata['plan_name'] ?? __('billing.report.unknown_plan'),
             'amount' => $p->amount,
             'currency' => $p->currency,
             'payment_method' => $p->payment_method,

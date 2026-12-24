@@ -54,7 +54,7 @@ class PaymentController extends Controller
 
         /** @var PricingPlan $plan */
         $plan = PricingPlan::findOrFail($validated['plan_id']);
-        abort_unless($plan->is_active, 422, 'This plan is no longer available.');
+        abort_unless($plan->is_active, 422, __('messages.errors.plan_unavailable'));
 
         $reference = 'WECAN-' . strtoupper(Str::random(8));
 
@@ -108,7 +108,7 @@ class PaymentController extends Controller
                 'metadata' => array_merge($payment->metadata ?? [], ['error' => $e->getMessage()]),
             ]);
 
-            return back()->withErrors(['payment' => 'Something went wrong while processing your payment. Please try again.']);
+            return back()->withErrors(['payment' => __('messages.errors.payment_processing')]);
         }
 
         return redirect()->route('student.payment.success', $payment->id);
@@ -145,7 +145,7 @@ class PaymentController extends Controller
         $payment = Payment::where('transaction_id', $request->transID)->first();
 
         if (! $payment) {
-            return response()->json(['message' => 'Payment not found'], 404);
+            return response()->json(['message' => __('messages.errors.payment_not_found')], 404);
         }
 
         if ($payment->status === 'completed') {

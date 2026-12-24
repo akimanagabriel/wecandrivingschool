@@ -24,7 +24,7 @@ class QuizController extends Controller
         }
 
         if (!$user->hasActiveAccess()) {
-            return redirect()->route('student.payment')->with('error', 'Please purchase access to take quizzes.');
+            return redirect()->route('student.payment')->with('error', __('messages.errors.purchase_required'));
         }
 
         $existing = QuizAttempt::where('user_id', $user->id)
@@ -44,7 +44,7 @@ class QuizController extends Controller
             ->toArray();
 
         if (count($questionIds) < 20) {
-            return back()->with('error', 'Not enough questions available. Please try again later.');
+            return back()->with('error', __('messages.errors.not_enough_questions'));
         }
 
         $duration = (int) config('wecan.quiz_duration', 20);
@@ -118,7 +118,7 @@ class QuizController extends Controller
         $this->authorizeAttempt($request->user(), $attempt);
 
         if ($attempt->is_submitted || $attempt->isExpired()) {
-            return response()->json(['error' => 'Quiz already submitted or expired.'], 422);
+            return response()->json(['error' => __('messages.errors.quiz_submitted_or_expired')], 422);
         }
 
         $validated = $request->validate([
@@ -131,12 +131,12 @@ class QuizController extends Controller
 
         $question = Question::find($questionId);
         if (!$question || !in_array($questionId, $attempt->question_ids ?? [], true)) {
-            return response()->json(['warning' => 'Question no longer available.'], 200);
+            return response()->json(['warning' => __('messages.errors.question_unavailable')], 200);
         }
 
         $option = $question->options()->find($optionId);
         if (!$option) {
-            return response()->json(['warning' => 'Option not valid for this question.'], 200);
+            return response()->json(['warning' => __('messages.errors.option_invalid')], 200);
         }
 
         Answer::updateOrCreate(

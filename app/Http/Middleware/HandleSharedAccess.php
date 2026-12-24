@@ -24,18 +24,18 @@ class HandleSharedAccess
         $link = SharedAccessLink::where('token', $token)->first();
 
         if (!$link) {
-            abort(403, 'This access link has expired or reached its maximum usage limit.');
+            abort(403, __('messages.errors.link_exhausted'));
         }
 
         $hasExistingGuestAccess = Session::get('shared_access_token') === $token;
 
         if (!$link->is_active) {
-            abort(403, 'This access link has expired or reached its maximum usage limit.');
+            abort(403, __('messages.errors.link_exhausted'));
         }
 
         if (!$hasExistingGuestAccess) {
             if (($link->expires_at && $link->expires_at->isPast()) || $link->used_count >= $link->max_uses) {
-                abort(403, 'This access link has expired or reached its maximum usage limit.');
+                abort(403, __('messages.errors.link_exhausted'));
             }
         }
 

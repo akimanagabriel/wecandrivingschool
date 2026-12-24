@@ -20,19 +20,18 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { useTranslation } from '@/hooks/use-translation';
 import AppLayout from '@/layouts/app-layout';
 import { cn } from '@/lib/utils';
 import type { BreadcrumbItem } from '@/types';
+import type { TranslationKey } from '@/types/translation-keys';
 import type {
     AdminPaymentRow,
     PaginatedData,
     WeCanPageProps,
 } from '@/types/wecan';
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Admin', href: '/admin' },
-    { title: 'Payments', href: '/admin/payments' },
-];
+
 
 type Totals = { total: number; thisMonth: number; pending: number };
 type Props = WeCanPageProps<{
@@ -43,7 +42,7 @@ type Props = WeCanPageProps<{
 
 const statusConfig = {
     completed: {
-        label: 'Completed',
+        label: 'billing.status.completed' as TranslationKey,
         variant: 'default' as const,
         icon: CheckCircle,
         dot: 'bg-emerald-500',
@@ -52,7 +51,7 @@ const statusConfig = {
         border: 'border-emerald-200 dark:border-emerald-800',
     },
     pending: {
-        label: 'Pending',
+        label: 'billing.status.pending' as TranslationKey,
         variant: 'secondary' as const,
         icon: Clock,
         dot: 'bg-amber-500',
@@ -61,7 +60,7 @@ const statusConfig = {
         border: 'border-amber-200 dark:border-amber-800',
     },
     failed: {
-        label: 'Failed',
+        label: 'billing.status.failed' as TranslationKey,
         variant: 'destructive' as const,
         icon: XCircle,
         dot: 'bg-red-500',
@@ -70,7 +69,7 @@ const statusConfig = {
         border: 'border-red-200 dark:border-red-800',
     },
     refunded: {
-        label: 'Refunded',
+        label: 'billing.status.refunded' as TranslationKey,
         variant: 'outline' as const,
         icon: AlertCircle,
         dot: 'bg-slate-400',
@@ -80,37 +79,63 @@ const statusConfig = {
     },
 };
 
+const methodKeys: Record<string, TranslationKey> = {
+    mtn_momo: 'billing.method.mtn_momo',
+    airtel_money: 'billing.method.airtel_money',
+    stripe: 'billing.method.stripe',
+    cash: 'billing.method.cash',
+};
+
+const methodOptions: [string, TranslationKey][] = [
+    ['mtn_momo', 'billing.method_option.mtn_momo'],
+    ['airtel_money', 'billing.method_option.airtel_money'],
+    ['stripe', 'billing.method_option.stripe'],
+    ['cash', 'billing.method_option.cash'],
+];
+
+const columns: (TranslationKey | '')[] = [
+    'billing.payments.student',
+    'billing.payments.amount',
+    'billing.payments.method',
+    'billing.payments.status',
+    'billing.payments.transaction_id',
+    'billing.payments.date',
+    '',
+];
+
 const statsCards = (totals: Totals) => [
     {
-        label: 'Total Revenue',
+        label: 'billing.payments.total_revenue' as TranslationKey,
         value: `${Number(totals.total).toLocaleString()} RWF`,
         icon: DollarSign,
         iconBg: 'bg-emerald-100 dark:bg-emerald-950/60',
         iconColor: 'text-emerald-600',
-        sublabel: 'All time completed',
+        sublabelKey: 'billing.payments.all_time' as TranslationKey,
     },
     {
-        label: 'This Month',
+        label: 'billing.payments.this_month' as TranslationKey,
         value: `${Number(totals.thisMonth).toLocaleString()} RWF`,
         icon: TrendingUp,
         iconBg: 'bg-blue-100 dark:bg-blue-950/60',
         iconColor: 'text-blue-600',
-        sublabel: new Date().toLocaleString('default', {
-            month: 'long',
-            year: 'numeric',
-        }),
+        sublabelKey: null,
     },
     {
-        label: 'Pending Payments',
+        label: 'billing.payments.pending_payments' as TranslationKey,
         value: totals.pending,
         icon: RotateCcw,
         iconBg: 'bg-amber-100 dark:bg-amber-950/60',
         iconColor: 'text-amber-600',
-        sublabel: 'Awaiting confirmation',
+        sublabelKey: 'billing.payments.awaiting' as TranslationKey,
     },
 ];
 
 export default function PaymentsIndex({ payments, totals, filters }: Props) {
+    const { t, formatDate, locale } = useTranslation();
+    const breadcrumbs: BreadcrumbItem[] = [
+        { title: t('billing.admin'), href: '/admin' },
+        { title: t('billing.payments.title'), href: '/admin/payments' },
+    ];
     const [search, setSearch] = useState(filters.search ?? '');
     const [status, setStatus] = useState(filters.status ?? '');
     const [method, setMethod] = useState(filters.method ?? '');
@@ -136,7 +161,7 @@ export default function PaymentsIndex({ payments, totals, filters }: Props) {
     const refund = (id: number) => {
         if (
             confirm(
-                'Are you sure you want to refund this payment? This action cannot be undone.',
+                t('billing.payments.refund_confirm'),
             )
         ) {
             router.post(`/admin/payments/${id}/refund`);
@@ -154,12 +179,12 @@ export default function PaymentsIndex({ payments, totals, filters }: Props) {
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Payments" />
+            <Head title={t('billing.payments.title')} />
 
             <div className="flex flex-col gap-6 p-4 md:p-6">
                 <Heading
-                    title="Payments"
-                    description="Monitor transactions and manage student access."
+                    title={t('billing.payments.title')}
+                    description={t('billing.payments.description')}
                 />
 
                 {/* Stats row */}
@@ -173,13 +198,18 @@ export default function PaymentsIndex({ payments, totals, filters }: Props) {
                                 <div className="flex items-start justify-between gap-3">
                                     <div className="min-w-0 flex-1">
                                         <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-                                            {s.label}
+                                            {t(s.label)}
                                         </p>
                                         <p className="mt-1.5 truncate text-2xl font-bold tabular-nums">
                                             {s.value}
                                         </p>
                                         <p className="mt-0.5 text-xs text-muted-foreground">
-                                            {s.sublabel}
+                                            {s.sublabelKey
+                                                ? t(s.sublabelKey)
+                                                : formatDate(
+                                                      new Date(),
+                                                      'month',
+                                                  )}
                                         </p>
                                     </div>
                                     <div
@@ -207,13 +237,15 @@ export default function PaymentsIndex({ payments, totals, filters }: Props) {
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                             <div className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-muted-foreground">
                                 <SlidersHorizontal className="h-3.5 w-3.5" />
-                                Filters
+                                {t('billing.payments.filters')}
                             </div>
                             <div className="relative flex-1">
                                 <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                                 <Input
                                     className="h-9 pl-9 text-sm"
-                                    placeholder="Search by student name or email…"
+                                    placeholder={t(
+                                        'billing.payments.search_placeholder',
+                                    )}
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     onKeyDown={(e) =>
@@ -226,7 +258,7 @@ export default function PaymentsIndex({ payments, totals, filters }: Props) {
                                 onChange={(e) => setStatus(e.target.value)}
                                 className="h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground"
                             >
-                                <option value="">All Statuses</option>
+                                <option value="">{t('billing.payments.all_statuses')}</option>
                                 {[
                                     'pending',
                                     'completed',
@@ -238,7 +270,11 @@ export default function PaymentsIndex({ payments, totals, filters }: Props) {
                                         value={s}
                                         className="capitalize"
                                     >
-                                        {s.charAt(0).toUpperCase() + s.slice(1)}
+                                        {t(
+                                            statusConfig[
+                                                s as keyof typeof statusConfig
+                                            ].label,
+                                        )}
                                     </option>
                                 ))}
                             </select>
@@ -247,15 +283,10 @@ export default function PaymentsIndex({ payments, totals, filters }: Props) {
                                 onChange={(e) => setMethod(e.target.value)}
                                 className="h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground"
                             >
-                                <option value="">All Methods</option>
-                                {[
-                                    'mtn_momo',
-                                    'airtel_money',
-                                    'stripe',
-                                    'cash',
-                                ].map((m) => (
+                                <option value="">{t('billing.payments.all_methods')}</option>
+                                {methodOptions.map(([m, key]) => (
                                     <option key={m} value={m}>
-                                        {m.replace(/_/g, ' ').toUpperCase()}
+                                        {t(key)}
                                     </option>
                                 ))}
                             </select>
@@ -265,7 +296,7 @@ export default function PaymentsIndex({ payments, totals, filters }: Props) {
                                     className="h-9"
                                     onClick={apply}
                                 >
-                                    Apply
+                                    {t('billing.payments.apply')}
                                 </Button>
                                 <a
                                     href={getExportUrl()}
@@ -273,7 +304,7 @@ export default function PaymentsIndex({ payments, totals, filters }: Props) {
                                     rel="noreferrer"
                                     className="inline-flex h-9 items-center justify-center rounded-md border border-border bg-background px-3 text-sm font-medium text-foreground transition hover:bg-muted"
                                 >
-                                    Export PDF
+                                    {t('billing.payments.export_pdf')}
                                 </a>
                                 {hasFilters && (
                                     <Button
@@ -282,7 +313,7 @@ export default function PaymentsIndex({ payments, totals, filters }: Props) {
                                         className="h-9 text-muted-foreground"
                                         onClick={clearFilters}
                                     >
-                                        Clear
+                                        {t('billing.payments.clear')}
                                     </Button>
                                 )}
                             </div>
@@ -297,20 +328,12 @@ export default function PaymentsIndex({ payments, totals, filters }: Props) {
                             <table className="w-full text-sm">
                                 <thead className="border-b bg-muted/40">
                                     <tr>
-                                        {[
-                                            'Student',
-                                            'Amount',
-                                            'Method',
-                                            'Status',
-                                            'Transaction ID',
-                                            'Date',
-                                            '',
-                                        ].map((h) => (
+                                        {columns.map((h) => (
                                             <th
                                                 key={h}
                                                 className="px-4 py-3 text-left text-xs font-semibold tracking-wider whitespace-nowrap text-muted-foreground uppercase"
                                             >
-                                                {h}
+                                                {h && t(h)}
                                             </th>
                                         ))}
                                     </tr>
@@ -367,11 +390,18 @@ export default function PaymentsIndex({ payments, totals, filters }: Props) {
 
                                                 {/* Method */}
                                                 <td className="px-4 py-3">
-                                                    <span className="inline-flex items-center rounded-md bg-muted px-2 py-0.5 text-xs font-medium whitespace-nowrap text-muted-foreground capitalize">
-                                                        {p.payment_method.replace(
-                                                            /_/g,
-                                                            ' ',
-                                                        )}
+                                                    <span className="inline-flex items-center rounded-md bg-muted px-2 py-0.5 text-xs font-medium whitespace-nowrap text-muted-foreground">
+                                                        {methodKeys[p.payment_method]
+                                                            ? t(
+                                                                  methodKeys[
+                                                                      p
+                                                                          .payment_method
+                                                                  ],
+                                                              )
+                                                            : p.payment_method.replace(
+                                                                  /_/g,
+                                                                  ' ',
+                                                              )}
                                                     </span>
                                                 </td>
 
@@ -391,7 +421,7 @@ export default function PaymentsIndex({ payments, totals, filters }: Props) {
                                                                 cfg.dot,
                                                             )}
                                                         />
-                                                        {cfg.label}
+                                                        {t(cfg.label)}
                                                     </div>
                                                 </td>
 
@@ -417,15 +447,22 @@ export default function PaymentsIndex({ payments, totals, filters }: Props) {
                                                     {p.paid_at ? (
                                                         <div>
                                                             <p className="text-sm font-medium text-foreground">
-                                                                {new Date(
-                                                                    p.paid_at,
-                                                                ).toLocaleDateString(
-                                                                    'en-RW',
-                                                                    {
-                                                                        day: 'numeric',
-                                                                        month: 'short',
-                                                                    },
-                                                                )}
+                                                                {locale === 'rw'
+                                                                    ? formatDate(
+                                                                          p.paid_at,
+                                                                      ).replace(
+                                                                          / \d{4}$/,
+                                                                          '',
+                                                                      )
+                                                                    : new Date(
+                                                                          p.paid_at,
+                                                                      ).toLocaleDateString(
+                                                                          'en-RW',
+                                                                          {
+                                                                              day: 'numeric',
+                                                                              month: 'short',
+                                                                          },
+                                                                      )}
                                                             </p>
                                                             <p className="text-xs text-muted-foreground">
                                                                 {new Date(
@@ -435,7 +472,7 @@ export default function PaymentsIndex({ payments, totals, filters }: Props) {
                                                         </div>
                                                     ) : (
                                                         <span className="text-xs text-muted-foreground italic">
-                                                            Not yet
+                                                            {t('billing.payments.not_yet')}
                                                         </span>
                                                     )}
                                                 </td>
@@ -452,7 +489,7 @@ export default function PaymentsIndex({ payments, totals, filters }: Props) {
                                                                 refund(p.id)
                                                             }
                                                         >
-                                                            Refund
+                                                            {t('billing.payments.refund')}
                                                         </Button>
                                                     )}
                                                 </td>
@@ -469,12 +506,11 @@ export default function PaymentsIndex({ payments, totals, filters }: Props) {
                                                 <div className="flex flex-col items-center gap-2 text-muted-foreground">
                                                     <CreditCard className="h-8 w-8 opacity-30" />
                                                     <p className="text-sm font-medium">
-                                                        No payments found
+                                                        {t('billing.payments.empty')}
                                                     </p>
                                                     {hasFilters && (
                                                         <p className="text-xs">
-                                                            Try adjusting your
-                                                            filters
+                                                            {t('billing.payments.adjust_filters')}
                                                         </p>
                                                     )}
                                                 </div>
@@ -489,15 +525,15 @@ export default function PaymentsIndex({ payments, totals, filters }: Props) {
                         {payments.links && payments.data.length > 0 && (
                             <div className="flex items-center justify-between border-t bg-muted/20 px-4 py-3">
                                 <p className="text-xs text-muted-foreground">
-                                    Showing{' '}
+                                    {t('billing.payments.showing')}{' '}
                                     <span className="font-medium text-foreground">
                                         {payments.from}–{payments.to}
                                     </span>{' '}
-                                    of{' '}
+                                    {t('billing.payments.of')}{' '}
                                     <span className="font-medium text-foreground">
                                         {payments.total}
                                     </span>{' '}
-                                    payments
+                                    {t('billing.payments.showing_suffix')}
                                 </p>
                                 <div className="flex items-center gap-1">
                                     {payments.links.map((l, i) => {

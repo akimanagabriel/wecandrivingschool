@@ -1,3 +1,4 @@
+import { useTranslation } from '@/hooks/use-translation';
 import { useState, useRef, useEffect, memo } from 'react';
 import { Head, router } from '@inertiajs/react';
 import { AlertCircle, CheckCircle, ChevronDown, ChevronUp,
@@ -15,10 +16,6 @@ import { cn } from '@/lib/utils';
 import type { BreadcrumbItem } from '@/types';
 import type { AnswerReview, QuizResultAttempt, WeCanPageProps } from '@/types/wecan';
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Dashboard', href: '/student/dashboard' },
-    { title: 'Results',   href: '#' },
-];
 
 type Props = WeCanPageProps<{
     attempt: QuizResultAttempt;
@@ -29,6 +26,11 @@ type FilterType = 'all' | 'correct' | 'incorrect';
 
 
 export default function Results({ attempt, answers }: Props) {
+    const { t } = useTranslation();
+    const breadcrumbs: BreadcrumbItem[] = [
+        { title: t('student.results.breadcrumb_dashboard'), href: '/student/dashboard' },
+        { title: t('student.results.breadcrumb'), href: '#' },
+    ];
     const [expanded, setExpanded] = useState<number | null>(null);
     const [filter, setFilter]     = useState<FilterType>('all');
 
@@ -39,12 +41,12 @@ export default function Results({ attempt, answers }: Props) {
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Quiz Results" />
+            <Head title={t('student.results.head_title')} />
             <div className="mx-auto flex max-w-4xl flex-col gap-8 p-4 md:p-8">
                 <div className="flex items-center justify-between">
-                    <Heading title="Your Performance" />
+                    <Heading title={t('student.results.title')} />
                     <Badge variant={isPassed ? 'secondary' : 'destructive'} className="text-sm px-4 py-1">
-                        Attempt #{attempt.id}
+                        {t('student.results.attempt', { id: attempt.id })}
                     </Badge>
                 </div>
 
@@ -53,7 +55,7 @@ export default function Results({ attempt, answers }: Props) {
                     <Alert variant="destructive" className="border-red-200 bg-red-50 dark:bg-red-950/20">
                         <Clock className="h-4 w-4" />
                         <AlertDescription className="font-medium">
-                            Timer Expired: This quiz was automatically submitted when the 20-minute limit was reached.
+                            {t('student.results.timeout')}
                         </AlertDescription>
                     </Alert>
                 )}
@@ -89,28 +91,28 @@ export default function Results({ attempt, answers }: Props) {
                                 </p>
                                 <div className="flex items-center justify-center gap-2">
                                     <h2 className={cn('text-2xl font-bold uppercase tracking-widest', isPassed ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400')}>
-                                        {isPassed ? 'PASSED' : 'FAILED'}
+                                        {isPassed ? t('student.results.passed') : t('student.results.failed')}
                                     </h2>
                                 </div>
                                 <p className="text-muted-foreground font-medium">
                                     {isPassed 
-                                        ? 'Amazing work! You\'ve demonstrated excellent knowledge of the rules.' 
-                                        : 'Don\'t give up. Review your answers below and try again to improve.'}
+                                        ? t('student.results.passed_message') 
+                                        : t('student.results.failed_message')}
                                 </p>
                             </div>
 
                             <div className="mx-auto mt-10 grid max-w-sm grid-cols-3 gap-4">
                                 <div className="rounded-2xl bg-green-50 p-4 dark:bg-green-900/20 border border-green-100 dark:border-green-800/30">
                                     <p className="text-3xl font-black text-green-600">{attempt.correct_answers}</p>
-                                    <p className="text-[10px] font-bold uppercase tracking-widest text-green-700/70 dark:text-green-400/70">Correct</p>
+                                    <p className="text-[10px] font-bold uppercase tracking-widest text-green-700/70 dark:text-green-400/70">{t('student.results.correct')}</p>
                                 </div>
                                 <div className="rounded-2xl bg-red-50 p-4 dark:bg-red-900/20 border border-red-100 dark:border-red-800/30">
                                     <p className="text-3xl font-black text-red-500">{attempt.incorrect_answers}</p>
-                                    <p className="text-[10px] font-bold uppercase tracking-widest text-red-700/70 dark:text-red-400/70">Wrong</p>
+                                    <p className="text-[10px] font-bold uppercase tracking-widest text-red-700/70 dark:text-red-400/70">{t('student.results.wrong')}</p>
                                 </div>
                                 <div className="rounded-2xl bg-muted/50 p-4 border border-border/50">
                                     <p className="text-3xl font-black">{attempt.total_questions}</p>
-                                    <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Total</p>
+                                    <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{t('student.results.total')}</p>
                                 </div>
                             </div>
 
@@ -120,7 +122,7 @@ export default function Results({ attempt, answers }: Props) {
                                     className="h-14 px-8 rounded-2xl shadow-lg transition-all hover:shadow-xl active:scale-95"
                                     onClick={() => router.post('/quiz/start')}
                                 >
-                                    <RotateCcw className="mr-2 h-5 w-5" /> Retake Quiz
+                                    <RotateCcw className="mr-2 h-5 w-5" /> {t('student.results.retake')}
                                 </Button>
                                 <Button 
                                     variant="outline" 
@@ -128,7 +130,7 @@ export default function Results({ attempt, answers }: Props) {
                                     className="h-14 px-8 rounded-2xl shadow-sm hover:bg-background/80"
                                     onClick={() => router.visit('/student/dashboard')}
                                 >
-                                    <Home className="mr-2 h-5 w-5" /> Go Home
+                                    <Home className="mr-2 h-5 w-5" /> {t('student.results.home')}
                                 </Button>
                             </div>
                         </CardContent>
@@ -140,7 +142,7 @@ export default function Results({ attempt, answers }: Props) {
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <h3 className="text-xl font-bold flex items-center gap-2">
                             <CheckCircle className="h-5 w-5 text-primary" />
-                            Detailed Breakdown
+                            {t('student.results.breakdown')}
                         </h3>
                         
                         <div className="inline-flex rounded-xl bg-muted/50 p-1 backdrop-blur-sm border border-border/50">
@@ -155,7 +157,7 @@ export default function Results({ attempt, answers }: Props) {
                                             : 'text-muted-foreground hover:text-foreground hover:bg-muted',
                                     )}
                                 >
-                                    {f}
+                                    {t(`student.results.filter_${f}`)}
                                 </button>
                             ))}
                         </div>
@@ -186,7 +188,7 @@ export default function Results({ attempt, answers }: Props) {
                                                     </Badge>
                                                     {!ans.is_correct && ans.explanation_audio_url && (
                                                         <Badge variant="secondary" className="bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300 text-[10px] uppercase font-black tracking-widest px-2">
-                                                            <Mic className="mr-1 h-3 w-3" /> Audio
+                                                            <Mic className="mr-1 h-3 w-3" /> {t('student.results.audio')}
                                                         </Badge>
                                                     )}
                                                 </div>
@@ -225,8 +227,8 @@ export default function Results({ attempt, answers }: Props) {
                                                                 
                                                                 <span className="flex-1">{opt.text}</span>
                                                                 
-                                                                {isCor && <Badge variant="secondary" className="bg-green-500/10 text-green-700 dark:text-green-400 text-[10px] font-black uppercase">Correct</Badge>}
-                                                                {isSel && !isCor && <Badge variant="destructive" className="text-[10px] font-black uppercase">Your Choice</Badge>}
+                                                                {isCor && <Badge variant="secondary" className="bg-green-500/10 text-green-700 dark:text-green-400 text-[10px] font-black uppercase">{t('student.results.correct')}</Badge>}
+                                                                {isSel && !isCor && <Badge variant="destructive" className="text-[10px] font-black uppercase">{t('student.results.your_choice')}</Badge>}
                                                             </div>
                                                         );
                                                     })}
@@ -234,7 +236,7 @@ export default function Results({ attempt, answers }: Props) {
 
                                                 {!ans.selected_option && (
                                                     <div className="flex items-center gap-2 rounded-xl bg-orange-100/50 p-3 text-xs font-bold text-orange-700 dark:bg-orange-950/30 dark:text-orange-400">
-                                                        <Ban className="h-4 w-4" /> NOT ANSWERED
+                                                        <Ban className="h-4 w-4" /> {t('student.results.not_answered')}
                                                     </div>
                                                 )}
 
@@ -242,7 +244,7 @@ export default function Results({ attempt, answers }: Props) {
                                                     <div className="flex justify-center rounded-xl border border-muted bg-muted/20 p-3">
                                                         <img
                                                             src={`/storage/${ans.image_path}`}
-                                                            alt="Question illustration"
+                                                            alt={t('student.results.image_alt')}
                                                             className="max-h-48 w-auto rounded-lg object-contain"
                                                         />
                                                     </div>
@@ -251,7 +253,7 @@ export default function Results({ attempt, answers }: Props) {
                                                 {ans.explanation && (
                                                     <div className="relative overflow-hidden rounded-xl border border-blue-200 bg-blue-50/50 p-4 text-sm leading-relaxed text-blue-900 dark:border-blue-900/40 dark:bg-blue-950/30 dark:text-blue-300">
                                                         <div className="mb-2 flex items-center gap-2 font-black uppercase tracking-widest text-[10px] text-blue-700/70 dark:text-blue-400/70">
-                                                            <Lightbulb className="h-4 w-4" /> Explanation
+                                                            <Lightbulb className="h-4 w-4" /> {t('student.results.explanation')}
                                                         </div>
                                                         {ans.explanation}
                                                     </div>
@@ -261,7 +263,7 @@ export default function Results({ attempt, answers }: Props) {
                                                 {!ans.is_correct && ans.explanation_audio_url && (
                                                     <div className="space-y-3">
                                                         <div className="flex items-center gap-2 font-black uppercase tracking-widest text-[10px] text-violet-700 dark:text-violet-400">
-                                                            <Mic className="h-4 w-4" /> Listen to Explanation
+                                                            <Mic className="h-4 w-4" /> {t('student.results.listen')}
                                                         </div>
                                                         <AudioPlayer url={ans.explanation_audio_url} />
                                                     </div>
@@ -274,7 +276,7 @@ export default function Results({ attempt, answers }: Props) {
                             {filtered.length === 0 && (
                                 <div className="flex flex-col items-center justify-center py-20 text-muted-foreground opacity-50">
                                     <Ban className="mb-4 h-12 w-12" />
-                                    <p className="text-sm font-bold uppercase tracking-widest">No answers to display</p>
+                                    <p className="text-sm font-bold uppercase tracking-widest">{t('student.results.empty')}</p>
                                 </div>
                             )}
                         </CardContent>

@@ -3,9 +3,13 @@
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\WelcomeController;
+use App\Http\Controllers\LocaleController;
 
 // welcome page
 Route::get('/', [WelcomeController::class, 'index'])->name('home');
+
+// language switching (guests and authenticated users)
+Route::post('locale', [LocaleController::class, 'update'])->middleware('throttle:30,1')->name('locale.update');
 
 // authenticated user dashboard
 Route::middleware(['auth', 'verified'])->group(function () {

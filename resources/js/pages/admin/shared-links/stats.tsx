@@ -1,4 +1,5 @@
 // resources/js/pages/admin/shared-links/stats.tsx
+import { useTranslation } from '@/hooks/use-translation';
 import { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
 import {
@@ -60,11 +61,6 @@ interface Props {
     pass_rate: number;
 }
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Admin', href: '/admin' },
-    { title: 'Shared Links', href: '/admin/shared-links' },
-    { title: 'Statistics', href: '#' },
-];
 
 export default function SharedLinksStats({
     link,
@@ -73,13 +69,19 @@ export default function SharedLinksStats({
     average_score,
     pass_rate,
 }: Props) {
+    const { t, formatDate } = useTranslation();
+    const breadcrumbs: BreadcrumbItem[] = [
+        { title: t('billing.admin'), href: '/admin' },
+        { title: t('billing.links.breadcrumb'), href: '/admin/shared-links' },
+        { title: t('billing.stats.breadcrumb'), href: '#' },
+    ];
     const [copied, setCopied] = useState(false);
 
     const copyToClipboard = () => {
         navigator.clipboard.writeText(link.url);
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
-        toast.success('Link copied to clipboard!');
+        toast.success(t('billing.stats.copied'));
     };
 
     const getScoreColor = (score: number | null) => {
@@ -92,17 +94,15 @@ export default function SharedLinksStats({
         if (!score) return null;
         if (score >= 70) {
             return (
-                <Badge variant="default" className="bg-green-500">
-                    Passed
-                </Badge>
+                <Badge variant="default" className="bg-green-500">{t('billing.stats.passed')}</Badge>
             );
         }
-        return <Badge variant="destructive">Failed</Badge>;
+        return <Badge variant="destructive">{t('billing.stats.failed')}</Badge>;
     };
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title={`Link Statistics - ${link.name}`} />
+            <Head title={t('billing.stats.head', { name: link.name })} />
             <div className="flex flex-col gap-6 p-4 md:p-6">
                 {/* Header with back button */}
                 <div className="flex items-center justify-between">
@@ -112,14 +112,12 @@ export default function SharedLinksStats({
                             size="sm"
                             onClick={() => router.get('/admin/shared-links')}
                         >
-                            <ArrowLeft className="mr-2 h-4 w-4" /> Back to Links
+                            <ArrowLeft className="mr-2 h-4 w-4" /> {t('billing.stats.back')}
                         </Button>
                         <div>
-                            <h1 className="text-2xl font-bold">
-                                Link Statistics
-                            </h1>
+                            <h1 className="text-2xl font-bold">{t('billing.stats.title')}</h1>
                             <p className="text-muted-foreground">
-                                Performance overview for "{link.name}"
+                                {t('billing.stats.overview', { name: link.name })}
                             </p>
                         </div>
                     </div>
@@ -133,12 +131,12 @@ export default function SharedLinksStats({
                                         window.open(link.url, '_blank')
                                     }
                                 >
-                                    <Eye className="mr-2 h-4 w-4" /> Preview
-                                    Link
+                                    <Eye className="mr-2 h-4 w-4" />{' '}
+                                {t('billing.stats.preview')}
                                 </Button>
                             </TooltipTrigger>
                             <TooltipContent>
-                                Open shared link in new tab
+                                {t('billing.stats.open_new_tab')}
                             </TooltipContent>
                         </Tooltip>
                     </TooltipProvider>
@@ -147,32 +145,24 @@ export default function SharedLinksStats({
                 {/* Link Info Card */}
                 <Card>
                     <CardHeader>
-                        <CardTitle className="text-base">
-                            Link Information
-                        </CardTitle>
+                        <CardTitle className="text-base">{t('billing.stats.information')}</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-3">
                         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                             <div>
-                                <div className="text-sm font-medium text-muted-foreground">
-                                    Name
-                                </div>
+                                <div className="text-sm font-medium text-muted-foreground">{t('billing.stats.name')}</div>
                                 <div className="mt-1 font-medium">
                                     {link.name}
                                 </div>
                             </div>
                             <div>
-                                <div className="text-sm font-medium text-muted-foreground">
-                                    Token
-                                </div>
+                                <div className="text-sm font-medium text-muted-foreground">{t('billing.stats.token')}</div>
                                 <code className="mt-1 block rounded bg-muted px-2 py-1 text-xs">
                                     {link.token}
                                 </code>
                             </div>
                             <div>
-                                <div className="text-sm font-medium text-muted-foreground">
-                                    URL
-                                </div>
+                                <div className="text-sm font-medium text-muted-foreground">{t('billing.stats.url')}</div>
                                 <div className="mt-1 flex items-center gap-2">
                                     <code className="flex-1 truncate rounded bg-muted px-2 py-1 text-xs">
                                         {link.url}
@@ -191,17 +181,13 @@ export default function SharedLinksStats({
                                 </div>
                             </div>
                             <div>
-                                <div className="text-sm font-medium text-muted-foreground">
-                                    Expiration
-                                </div>
+                                <div className="text-sm font-medium text-muted-foreground">{t('billing.stats.expiration')}</div>
                                 <div className="mt-1 flex items-center gap-2">
                                     <Calendar className="h-4 w-4 text-muted-foreground" />
                                     <span>
                                         {link.expires_at
-                                            ? new Date(
-                                                  link.expires_at,
-                                              ).toLocaleString()
-                                            : 'Never expires'}
+                                            ? formatDate(link.expires_at, 'datetime')
+                                            : t('billing.stats.never_expires')}
                                     </span>
                                 </div>
                             </div>
@@ -209,17 +195,14 @@ export default function SharedLinksStats({
 
                         <div className="grid gap-3 sm:grid-cols-2">
                             <div>
-                                <div className="text-sm font-medium text-muted-foreground">
-                                    Usage Statistics
-                                </div>
+                                <div className="text-sm font-medium text-muted-foreground">{t('billing.stats.usage')}</div>
                                 <div className="mt-2">
                                     <div className="mb-1 flex justify-between text-sm">
                                         <span>
-                                            Used: {link.used_count} /{' '}
-                                            {link.max_uses}
+                                            {t('billing.stats.used', { used: link.used_count, max: link.max_uses })}
                                         </span>
                                         <span className="text-muted-foreground">
-                                            {link.remaining_uses} remaining
+                                            {t('billing.stats.remaining', { count: link.remaining_uses })}
                                         </span>
                                     </div>
                                     <div className="h-2 w-full rounded-full bg-muted">
@@ -233,15 +216,11 @@ export default function SharedLinksStats({
                                 </div>
                             </div>
                             <div>
-                                <div className="text-sm font-medium text-muted-foreground">
-                                    Created
-                                </div>
+                                <div className="text-sm font-medium text-muted-foreground">{t('billing.stats.created')}</div>
                                 <div className="mt-1 flex items-center gap-2">
                                     <Clock className="h-4 w-4 text-muted-foreground" />
                                     <span>
-                                        {new Date(
-                                            link.created_at,
-                                        ).toLocaleString()}
+                                        {formatDate(link.created_at, 'datetime')}
                                     </span>
                                 </div>
                             </div>
@@ -253,9 +232,7 @@ export default function SharedLinksStats({
                 <div className="grid gap-4 sm:grid-cols-3">
                     <Card>
                         <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <CardTitle className="text-sm font-medium text-muted-foreground">
-                                Total Quiz Attempts
-                            </CardTitle>
+                            <CardTitle className="text-sm font-medium text-muted-foreground">{t('billing.stats.total_attempts')}</CardTitle>
                             <Users className="h-4 w-4 text-blue-500" />
                         </CardHeader>
                         <CardContent>
@@ -263,33 +240,27 @@ export default function SharedLinksStats({
                                 {total_attempts}
                             </div>
                             <p className="text-xs text-muted-foreground">
-                                Out of {link.used_count} total clicks
+                                {t('billing.stats.total_clicks', { count: link.used_count })}
                             </p>
                         </CardContent>
                     </Card>
 
                     <Card>
                         <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <CardTitle className="text-sm font-medium text-muted-foreground">
-                                Average Score
-                            </CardTitle>
+                            <CardTitle className="text-sm font-medium text-muted-foreground">{t('billing.stats.average_score')}</CardTitle>
                             <TrendingUp className="h-4 w-4 text-green-500" />
                         </CardHeader>
                         <CardContent>
                             <div className="text-2xl font-bold">
                                 {average_score}%
                             </div>
-                            <p className="text-xs text-muted-foreground">
-                                Across all attempts
-                            </p>
+                            <p className="text-xs text-muted-foreground">{t('billing.stats.across_attempts')}</p>
                         </CardContent>
                     </Card>
 
                     <Card>
                         <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <CardTitle className="text-sm font-medium text-muted-foreground">
-                                Pass Rate
-                            </CardTitle>
+                            <CardTitle className="text-sm font-medium text-muted-foreground">{t('billing.stats.pass_rate')}</CardTitle>
                             <Award className="h-4 w-4 text-yellow-500" />
                         </CardHeader>
                         <CardContent>
@@ -297,8 +268,10 @@ export default function SharedLinksStats({
                                 {pass_rate}%
                             </div>
                             <p className="text-xs text-muted-foreground">
-                                {Math.round((pass_rate / 100) * total_attempts)}{' '}
-                                out of {total_attempts} passed
+                                {t('billing.stats.passed_of', {
+                                    passed: Math.round((pass_rate / 100) * total_attempts),
+                                    total: total_attempts,
+                                })}
                             </p>
                         </CardContent>
                     </Card>
@@ -307,21 +280,17 @@ export default function SharedLinksStats({
                 {/* Sessions Table */}
                 <Card>
                     <CardHeader>
-                        <CardTitle className="text-base">
-                            Access Sessions
-                        </CardTitle>
-                        <p className="text-sm text-muted-foreground">
-                            Detailed log of all access attempts and quiz results
-                        </p>
+                        <CardTitle className="text-base">{t('billing.stats.sessions')}</CardTitle>
+                        <p className="text-sm text-muted-foreground">{t('billing.stats.sessions_description')}</p>
                     </CardHeader>
                     <CardContent className="p-0">
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead>Access Time</TableHead>
-                                    <TableHead>IP Address</TableHead>
-                                    <TableHead>Score</TableHead>
-                                    <TableHead>Result</TableHead>
+                                    <TableHead>{t('billing.stats.access_time')}</TableHead>
+                                    <TableHead>{t('billing.stats.ip')}</TableHead>
+                                    <TableHead>{t('billing.stats.score')}</TableHead>
+                                    <TableHead>{t('billing.stats.result')}</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -330,9 +299,7 @@ export default function SharedLinksStats({
                                         <TableCell
                                             colSpan={4}
                                             className="py-8 text-center text-muted-foreground"
-                                        >
-                                            No access sessions recorded yet.
-                                        </TableCell>
+                                        >{t('billing.stats.empty')}</TableCell>
                                     </TableRow>
                                 ) : (
                                     sessions.map((session, idx) => (
@@ -341,9 +308,7 @@ export default function SharedLinksStats({
                                                 <div className="flex items-center gap-2">
                                                     <Calendar className="h-3 w-3 text-muted-foreground" />
                                                     <span>
-                                                        {new Date(
-                                                            session.accessed_at,
-                                                        ).toLocaleString()}
+                                                        {formatDate(session.accessed_at, 'datetime')}
                                                     </span>
                                                 </div>
                                             </TableCell>
@@ -352,7 +317,7 @@ export default function SharedLinksStats({
                                                     <MapPin className="h-3 w-3 text-muted-foreground" />
                                                     <code className="text-xs">
                                                         {session.ip_address ||
-                                                            'Unknown'}
+                                                            t('billing.stats.unknown')}
                                                     </code>
                                                 </div>
                                             </TableCell>

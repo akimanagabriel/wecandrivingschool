@@ -112,7 +112,7 @@ class PublicQuizLinkController extends Controller
                 'token' => $token,
                 'message' => $result['message'],
                 'code' => $result['code'],
-                'link' => $result['link'] ? [
+                'link' => isset($result['link']) ? [
                     'id' => $result['link']->id,
                     'name' => $result['link']->name,
                     'max_attempts_per_ip' => $result['link']->max_attempts_per_ip,
@@ -159,7 +159,7 @@ class PublicQuizLinkController extends Controller
             ]);
         }
 
-        return back()->with('error', 'Unable to process your request.');
+        return back()->with('error', __('messages.errors.unable_to_process'));
     }
 
     private function validateLink(string $token, string $ip): array
@@ -169,7 +169,7 @@ class PublicQuizLinkController extends Controller
         if (!$link) {
             return [
                 'valid' => false,
-                'message' => 'This link does not exist.',
+                'message' => __('messages.errors.link_not_found'),
                 'code' => 'not_found'
             ];
         }
@@ -201,7 +201,7 @@ class PublicQuizLinkController extends Controller
         if ($completedCount >= $link->max_attempts_per_ip) {
             return [
                 'valid' => false,
-                'message' => "You have reached the maximum of {$link->max_attempts_per_ip} attempts. Upgrade to continue practicing!",
+                'message' => __('messages.errors.max_attempts', ['count' => $link->max_attempts_per_ip]),
                 'code' => 'max_attempts_reached',
                 'link' => $link,
                 'attempts_count' => $completedCount,
@@ -285,7 +285,7 @@ class PublicQuizLinkController extends Controller
         $ip = $this->getClientIp($request);
 
         if (!$link->canIpAttempt($ip)) {
-            return back()->with('error', "You have already used all {$link->max_attempts_per_ip} attempts.");
+            return back()->with('error', __('messages.errors.all_attempts_used', ['count' => $link->max_attempts_per_ip]));
         }
 
         try {
@@ -347,7 +347,7 @@ class PublicQuizLinkController extends Controller
             ->get();
 
         if ($questions->count() < self::TOTAL_QUESTIONS) {
-            throw new \Exception('Not enough questions available.');
+            throw new \Exception(__('messages.errors.not_enough_questions'));
         }
 
         $questionIds = $questions->pluck('id')->toArray();
@@ -374,7 +374,7 @@ class PublicQuizLinkController extends Controller
 
         // Verify ownership
         if ($attempt->public_quiz_link_id !== $link->id || $attempt->ip_address !== $ip) {
-            abort(403, 'Unauthorized access to this quiz.');
+            abort(403, __('messages.errors.unauthorized_quiz'));
         }
 
         if ($attempt->is_completed) {
@@ -474,11 +474,11 @@ class PublicQuizLinkController extends Controller
         $ip = $this->getClientIp($request);
 
         if ($attempt->ip_address !== $ip) {
-            return response()->json(['error' => 'Unauthorized'], 403);
+            return response()->json(['error' => __('messages.errors.unauthorized_short')], 403);
         }
 
         if ($attempt->is_completed) {
-            return response()->json(['error' => 'Quiz already completed'], 422);
+            return response()->json(['error' => __('messages.errors.quiz_completed')], 422);
         }
 
         $answers = $attempt->answers ?? [];
@@ -496,7 +496,7 @@ class PublicQuizLinkController extends Controller
         $ip = $this->getClientIp($request);
 
         if ($attempt->ip_address !== $ip) {
-            abort(403, 'Unauthorized access.');
+            abort(403, __('messages.errors.unauthorized'));
         }
 
         if ($attempt->is_completed) {
@@ -508,7 +508,7 @@ class PublicQuizLinkController extends Controller
 
         $submittedAnswers = $request->input('answers', []);
         if (empty($submittedAnswers)) {
-            return back()->with('error', 'No answers to submit.');
+            return back()->with('error', __('messages.errors.no_answers'));
         }
 
         $this->gradeQuiz($attempt, $submittedAnswers);
@@ -573,7 +573,7 @@ class PublicQuizLinkController extends Controller
         $ip = $this->getClientIp($request);
 
         if ($attempt->public_quiz_link_id !== $link->id || $attempt->ip_address !== $ip) {
-            abort(403, 'Unauthorized access.');
+            abort(403, __('messages.errors.unauthorized'));
         }
 
         $results = $this->getDetailedResults($attempt);
@@ -667,14 +667,14 @@ class PublicQuizLinkController extends Controller
     private function getExpirationMessage(PublicQuizLink $link): string
     {
         if (!$link->is_active) {
-            return 'This link has been deactivated.';
+            return __('messages.errors.link_deactivated');
         }
 
         if ($link->expires_at && $link->expires_at->isPast()) {
-            return 'This link has expired.';
+            return __('messages.errors.link_expired');
         }
 
-        return 'This link is no longer valid.';
+        return __('messages.errors.link_invalid');
     }
 
     private function getPricingPlans(): array

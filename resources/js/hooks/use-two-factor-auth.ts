@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { useTranslation } from '@/hooks/use-translation';
 import { qrCode, recoveryCodes, secretKey } from '@/routes/two-factor';
 import type { TwoFactorSecretKey, TwoFactorSetupData } from '@/types';
+import type { TranslationKey } from '@/types/translation-keys';
 
 export type UseTwoFactorAuthReturn = {
     qrCodeSvg: string | null;
@@ -34,7 +36,10 @@ export const useTwoFactorAuth = (): UseTwoFactorAuthReturn => {
     const [qrCodeSvg, setQrCodeSvg] = useState<string | null>(null);
     const [manualSetupKey, setManualSetupKey] = useState<string | null>(null);
     const [recoveryCodesList, setRecoveryCodesList] = useState<string[]>([]);
-    const [errors, setErrors] = useState<string[]>([]);
+    const [errorKeys, setErrors] = useState<TranslationKey[]>([]);
+    const { t } = useTranslation();
+    // Translated on render so messages follow a language switch.
+    const errors = useMemo(() => errorKeys.map((key) => t(key)), [errorKeys, t]);
 
     const hasSetupData = qrCodeSvg !== null && manualSetupKey !== null;
 
@@ -43,7 +48,7 @@ export const useTwoFactorAuth = (): UseTwoFactorAuthReturn => {
             const { svg } = await fetchJson<TwoFactorSetupData>(qrCode.url());
             setQrCodeSvg(svg);
         } catch {
-            setErrors((prev) => [...prev, 'Failed to fetch QR code']);
+            setErrors((prev) => [...prev, 'settings.two_factor.qr_failed']);
             setQrCodeSvg(null);
         }
     };
@@ -55,7 +60,7 @@ export const useTwoFactorAuth = (): UseTwoFactorAuthReturn => {
             );
             setManualSetupKey(key);
         } catch {
-            setErrors((prev) => [...prev, 'Failed to fetch a setup key']);
+            setErrors((prev) => [...prev, 'settings.two_factor.key_failed']);
             setManualSetupKey(null);
         }
     };
@@ -76,7 +81,7 @@ export const useTwoFactorAuth = (): UseTwoFactorAuthReturn => {
             const codes = await fetchJson<string[]>(recoveryCodes.url());
             setRecoveryCodesList(codes);
         } catch {
-            setErrors((prev) => [...prev, 'Failed to fetch recovery codes']);
+            setErrors((prev) => [...prev, 'settings.two_factor.codes_failed']);
             setRecoveryCodesList([]);
         }
     };

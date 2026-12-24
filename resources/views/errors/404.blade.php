@@ -1,11 +1,11 @@
 {{-- resources/views/errors/404.blade.php --}}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>404 - Page Not Found | WeCanDrivingSchool</title>
+    <title>404 - {{ __('errors.not_found') }} | WeCanDrivingSchool</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700,800" rel="stylesheet" />
     <style>
@@ -34,30 +34,30 @@
         <h1 class="text-8xl font-black text-[#F5C518] mb-4">404</h1>
 
         <!-- Message -->
-        <h2 class="text-3xl font-bold text-white mb-4">Page Not Found</h2>
+        <h2 class="text-3xl font-bold text-white mb-4">{{ __('errors.not_found') }}</h2>
         <p class="text-white/70 text-lg mb-8">
-            Oops! The page you're looking for doesn't exist or has been moved.
+            {{ __('errors.not_found_text') }}
         </p>
 
         <!-- Action Buttons -->
         <div class="flex flex-col sm:flex-row gap-4 justify-center mb-8">
             <a href="javascript:history.back()"
                 class="px-6 py-3 bg-white/10 backdrop-blur text-white rounded-xl hover:bg-white/20 transition border border-white/20">
-                ← Go Back
+                ← {{ __('errors.back') }}
             </a>
             <a href="{{ route('home') }}"
                 class="px-6 py-3 bg-[#F5C518] text-[#1B2A4A] font-bold rounded-xl hover:bg-[#D4A800] transition shadow-lg">
-                Back to Home
+                {{ __('errors.home') }}
             </a>
         </div>
 
         <!-- Quick Links -->
         <div class="flex flex-wrap gap-4 justify-center text-sm">
-            <a href="{{ route('login') }}" class="text-white/60 hover:text-[#F5C518] transition">Login</a>
+            <a href="{{ route('login') }}" class="text-white/60 hover:text-[#F5C518] transition">{{ __('errors.login') }}</a>
             <span class="text-white/30">•</span>
-            <a href="{{ route('register') }}" class="text-white/60 hover:text-[#F5C518] transition">Register</a>
+            <a href="{{ route('register') }}" class="text-white/60 hover:text-[#F5C518] transition">{{ __('errors.register') }}</a>
             <span class="text-white/30">•</span>
-            <a href="#" class="text-white/60 hover:text-[#F5C518] transition">Support</a>
+            <a href="#" class="text-white/60 hover:text-[#F5C518] transition">{{ __('errors.support') }}</a>
         </div>
 
 

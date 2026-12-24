@@ -16,13 +16,12 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useTranslation } from '@/hooks/use-translation';
 import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem } from '@/types';
 import type { RecentAttempt, WeCanPageProps } from '@/types/wecan';
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Dashboard', href: '/student/dashboard' },
-];
+
 
 type Props = WeCanPageProps<{
     hasAccess: boolean;
@@ -42,28 +41,33 @@ export default function StudentDashboard({
     activeAttempt,
 }: Props) {
     const { flash } = usePage<WeCanPageProps>().props;
+    const { t, formatDate } = useTranslation();
+
+    const breadcrumbs: BreadcrumbItem[] = [
+        { title: t('student.dashboard.breadcrumb'), href: '/student/dashboard' },
+    ];
 
     const stats = [
         {
-            label: 'Total Attempts',
+            label: t('student.dashboard.total_attempts'),
             value: totalAttempts,
             icon: BookOpen,
             color: 'text-blue-500',
         },
         {
-            label: 'Best Score',
+            label: t('student.dashboard.best_score'),
             value: `${bestScore}%`,
             icon: Trophy,
             color: 'text-yellow-500',
         },
         {
-            label: 'Pass Rate',
+            label: t('student.dashboard.pass_rate'),
             value: `${passRate}%`,
             icon: TrendingUp,
             color: 'text-green-500',
         },
         {
-            label: 'Pass Mark',
+            label: t('student.dashboard.pass_mark'),
             value: '70%',
             icon: Target,
             color: 'text-purple-500',
@@ -72,11 +76,11 @@ export default function StudentDashboard({
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Student Dashboard" />
+            <Head title={t('student.dashboard.head_title')} />
             <div className="flex flex-col gap-6 p-4 md:p-6">
                 <Heading
-                    title="My Dashboard"
-                    description="Track your quiz progress and results."
+                    title={t('student.dashboard.title')}
+                    description={t('student.dashboard.description')}
                 />
 
                 {/* Flash messages */}
@@ -101,10 +105,10 @@ export default function StudentDashboard({
                                 <Clock className="h-5 w-5 animate-pulse text-blue-500" />
                                 <div>
                                     <p className="font-semibold text-blue-800 dark:text-blue-200">
-                                        Quiz In Progress
+                                        {t('student.dashboard.in_progress')}
                                     </p>
                                     <p className="text-sm text-blue-600 dark:text-blue-400">
-                                        Resume before it expires!
+                                        {t('student.dashboard.resume_hint')}
                                     </p>
                                 </div>
                             </div>
@@ -114,7 +118,7 @@ export default function StudentDashboard({
                                     router.visit(`/quiz/${activeAttempt.id}`)
                                 }
                             >
-                                <Play className="mr-1 h-3.5 w-3.5" /> Resume
+                                <Play className="mr-1 h-3.5 w-3.5" /> {t('student.dashboard.resume')}
                             </Button>
                         </CardContent>
                     </Card>
@@ -145,11 +149,10 @@ export default function StudentDashboard({
                         <CardContent className="flex flex-col gap-4 p-6 md:flex-row md:items-center md:justify-between">
                             <div>
                                 <h3 className="text-lg font-bold">
-                                    Ready for a new quiz?
+                                    {t('student.dashboard.ready')}
                                 </h3>
                                 <p className="text-sm opacity-80">
-                                    20 random questions · 20-minute timer ·
-                                    Instant results
+                                    {t('student.dashboard.ready_details')}
                                 </p>
                             </div>
                             <Button
@@ -158,7 +161,7 @@ export default function StudentDashboard({
                                 className="shrink-0 font-bold"
                                 onClick={() => router.post('/quiz/start')}
                             >
-                                <Play className="mr-2 h-4 w-4" /> Start New Quiz
+                                <Play className="mr-2 h-4 w-4" /> {t('student.dashboard.start')}
                             </Button>
                         </CardContent>
                     </Card>
@@ -168,7 +171,7 @@ export default function StudentDashboard({
                 {recentAttempts.length > 0 && (
                     <Card>
                         <CardHeader>
-                            <CardTitle>Recent Quiz Attempts</CardTitle>
+                            <CardTitle>{t('student.dashboard.recent')}</CardTitle>
                         </CardHeader>
                         <CardContent className="p-0">
                             <div className="divide-y">
@@ -185,7 +188,7 @@ export default function StudentDashboard({
                                             )}
                                             <div>
                                                 <p className="text-sm font-medium">
-                                                    Score:{' '}
+                                                    {t('student.dashboard.score')}{' '}
                                                     <span
                                                         className={
                                                             a.is_passed
@@ -204,15 +207,17 @@ export default function StudentDashboard({
                                                         className="ml-2 text-[10px]"
                                                     >
                                                         {a.is_passed
-                                                            ? 'PASS'
-                                                            : 'FAIL'}
+                                                            ? t('student.dashboard.pass')
+                                                            : t('student.dashboard.fail')}
                                                     </Badge>
                                                 </p>
                                                 <p className="text-xs text-muted-foreground">
-                                                    {a.correct_answers}/
-                                                    {a.total_questions} correct
+                                                    {t('student.dashboard.correct', {
+                                                        correct: a.correct_answers,
+                                                        total: a.total_questions,
+                                                    })}
                                                     {a.started_at
-                                                        ? ` · ${new Date(a.started_at).toLocaleDateString()}`
+                                                        ? ` · ${formatDate(a.started_at)}`
                                                         : ''}
                                                 </p>
                                             </div>
@@ -227,7 +232,7 @@ export default function StudentDashboard({
                                             }
                                             className="gap-1"
                                         >
-                                            View{' '}
+                                            {t('student.dashboard.view')}{' '}
                                             <ChevronRight className="h-4 w-4" />
                                         </Button>
                                     </div>
@@ -242,7 +247,7 @@ export default function StudentDashboard({
                         <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
                             <BookOpen className="h-10 w-10 text-muted-foreground/40" />
                             <p className="text-muted-foreground">
-                                No quizzes yet — start your first quiz above!
+                                {t('student.dashboard.empty')}
                             </p>
                         </CardContent>
                     </Card>

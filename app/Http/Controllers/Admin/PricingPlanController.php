@@ -38,7 +38,7 @@ class PricingPlanController extends Controller
 
         PricingPlan::create($validated);
 
-        return back()->with('success', 'Plan created successfully.');
+        return back()->with('success', __('messages.success.plan_created'));
     }
 
     public function update(Request $request, PricingPlan $pricingPlan): RedirectResponse
@@ -46,21 +46,21 @@ class PricingPlanController extends Controller
         $validated = $this->validatePlan($request);
         $pricingPlan->update($validated);
 
-        return back()->with('success', 'Plan updated successfully.');
+        return back()->with('success', __('messages.success.plan_updated'));
     }
 
     public function destroy(PricingPlan $pricingPlan): RedirectResponse
     {
         $pricingPlan->delete();
 
-        return back()->with('success', 'Plan deleted.');
+        return back()->with('success', __('messages.success.plan_deleted'));
     }
 
     public function toggleActive(PricingPlan $pricingPlan): RedirectResponse
     {
         $pricingPlan->update(['is_active' => ! $pricingPlan->is_active]);
 
-        return back()->with('success', 'Plan status updated.');
+        return back()->with('success', __('messages.success.plan_status'));
     }
 
     private function validatePlan(Request $request): array

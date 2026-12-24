@@ -122,7 +122,7 @@ class QuestionController extends Controller
             }
         });
 
-        return redirect()->route('admin.questions.index')->with('success', 'Question created successfully.');
+        return redirect()->route('admin.questions.index')->with('success', __('messages.success.question_created'));
     }
 
     /**
@@ -204,7 +204,7 @@ class QuestionController extends Controller
             $this->syncOptions($request, $question, $validated['options']);
         });
 
-        return redirect()->route('admin.questions.index')->with('success', 'Question updated successfully.');
+        return redirect()->route('admin.questions.index')->with('success', __('messages.success.question_updated'));
     }
 
     /**
@@ -296,7 +296,7 @@ class QuestionController extends Controller
 
         $question->delete();
 
-        return back()->with('success', 'Question deleted successfully.');
+        return back()->with('success', __('messages.success.question_deleted'));
     }
 
     /**
@@ -332,7 +332,7 @@ class QuestionController extends Controller
                         return;
                     $mime = strtolower(trim(explode(';', $value->getMimeType() ?? '')[0]));
                     if (!in_array($mime, $allowedMimes, true)) {
-                        $fail('The audio explanation must be an audio file (mp3, wav, ogg, m4a, or webm).');
+                        $fail(__('messages.errors.audio_type'));
                     }
                 },
             ],
@@ -359,7 +359,7 @@ class QuestionController extends Controller
     private function ensureOneCorrectAnswer(array $options): void
     {
         $count = collect($options)->where('is_correct', true)->count();
-        abort_if($count !== 1, 422, 'Exactly one correct answer is required.');
+        abort_if($count !== 1, 422, __('messages.errors.one_correct_answer'));
     }
 
     /**
@@ -371,7 +371,7 @@ class QuestionController extends Controller
         $path = $file->storeAs($directory, $filename, 'public');
 
         if (!$path) {
-            throw new \Exception('Failed to upload file. Please try again.');
+            throw new \Exception(__('messages.errors.upload_failed'));
         }
 
         return $path;

@@ -20,11 +20,11 @@ class SharedAccessController extends Controller
         $link = SharedAccessLink::where('token', $token)->first();
 
         if (!$link) {
-            return redirect()->back()->with('error', 'This access link has expired or reached its maximum usage limit.');
+            return redirect()->back()->with('error', __('messages.errors.link_exhausted'));
         }
 
         if ($link && ($link->is_expired || $link->used_count >= $link->max_uses)) {
-            return redirect()->back()->with('error', 'This access link has expired or reached its maximum usage limit.');
+            return redirect()->back()->with('error', __('messages.errors.link_exhausted'));
         }
 
         return redirect()->route('shared.quiz.start', ['token' => $token]);
@@ -35,7 +35,7 @@ class SharedAccessController extends Controller
         $link = SharedAccessLink::where('token', $token)->first();
 
         if (!$link) {
-            return redirect()->route('shared.access', ['token' => $token])->with('error', 'This access link has expired or reached its maximum usage limit.');
+            return redirect()->route('shared.access', ['token' => $token])->with('error', __('messages.errors.link_exhausted'));
         }
 
         $guestSessionId = Session::getId();
@@ -60,7 +60,7 @@ class SharedAccessController extends Controller
             ->toArray();
 
         if (count($questionIds) < 20) {
-            abort(500, 'Not enough questions available. Please contact administrator.');
+            abort(500, __('messages.errors.not_enough_questions_admin'));
         }
 
         $durationMinutes = (int) config('wecan.quiz_duration', 20);
@@ -93,7 +93,7 @@ class SharedAccessController extends Controller
         $link = SharedAccessLink::where('token', $token)->first();
 
         if (!$link) {
-            return redirect()->route('shared.access', ['token' => $token])->with('error', 'This access link has expired or reached its maximum usage limit.');
+            return redirect()->route('shared.access', ['token' => $token])->with('error', __('messages.errors.link_exhausted'));
         }
 
         $this->ensureAttemptMatchesToken($link, $attempt);
@@ -151,21 +151,21 @@ class SharedAccessController extends Controller
         $link = SharedAccessLink::where('token', $token)->first();
 
         if (!$link) {
-            return redirect()->back()->with('error', 'Link expired');
+            return redirect()->back()->with('error', __('messages.errors.link_expired_short'));
         }
 
         $this->ensureAttemptMatchesToken($link, $attempt);
 
         if (!$attempt->is_guest_attempt) {
-            return redirect()->back()->with('error', 'Invalid attempt');
+            return redirect()->back()->with('error', __('messages.errors.invalid_attempt'));
         }
 
         if ($attempt->is_submitted) {
-            return redirect()->back()->with('error', 'Quiz already submitted');
+            return redirect()->back()->with('error', __('messages.errors.quiz_submitted'));
         }
 
         if ($attempt->isExpired()) {
-            return redirect()->back()->with('error', 'Quiz expired');
+            return redirect()->back()->with('error', __('messages.errors.quiz_expired'));
         }
 
         $validated = $request->validate([
@@ -177,7 +177,7 @@ class SharedAccessController extends Controller
         $optionId = (int) $validated['option_id'];
 
         if (!in_array($questionId, $attempt->question_ids ?? [])) {
-            return redirect()->back()->with('error', 'Question not in this quiz');
+            return redirect()->back()->with('error', __('messages.errors.question_not_in_quiz'));
         }
 
         $option = Option::where('id', $optionId)
@@ -185,7 +185,7 @@ class SharedAccessController extends Controller
             ->first();
 
         if (!$option) {
-            return redirect()->back()->with('error', 'Invalid option');
+            return redirect()->back()->with('error', __('messages.errors.invalid_option'));
         }
 
         Answer::updateOrCreate(
@@ -207,7 +207,7 @@ class SharedAccessController extends Controller
         $link = SharedAccessLink::where('token', $token)->first();
 
         if (!$link) {
-            return redirect()->back()->with('error', 'Link expired');
+            return redirect()->back()->with('error', __('messages.errors.link_expired_short'));
         }
 
         $this->ensureAttemptMatchesToken($link, $attempt);
@@ -232,7 +232,7 @@ class SharedAccessController extends Controller
         $link = SharedAccessLink::where('token', $token)->first();
 
         if (!$link) {
-            return redirect()->route('shared.access', ['token' => $token])->with('error', 'This access link has expired or reached its maximum usage limit.');
+            return redirect()->route('shared.access', ['token' => $token])->with('error', __('messages.errors.link_exhausted'));
         }
 
         $this->ensureAttemptMatchesToken($link, $attempt);
@@ -280,7 +280,7 @@ class SharedAccessController extends Controller
             ->exists();
 
         if (!$exists) {
-            redirect()->route('shared.access', ['token' => $link->token])->with('error', 'This access link has expired or reached its maximum usage limit.');
+            redirect()->route('shared.access', ['token' => $link->token])->with('error', __('messages.errors.link_exhausted'));
         }
     }
 

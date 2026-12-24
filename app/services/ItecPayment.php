@@ -68,6 +68,6 @@ class ItecPayment
     public function extractErrorMessage(Response $response): string
     {
         $body = $response->json();
-        return $body['data']['message'] ?? $body['message'] ?? 'Payment failed. Please try again.';
+        return $body['data']['message'] ?? $body['message'] ?? __('messages.errors.payment_failed');
     }
 }

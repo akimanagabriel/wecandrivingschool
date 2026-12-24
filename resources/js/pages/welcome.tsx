@@ -35,7 +35,10 @@ import {
     CarFront,
     Truck,
 } from 'lucide-react';
+import { LanguageSwitcher } from '@/components/language-switcher';
+import { useTranslation } from '@/hooks/use-translation';
 import { dashboard, login, register } from '@/routes';
+import type { TranslationKey } from '@/types/translation-keys';
 import { PricingPlan } from '@/types/wecan';
 
 interface WelcomeProps {
@@ -45,73 +48,85 @@ interface WelcomeProps {
 }
 
 // ── Car images from Unsplash (free to use) ──
-const carImages = [
+const carImages: {
+    id: number;
+    url: string;
+    altKey: TranslationKey;
+    titleKey: TranslationKey;
+    subtitleKey: TranslationKey;
+}[] = [
 
     {
         id: 2,
         url: 'https://images.unsplash.com/photo-1580273916550-e323be2ae537?w=1200&q=80',
-        alt: 'White car on city street',
-        title: 'Master the Road Rules',
-        subtitle: 'Comprehensive theory and practical training',
+        altKey: 'welcome.slides.rules.alt',
+        titleKey: 'welcome.slides.rules.title',
+        subtitleKey: 'welcome.slides.rules.subtitle',
     },
     {
         id: 3,
         url: 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=1200&q=80',
-        alt: 'Classic car side view',
-        title: 'Pass Your Test First Time',
-        subtitle: 'Expert instructors with proven success rates',
+        altKey: 'welcome.slides.first_time.alt',
+        titleKey: 'welcome.slides.first_time.title',
+        subtitleKey: 'welcome.slides.first_time.subtitle',
     },
     {
         id: 1,
         url: 'https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=1200&q=80',
-        alt: 'Red sports car on road',
-        title: 'Learn to Drive with Confidence',
-        subtitle: 'Professional driving lessons tailored to your pace',
+        altKey: 'welcome.slides.confidence.alt',
+        titleKey: 'welcome.slides.confidence.title',
+        subtitleKey: 'welcome.slides.confidence.subtitle',
     },
     {
         id: 4,
         url: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1200&q=80',
-        alt: 'Luxury car on road',
-        title: 'Safe & Comfortable Vehicles',
-        subtitle: 'Modern cars with dual controls for safety',
+        altKey: 'welcome.slides.vehicles.alt',
+        titleKey: 'welcome.slides.vehicles.title',
+        subtitleKey: 'welcome.slides.vehicles.subtitle',
     },
     {
         id: 5,
         url: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=1200&q=80',
-        alt: 'Car driving on mountain road',
-        title: 'Flexible Scheduling',
-        subtitle: 'Book lessons that fit your busy lifestyle',
+        altKey: 'welcome.slides.scheduling.alt',
+        titleKey: 'welcome.slides.scheduling.title',
+        subtitleKey: 'welcome.slides.scheduling.subtitle',
     },
 ];
 
 // ── Gallery images for the car display section ──
-const galleryCars = [
+const galleryCars: {
+    id: number;
+    url: string;
+    altKey: TranslationKey;
+    labelKey: TranslationKey;
+    icon: typeof Car;
+}[] = [
     {
         id: 1,
         url: 'https://images.unsplash.com/photo-1550355291-bbee04a92027?w=600&q=80',
-        alt: 'Modern sedan',
-        label: 'Sedan',
+        altKey: 'welcome.fleet.sedan.alt',
+        labelKey: 'welcome.fleet.sedan.label',
         icon: CarFront,
     },
     {
         id: 2,
         url: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=600&q=80',
-        alt: 'SUV on road',
-        label: 'SUV',
+        altKey: 'welcome.fleet.suv.alt',
+        labelKey: 'welcome.fleet.suv.label',
         icon: Truck,
     },
     {
         id: 3,
         url: 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=600&q=80',
-        alt: 'Classic car',
-        label: 'Classic',
+        altKey: 'welcome.fleet.classic.alt',
+        labelKey: 'welcome.fleet.classic.label',
         icon: Car,
     },
     {
         id: 4,
         url: 'https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=600&q=80',
-        alt: 'Electric car',
-        label: 'Electric',
+        altKey: 'welcome.fleet.electric.alt',
+        labelKey: 'welcome.fleet.electric.label',
         icon: Zap,
     },
 ];
@@ -122,6 +137,7 @@ export default function Welcome({
     publicQuizUrl = '',
 }: WelcomeProps) {
     const { auth } = usePage().props as { auth: { user?: unknown } };
+    const { t } = useTranslation();
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
     // ── Carousel state ──
@@ -165,63 +181,63 @@ export default function Welcome({
 
     // ── Stats ──
     const stats = [
-        { value: '400+', label: 'Practice Questions', icon: FileText },
-        { value: '20 min', label: 'Timed Quizzes', icon: Clock },
-        { value: '5', label: 'Topic Categories', icon: BookOpen },
-        { value: '70%', label: 'Pass Mark', icon: Award },
+        { value: '400+', label: t('welcome.stats.questions'), icon: FileText },
+        { value: t('welcome.stats.duration'), label: t('welcome.stats.timed'), icon: Clock },
+        { value: '5', label: t('welcome.stats.categories'), icon: BookOpen },
+        { value: '70%', label: t('welcome.stats.pass_mark'), icon: Award },
     ];
 
     const features = [
         {
             icon: BookOpen,
-            title: '400+ Exam Questions',
-            desc: 'Comprehensive bank covering road signs, traffic rules, vehicle control, road safety and first aid.',
+            title: t('welcome.features.bank.title'),
+            desc: t('welcome.features.bank.description'),
         },
         {
             icon: Clock,
-            title: '20-Minute Timer',
-            desc: 'Mirrors real exam conditions with a server-enforced countdown — no cheating possible.',
+            title: t('welcome.features.timer.title'),
+            desc: t('welcome.features.timer.description'),
         },
         {
             icon: CheckCircle,
-            title: 'Instant Feedback',
-            desc: 'See correct and incorrect answers with explanations immediately after every quiz.',
+            title: t('welcome.features.feedback.title'),
+            desc: t('welcome.features.feedback.description'),
         },
         {
             icon: Shield,
-            title: 'Secure & Trusted',
-            desc: 'Trusted by hundreds of students preparing for the Rwanda driving theory examination.',
+            title: t('welcome.features.secure.title'),
+            desc: t('welcome.features.secure.description'),
         },
     ];
 
     const categories = [
         {
             icon: TrafficCone,
-            name: 'Road Signs',
+            name: t('welcome.categories.road_signs'),
             count: 80,
             color: 'text-red-500',
         },
         {
             icon: FileText,
-            name: 'Traffic Rules',
+            name: t('welcome.categories.traffic_rules'),
             count: 80,
             color: 'text-blue-500',
         },
         {
             icon: Gauge,
-            name: 'Vehicle Control',
+            name: t('welcome.categories.vehicle_control'),
             count: 80,
             color: 'text-green-500',
         },
         {
             icon: LifeBuoy,
-            name: 'Road Safety',
+            name: t('welcome.categories.road_safety'),
             count: 80,
             color: 'text-orange-500',
         },
         {
             icon: Ambulance,
-            name: 'First Aid',
+            name: t('welcome.categories.first_aid'),
             count: 80,
             color: 'text-red-600',
         },
@@ -230,53 +246,53 @@ export default function Welcome({
     const testimonials = [
         {
             name: 'Jean Bosco M.',
-            text: 'Passed first time! The timed quizzes really prepared me for the real test.',
+            text: t('welcome.testimonials.jean'),
             rating: 5,
         },
         {
             name: 'Amina K.',
-            text: 'Excellent questions with clear explanations. I learned so much from the feedback.',
+            text: t('welcome.testimonials.amina'),
             rating: 5,
         },
         {
             name: 'Patrick N.',
-            text: 'Very easy to use. Did 5 practice quizzes and passed the real exam with 85%.',
+            text: t('welcome.testimonials.patrick'),
             rating: 5,
         },
     ];
 
     const navLinks = [
-        { label: 'Features', href: '#features' },
-        { label: 'Pricing', href: '#pricing' },
-        { label: 'Categories', href: '#categories' },
-        { label: 'Testimonials', href: '#testimonials' },
-        { label: 'Contact', href: '#contact' },
+        { label: t('welcome.nav.features'), href: '#features' },
+        { label: t('welcome.nav.pricing'), href: '#pricing' },
+        { label: t('welcome.nav.categories'), href: '#categories' },
+        { label: t('welcome.nav.testimonials'), href: '#testimonials' },
+        { label: t('welcome.nav.contact'), href: '#contact' },
     ];
 
     const steps = [
         {
             step: '01',
-            title: 'Create your account',
-            desc: 'Register for free in under 2 minutes. No credit card required to get started.',
+            title: t('welcome.steps.account.title'),
+            desc: t('welcome.steps.account.description'),
             icon: PenTool,
         },
         {
             step: '02',
-            title: 'Choose your plan',
-            desc: 'Pick the plan that fits your schedule and pay via MTN MoMo or Airtel Money.',
+            title: t('welcome.steps.plan.title'),
+            desc: t('welcome.steps.plan.description'),
             icon: CreditCard,
         },
         {
             step: '03',
-            title: 'Practice & pass',
-            desc: 'Take unlimited timed quizzes and review answers with explanations after each attempt.',
+            title: t('welcome.steps.practice.title'),
+            desc: t('welcome.steps.practice.description'),
             icon: Award,
         },
     ];
 
     return (
         <>
-            <Head title="WeCanDrivingSchool — Rwanda's #1 Driving Theory Platform">
+            <Head title={t('welcome.meta.title')}>
                 <link rel="preconnect" href="https://fonts.bunny.net" />
                 <link
                     href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800,900"
@@ -432,10 +448,11 @@ export default function Welcome({
                         </div>
 
                         <div className="flex items-center gap-3">
+                            <LanguageSwitcher className="hidden md:inline-flex" />
                             {auth?.user ? (
                                 <Link href={dashboard()}>
                                     <button className="gold-gradient rounded-lg px-5 py-2 text-sm font-semibold text-[#1B2A4A] shadow transition hover:opacity-90">
-                                        Go to Dashboard
+                                        {t('welcome.nav.dashboard')}
                                     </button>
                                 </Link>
                             ) : (
@@ -445,13 +462,13 @@ export default function Welcome({
                                         className="hidden sm:block"
                                     >
                                         <button className="rounded-lg border border-[#1B2A4A]/20 px-5 py-2 text-sm font-medium text-[#1B2A4A] transition hover:border-[#1B2A4A]/40 hover:bg-[#1B2A4A]/5">
-                                            Log in
+                                            {t('welcome.nav.login')}
                                         </button>
                                     </Link>
                                     {canRegister && (
                                         <Link href={register()}>
                                             <button className="gold-gradient rounded-lg px-5 py-2 text-sm font-semibold text-[#1B2A4A] shadow-md transition hover:opacity-90">
-                                                Get Started
+                                                {t('welcome.nav.get_started')}
                                             </button>
                                         </Link>
                                     )}
@@ -463,7 +480,7 @@ export default function Welcome({
                                     setMobileMenuOpen(!mobileMenuOpen)
                                 }
                                 className="ml-2 rounded-lg p-2 text-[#1B2A4A] hover:bg-[#1B2A4A]/5 md:hidden"
-                                aria-label="Toggle menu"
+                                aria-label={t('welcome.nav.toggle_menu')}
                             >
                                 {mobileMenuOpen ? (
                                     <X className="h-5 w-5" />
@@ -493,11 +510,12 @@ export default function Welcome({
                                         <hr className="border-[#1B2A4A]/10" />
                                         <Link href={login()}>
                                             <button className="w-full rounded-lg border border-[#1B2A4A]/20 px-5 py-2 text-sm font-medium text-[#1B2A4A] transition hover:border-[#1B2A4A]/40 hover:bg-[#1B2A4A]/5">
-                                                Log in
+                                                {t('welcome.nav.login')}
                                             </button>
                                         </Link>
                                     </>
                                 )}
+                                <LanguageSwitcher className="self-start" />
                             </div>
                         </div>
                     )}
@@ -529,10 +547,10 @@ export default function Welcome({
                                     <div className="mx-auto w-full max-w-7xl px-6">
                                         <div className="max-w-2xl">
                                             <h1 className="mb-4 text-4xl font-extrabold tracking-tight text-white md:text-5xl lg:text-6xl">
-                                                {image.title}
+                                                {t(image.titleKey)}
                                             </h1>
                                             <p className="mb-8 text-lg font-medium text-white/70 md:text-xl">
-                                                {image.subtitle}
+                                                {t(image.subtitleKey)}
                                             </p>
                                             <div className="flex flex-col gap-4 sm:flex-row">
                                                 {/* ── START PRACTICING BUTTON ── */}
@@ -540,7 +558,7 @@ export default function Welcome({
                                                     <Link href={dashboard()}>
                                                         <button className="pulse-gold gold-gradient flex items-center gap-2 rounded-xl px-8 py-4 text-base font-bold text-[#1B2A4A] shadow-lg transition hover:opacity-90">
                                                             <Play className="h-5 w-5" />{' '}
-                                                            Go to Dashboard
+                                                            {t('welcome.nav.dashboard')}
                                                         </button>
                                                     </Link>
                                                 ) : publicQuizUrl ? (
@@ -551,21 +569,20 @@ export default function Welcome({
                                                         rel="noopener noreferrer"
                                                     >
                                                         <Play className="h-5 w-5" />{' '}
-                                                        Start Practicing Free
+                                                        {t('welcome.hero.start_free')}
                                                     </a>
                                                 ) : (
                                                     <Link href={register()}>
                                                         <button className="pulse-gold gold-gradient flex items-center gap-2 rounded-xl px-8 py-4 text-base font-bold text-[#1B2A4A] shadow-lg transition hover:opacity-90">
                                                             <Play className="h-5 w-5" />{' '}
-                                                            Start Practicing
-                                                            Free
+                                                            {t('welcome.hero.start_free')}
                                                         </button>
                                                     </Link>
                                                 )}
 
                                                 <Link href={login()}>
                                                     <button className="flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-8 py-4 text-base font-semibold text-white backdrop-blur transition hover:bg-white/20">
-                                                        I have an account
+                                                        {t('welcome.hero.have_account')}
                                                         <ArrowRight className="h-5 w-5" />
                                                     </button>
                                                 </Link>
@@ -573,11 +590,11 @@ export default function Welcome({
                                             <div className="mt-8 flex flex-wrap items-center gap-6 text-sm text-white/50">
                                                 <span className="flex items-center gap-1.5">
                                                     <CheckCircle className="h-4 w-4 text-[#F5C518]" />{' '}
-                                                    Free trial access available
+                                                    {t('welcome.hero.free_trial')}
                                                 </span>
                                                 <span className="flex items-center gap-1.5">
                                                     <Users className="h-4 w-4 text-[#F5C518]" />{' '}
-                                                    2 attempts per person
+                                                    {t('welcome.hero.attempts_per_person')}
                                                 </span>
                                             </div>
                                         </div>
@@ -591,14 +608,14 @@ export default function Welcome({
                             <button
                                 onClick={prevSlide}
                                 className="pointer-events-auto rounded-full bg-black/50 p-3 text-white backdrop-blur-sm transition hover:scale-110 hover:bg-black/70"
-                                aria-label="Previous slide"
+                                aria-label={t('welcome.carousel.previous')}
                             >
                                 <ChevronLeft className="h-6 w-6" />
                             </button>
                             <button
                                 onClick={nextSlide}
                                 className="pointer-events-auto rounded-full bg-black/50 p-3 text-white backdrop-blur-sm transition hover:scale-110 hover:bg-black/70"
-                                aria-label="Next slide"
+                                aria-label={t('welcome.carousel.next')}
                             >
                                 <ChevronRight className="h-6 w-6" />
                             </button>
@@ -614,7 +631,9 @@ export default function Welcome({
                                         ? 'w-10 bg-[#F5C518]'
                                         : 'w-3 bg-white/40 hover:bg-white/60'
                                         }`}
-                                    aria-label={`Go to slide ${index + 1}`}
+                                    aria-label={t('welcome.carousel.go_to', {
+                                        number: index + 1,
+                                    })}
                                 />
                             ))}
                             <button
@@ -622,8 +641,8 @@ export default function Welcome({
                                 className="ml-2 rounded-full bg-white/10 p-2 text-white/70 backdrop-blur-sm transition hover:bg-white/20 hover:text-white"
                                 aria-label={
                                     isPaused
-                                        ? 'Play slideshow'
-                                        : 'Pause slideshow'
+                                        ? t('welcome.carousel.play')
+                                        : t('welcome.carousel.pause')
                                 }
                             >
                                 {isPaused ? (
@@ -645,14 +664,13 @@ export default function Welcome({
                     <div className="mx-auto max-w-7xl">
                         <div className="mb-12 text-center">
                             <span className="mb-3 inline-block rounded-full bg-[#FEF3C7] px-4 py-1.5 text-sm font-semibold text-[#D4A800]">
-                                Our Fleet
+                                {t('welcome.fleet.badge')}
                             </span>
                             <h2 className="text-3xl font-extrabold tracking-tight text-[#1B2A4A] lg:text-4xl">
-                                Learn in Modern, Safe Vehicles
+                                {t('welcome.fleet.title')}
                             </h2>
                             <p className="mx-auto mt-4 max-w-2xl text-lg font-medium text-[#1B2A4A]/60">
-                                All our cars are equipped with dual controls for
-                                maximum safety during your lessons.
+                                {t('welcome.fleet.description')}
                             </p>
                         </div>
                         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -665,7 +683,7 @@ export default function Welcome({
                                     >
                                         <img
                                             src={car.url}
-                                            alt={car.alt}
+                                            alt={t(car.altKey)}
                                             className="h-64 w-full object-cover transition-transform duration-500 group-hover:scale-110"
                                             loading="lazy"
                                         />
@@ -673,11 +691,10 @@ export default function Welcome({
                                             <div className="transform transition-transform duration-300 group-hover:translate-y-0">
                                                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F5C518] px-3 py-1 text-xs font-bold text-[#1B2A4A]">
                                                     <Icon className="h-3 w-3" />
-                                                    {car.label}
+                                                    {t(car.labelKey)}
                                                 </span>
                                                 <p className="mt-2 text-sm font-medium text-white">
-                                                    Dual controls • AC • GPS
-                                                    tracking
+                                                    {t('welcome.fleet.features')}
                                                 </p>
                                             </div>
                                         </div>
@@ -715,14 +732,13 @@ export default function Welcome({
                     <div className="mx-auto max-w-7xl">
                         <div className="mb-14 text-center">
                             <span className="mb-3 inline-block rounded-full bg-[#FEF3C7] px-4 py-1.5 text-sm font-semibold text-[#D4A800]">
-                                Why Choose Us
+                                {t('welcome.features.badge')}
                             </span>
                             <h2 className="text-3xl font-extrabold tracking-tight text-[#1B2A4A] lg:text-4xl">
-                                Everything you need to pass
+                                {t('welcome.features.title')}
                             </h2>
                             <p className="mx-auto mt-4 max-w-2xl text-lg font-medium text-[#1B2A4A]/60">
-                                WeCanDrivingSchool is built specifically for
-                                Rwanda's driving theory test requirements.
+                                {t('welcome.features.description')}
                             </p>
                         </div>
                         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -754,10 +770,10 @@ export default function Welcome({
                     <div className="mx-auto max-w-7xl">
                         <div className="mb-14 text-center">
                             <span className="mb-3 inline-block rounded-full bg-[#FEF3C7] px-4 py-1.5 text-sm font-semibold text-[#D4A800]">
-                                How It Works
+                                {t('welcome.steps.badge')}
                             </span>
                             <h2 className="text-3xl font-extrabold tracking-tight text-[#1B2A4A] lg:text-4xl">
-                                Ready in 3 simple steps
+                                {t('welcome.steps.title')}
                             </h2>
                         </div>
                         <div className="grid gap-8 md:grid-cols-3">
@@ -798,14 +814,13 @@ export default function Welcome({
                     <div className="mx-auto max-w-7xl">
                         <div className="mb-14 text-center">
                             <span className="mb-3 inline-block rounded-full bg-[#FEF3C7] px-4 py-1.5 text-sm font-semibold text-[#D4A800]">
-                                Pricing Plans
+                                {t('welcome.pricing.badge')}
                             </span>
                             <h2 className="text-3xl font-extrabold tracking-tight text-[#1B2A4A] lg:text-4xl">
-                                Choose your access plan
+                                {t('welcome.pricing.title')}
                             </h2>
                             <p className="mx-auto mt-4 max-w-xl text-lg font-medium text-[#1B2A4A]/60">
-                                Pay via MTN MoMo or Airtel Money. Every plan
-                                gives you full access to all quiz categories.
+                                {t('welcome.pricing.description')}
                             </p>
                         </div>
 
@@ -815,15 +830,15 @@ export default function Welcome({
                                     5,000
                                 </div>
                                 <div className="mb-6 text-lg font-medium text-[#1B2A4A]/50">
-                                    RWF / month
+                                    {t('welcome.pricing.per_month')}
                                 </div>
                                 <ul className="mb-8 space-y-3 text-left text-sm">
                                     {[
-                                        'Unlimited quiz attempts',
-                                        '400+ question bank',
-                                        'Instant results & explanations',
-                                        'Progress tracking dashboard',
-                                        'MTN MoMo & Airtel Money',
+                                        t('welcome.pricing.unlimited'),
+                                        t('welcome.pricing.bank'),
+                                        t('welcome.pricing.results'),
+                                        t('welcome.pricing.progress'),
+                                        t('welcome.pricing.mobile_money'),
                                     ].map((f) => (
                                         <li
                                             key={f}
@@ -837,13 +852,13 @@ export default function Welcome({
                                 {canRegister ? (
                                     <Link href={register()}>
                                         <button className="gold-gradient w-full rounded-xl py-3.5 text-base font-bold text-[#1B2A4A] shadow-lg transition hover:opacity-90">
-                                            Get Started Today
+                                            {t('welcome.pricing.get_started_today')}
                                         </button>
                                     </Link>
                                 ) : (
                                     <Link href={login()}>
                                         <button className="gold-gradient w-full rounded-xl py-3.5 text-base font-bold text-[#1B2A4A] shadow-lg transition hover:opacity-90">
-                                            Log In to Access
+                                            {t('welcome.pricing.login_to_access')}
                                         </button>
                                     </Link>
                                 )}
@@ -963,8 +978,10 @@ export default function Welcome({
                                                         </span>
                                                     </div>
                                                     <p className="mt-0.5 text-sm font-medium text-[#1B2A4A]/40">
-                                                        {plan.duration_label}{' '}
-                                                        access
+                                                        {t('welcome.pricing.duration_access', {
+                                                            duration:
+                                                                plan.duration_label,
+                                                        })}
                                                     </p>
                                                 </div>
 
@@ -1011,8 +1028,8 @@ export default function Welcome({
                                                                 ].join(' ')}
                                                             >
                                                                 {isPractical
-                                                                    ? 'Book Practical Lessons'
-                                                                    : 'Get Started'}
+                                                                    ? t('welcome.pricing.book_practical')
+                                                                    : t('welcome.nav.get_started')}
                                                             </button>
                                                         </Link>
                                                     ) : (
@@ -1025,7 +1042,7 @@ export default function Welcome({
                                                                         : 'border-2 border-[#1B2A4A]/20 text-[#1B2A4A] hover:border-[#1B2A4A]/50',
                                                                 ].join(' ')}
                                                             >
-                                                                Log In to Access
+                                                                {t('welcome.pricing.login_to_access')}
                                                             </button>
                                                         </Link>
                                                     )}
@@ -1038,8 +1055,7 @@ export default function Welcome({
                         )}
 
                         <p className="mt-8 text-center text-sm font-medium text-[#1B2A4A]/40">
-                            Pay via MTN Mobile Money · Airtel Money · Secure &
-                            encrypted
+                            {t('welcome.pricing.footnote')}
                         </p>
                     </div>
                 </section>
@@ -1049,10 +1065,10 @@ export default function Welcome({
                     <div className="mx-auto max-w-7xl">
                         <div className="mb-14 text-center">
                             <span className="mb-3 inline-block rounded-full bg-[#FEF3C7] px-4 py-1.5 text-sm font-semibold text-[#D4A800]">
-                                Quiz Categories
+                                {t('welcome.categories.badge')}
                             </span>
                             <h2 className="text-3xl font-extrabold tracking-tight text-[#1B2A4A] lg:text-4xl">
-                                5 categories, 80 questions each
+                                {t('welcome.categories.title')}
                             </h2>
                         </div>
                         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -1073,7 +1089,9 @@ export default function Welcome({
                                                 {cat.name}
                                             </p>
                                             <p className="mt-1 text-sm font-medium text-[#1B2A4A]/50">
-                                                {cat.count} questions
+                                                {t('welcome.categories.count', {
+                                                    count: cat.count,
+                                                })}
                                             </p>
                                         </div>
                                     </div>
@@ -1091,20 +1109,20 @@ export default function Welcome({
                     <div className="mx-auto max-w-7xl">
                         <div className="mb-14 text-center">
                             <span className="mb-3 inline-block rounded-full border border-[#F5C518]/30 bg-[#F5C518]/10 px-4 py-1.5 text-sm font-semibold text-[#F5C518]">
-                                Student Reviews
+                                {t('welcome.testimonials.badge')}
                             </span>
                             <h2 className="text-3xl font-extrabold tracking-tight lg:text-4xl">
-                                What our students say
+                                {t('welcome.testimonials.title')}
                             </h2>
                         </div>
                         <div className="grid gap-6 md:grid-cols-3">
-                            {testimonials.map((t) => (
+                            {testimonials.map((item) => (
                                 <div
-                                    key={t.name}
+                                    key={item.name}
                                     className="card-hover rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur"
                                 >
                                     <div className="mb-4 flex gap-1">
-                                        {Array.from({ length: t.rating }).map(
+                                        {Array.from({ length: item.rating }).map(
                                             (_, i) => (
                                                 <Star
                                                     key={i}
@@ -1114,14 +1132,14 @@ export default function Welcome({
                                         )}
                                     </div>
                                     <p className="mb-4 text-sm leading-relaxed font-medium text-white/80">
-                                        "{t.text}"
+                                        "{item.text}"
                                     </p>
                                     <div className="flex items-center gap-2">
                                         <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F5C518] text-xs font-bold text-[#1B2A4A]">
-                                            {t.name[0]}
+                                            {item.name[0]}
                                         </div>
                                         <span className="text-sm font-semibold text-white/90">
-                                            {t.name}
+                                            {item.name}
                                         </span>
                                     </div>
                                 </div>
@@ -1159,10 +1177,7 @@ export default function Welcome({
                                     </div>
                                 </div>
                                 <p className="mb-6 max-w-sm text-sm leading-relaxed font-medium text-white/60">
-                                    Rwanda's leading online driving theory
-                                    practice platform. Helping students pass
-                                    their driving theory test with confidence
-                                    since day one.
+                                    {t('welcome.contact.description')}
                                 </p>
                                 <div className="space-y-3">
                                     <a
@@ -1193,16 +1208,15 @@ export default function Welcome({
                             </div>
                             <div className="flex flex-col justify-center rounded-2xl border border-white/10 bg-white/5 p-8 text-center">
                                 <h3 className="mb-2 text-xl font-bold tracking-tight">
-                                    Ready to get your licence?
+                                    {t('welcome.contact.cta_title')}
                                 </h3>
                                 <p className="mb-6 text-sm font-medium text-white/60">
-                                    Join hundreds of students who passed with
-                                    WeCanDrivingSchool.
+                                    {t('welcome.contact.cta_description')}
                                 </p>
                                 {canRegister && (
                                     <Link href={register()}>
                                         <button className="gold-gradient mx-auto block rounded-xl px-8 py-3.5 font-bold text-[#1B2A4A] shadow-lg transition hover:opacity-90">
-                                            Create Free Account →
+                                            {t('welcome.contact.create_account')}
                                         </button>
                                     </Link>
                                 )}
@@ -1213,8 +1227,9 @@ export default function Welcome({
 
                 {/* ── FOOTER ── */}
                 <footer className="border-t border-white/10 bg-[#0F1C35] px-6 py-6 text-center text-xs font-medium text-white/30">
-                    © {new Date().getFullYear()} WeCanDrivingSchool — Kigali,
-                    Rwanda. All rights reserved.
+                    {t('welcome.footer.rights', {
+                        year: new Date().getFullYear(),
+                    })}
                 </footer>
             </div>
         </>

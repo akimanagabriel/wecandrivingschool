@@ -1,10 +1,10 @@
 {{-- resources/views/admin/payments-report.blade.php --}}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 
 <head>
     <meta charset="UTF-8">
-    <title>Payments Report</title>
+    <title>{{ __('billing.report.document_title') }}</title>
 
     <style>
         @page {
@@ -89,19 +89,19 @@
 
     <!-- Header -->
     <div class="header">
-        <h1>WecanDriving School · Payments Report</h1>
+        <h1>WecanDriving School · {{ __('billing.report.document_title') }}</h1>
         <div class="muted">
-            Generated: {{ now()->format('Y-m-d H:i') }} |
-            Records: {{ count($payments) }}
+            {{ __('billing.report.generated') }} {{ now()->format('Y-m-d H:i') }} |
+            {{ __('billing.report.records') }} {{ count($payments) }}
         </div>
     </div>
 
     <!-- Summary -->
     <div class="summary">
-        <span><strong>Total Revenue:</strong> {{ number_format($totals['completed'] ?? 0, 0) }} RWF</span>
-        <span><strong>Failed:</strong> {{ number_format($totals['failed'] ?? 0, 0) }} RWF</span>
+        <span><strong>{{ __('billing.report.total_revenue') }}</strong> {{ number_format($totals['completed'] ?? 0, 0) }} RWF</span>
+        <span><strong>{{ __('billing.report.failed') }}</strong> {{ number_format($totals['failed'] ?? 0, 0) }} RWF</span>
         <span>
-            <strong>Success Rate:</strong>
+            <strong>{{ __('billing.report.success_rate') }}</strong>
             @php
                 $total = ($totals['completed'] ?? 0) + ($totals['failed'] ?? 0);
                 $rate = $total > 0 ? round(($totals['completed'] ?? 0) / $total * 100, 1) : 0;
@@ -114,13 +114,13 @@
     <table>
         <thead>
             <tr>
-                <th width="5%">Nº</th>
-                <th width="25%">Client</th>
-                <th width="20%">Plan</th>
-                <th width="15%" class="text-right">Amount</th>
-                <th width="15%">Method</th>
-                <th width="10%">Status</th>
-                <th width="10%">Date</th>
+                <th width="5%">{{ __('billing.report.number') }}</th>
+                <th width="25%">{{ __('billing.report.client') }}</th>
+                <th width="20%">{{ __('billing.report.plan') }}</th>
+                <th width="15%" class="text-right">{{ __('billing.report.amount') }}</th>
+                <th width="15%">{{ __('billing.report.method') }}</th>
+                <th width="10%">{{ __('billing.report.status') }}</th>
+                <th width="10%">{{ __('billing.report.date') }}</th>
             </tr>
         </thead>
 
@@ -135,7 +135,7 @@
                     </td>
 
                     <td>
-                        {{ $p['plan_name'] ?? 'Unknown plan' }}
+                        {{ $p['plan_name'] ?? __('billing.report.unknown_plan') }}
                     </td>
 
                     <td class="text-right">
@@ -143,11 +143,11 @@
                     </td>
 
                     <td>
-                        {{ ucfirst(str_replace('_', ' ', $p['payment_method'])) }}
+                        {{ Lang::has('billing.report.methods.'.$p['payment_method']) ? __('billing.report.methods.'.$p['payment_method']) : ucfirst(str_replace('_', ' ', $p['payment_method'])) }}
                     </td>
 
                     <td class="status">
-                        {{ $p['status'] }}
+                        {{ __('billing.report.statuses.'.$p['status']) }}
                     </td>
 
                     <td>
@@ -157,7 +157,7 @@
             @empty
                 <tr>
                     <td colspan="7" class="text-center" style="padding: 20px;">
-                        No payments found
+                        {{ __('billing.report.empty') }}
                     </td>
                 </tr>
             @endforelse
@@ -167,14 +167,14 @@
     <!-- Total -->
     @if(count($payments))
         <div class="summary" style="margin-top:8px;">
-            <strong>Total Amount:</strong>
+            <strong>{{ __('billing.report.total_amount') }}</strong>
             {{ number_format(collect($payments)->sum('amount'), 0) }} RWF
         </div>
     @endif
 
     <!-- Footer -->
     <div class="footer">
-        WeCan Driving School • Financial Report
+        WeCan Driving School • {{ __('billing.report.footer') }}
     </div>
 
     <!-- Page Numbers (Dompdf reliable method) -->
@@ -183,7 +183,7 @@
             $x = 510; // horizontal position
             $y = 800; // vertical position (bottom of page)
     
-            $text = "Page {PAGE_NUM} of {PAGE_COUNT}";
+            $text = __('billing.report.page', ['page' => '{PAGE_NUM}', 'total' => '{PAGE_COUNT}']);
             $font = null;
             $size = 8;
             $color = array(0, 0, 0);

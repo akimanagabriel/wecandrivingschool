@@ -20,6 +20,7 @@ import {
     Mail,
     Phone,
 } from 'lucide-react';
+import { LanguageSwitcher } from '@/components/language-switcher';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -39,6 +40,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 
 interface PricingPlan {
@@ -84,6 +86,7 @@ export default function LinkExpired({
     attemptsCount = 0,
     maxAttemptsPerIp = 2,
 }: Props) {
+    const { t } = useTranslation();
     const [isPaymentModalOpen, setIsPaymentModalOpen] =
         useState(showPaymentModal);
 
@@ -103,34 +106,40 @@ export default function LinkExpired({
     const getTitle = () => {
         switch (code) {
             case 'expired':
-                return 'Link Expired';
+                return t('public.expired.title_expired');
             case 'already_used':
-                return 'Already Used';
+                return t('public.expired.title_used');
             case 'max_attempts_reached':
-                return 'Maximum Attempts Reached';
+                return t('public.expired.title_max');
             default:
-                return 'Access Denied';
+                return t('public.expired.title_denied');
         }
     };
 
     const getDescription = () => {
         switch (code) {
             case 'expired':
-                return 'This quiz link has expired. Purchase access to continue practicing.';
+                return t('public.expired.description_expired');
             case 'already_used':
-                return 'You have already used this link. Purchase access to continue practicing.';
+                return t('public.expired.description_used');
             case 'max_attempts_reached':
-                return `You've used all ${maxAttemptsPerIp} free attempts. Purchase access to continue practicing unlimited.`;
+                return t('public.expired.description_max', {
+                    count: maxAttemptsPerIp,
+                });
             default:
-                return message;
+                // Translate from the code so a language switch updates it.
+                return code === 'not_found'
+                    ? t('messages.errors.link_not_found')
+                    : message;
         }
     };
 
     return (
         <>
-            <Head title="Access Restricted - WeCanDrivingSchool" />
+            <Head title={t('public.expired.page_title')} />
 
-            <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#1B2A4A] to-[#0F1C35] p-4">
+            <div className="relative flex min-h-screen items-center justify-center bg-gradient-to-br from-[#1B2A4A] to-[#0F1C35] p-4 py-16">
+                <LanguageSwitcher className="absolute top-3 right-3 text-white hover:bg-white/10 hover:text-white" />
                 <Card className="w-full max-w-md overflow-hidden border-0 shadow-2xl">
                     {/* ─── Top Accent Bar ──────────────────────────────────── */}
                     <div
@@ -172,15 +181,15 @@ export default function LinkExpired({
                                 <div className="grid grid-cols-2 gap-3">
                                     <div>
                                         <p className="text-xs text-muted-foreground">
-                                            Quiz
+                                            {t('public.common.quiz')}
                                         </p>
                                         <p className="font-medium text-foreground">
-                                            {link.name || 'Practice Quiz'}
+                                            {link.name || t('public.common.practice_quiz')}
                                         </p>
                                     </div>
                                     <div>
                                         <p className="text-xs text-muted-foreground">
-                                            Attempts Used
+                                            {t('public.expired.attempts_used')}
                                         </p>
                                         <p className="font-medium text-foreground">
                                             {attemptsCount} / {maxAttemptsPerIp}
@@ -190,7 +199,7 @@ export default function LinkExpired({
                                 {attemptsCount >= maxAttemptsPerIp && (
                                     <div className="mt-2 flex items-center gap-2 text-xs text-orange-600">
                                         <AlertTriangle className="h-3.5 w-3.5" />
-                                        <span>All attempts used</span>
+                                        <span>{t('public.expired.all_used')}</span>
                                     </div>
                                 )}
                             </div>
@@ -203,7 +212,7 @@ export default function LinkExpired({
                                 onClick={() => setIsPaymentModalOpen(true)}
                             >
                                 <Lock className="h-4 w-4" />
-                                Purchase Full Access
+                                {t('public.expired.purchase')}
                                 <ArrowRight className="h-4 w-4" />
                             </Button>
 
@@ -213,7 +222,7 @@ export default function LinkExpired({
                                     className="w-full gap-2 text-muted-foreground hover:text-foreground"
                                 >
                                     <Home className="h-4 w-4" />
-                                    Return to Home
+                                    {t('public.expired.return_home')}
                                 </Button>
                             </Link>
                         </div>
@@ -221,12 +230,12 @@ export default function LinkExpired({
                         {/* ─── Contact Support ────────────────────────────── */}
                         <div className="pt-2 text-center">
                             <p className="text-xs text-muted-foreground">
-                                Need help?{' '}
+                                {t('public.expired.need_help')}{' '}
                                 <a
                                     href="mailto:support@wecandriving.rw"
                                     className="font-medium text-primary hover:underline"
                                 >
-                                    Contact Support
+                                    {t('public.expired.contact_support')}
                                 </a>
                             </p>
                         </div>
@@ -245,10 +254,10 @@ export default function LinkExpired({
                         <DialogHeader className="space-y-1">
                             <DialogTitle className="flex items-center gap-2 text-lg font-bold">
                                 <Award className="h-5 w-5 text-primary" />
-                                Get Full Access
+                                {t('public.plans.title')}
                             </DialogTitle>
                             <DialogDescription className="text-xs text-muted-foreground">
-                                Choose a plan to continue practicing unlimited.
+                                {t('public.plans.description')}
                             </DialogDescription>
                         </DialogHeader>
                     </div>
@@ -284,20 +293,20 @@ export default function LinkExpired({
                                                     {isFeatured ? (
                                                         <>
                                                             <Star className="mr-1 h-2.5 w-2.5 fill-current" />
-                                                            Best Value
+                                                            {t('public.plans.best_value')}
                                                         </>
                                                     ) : plan.badge_label ===
                                                       'Most Popular' ? (
                                                         <>
                                                             <Trophy className="mr-1 h-2.5 w-2.5" />
-                                                            Popular
-                                                        </>
+                                                                {t('public.plans.popular')}
+                                                            </>
                                                     ) : plan.badge_label ===
                                                       'Includes Practical' ? (
                                                         <>
                                                             <Target className="mr-1 h-2.5 w-2.5" />
-                                                            Practical
-                                                        </>
+                                                                {t('public.plans.practical')}
+                                                            </>
                                                     ) : (
                                                         plan.badge_label
                                                     )}
@@ -359,7 +368,7 @@ export default function LinkExpired({
                                                         +
                                                         {plan.features.length -
                                                             3}{' '}
-                                                        more features
+                                                        {t('public.plans.more_features')}
                                                     </li>
                                                 )}
                                             </ul>
@@ -394,8 +403,8 @@ export default function LinkExpired({
                                             >
                                                 <CreditCard className="h-3.5 w-3.5" />
                                                 {isPractical
-                                                    ? 'Book Now'
-                                                    : 'Get Started'}
+                                                    ? t('public.plans.book_now')
+                                                    : t('public.plans.get_started')}
                                             </Button>
                                         </div>
                                     </Card>
@@ -411,7 +420,7 @@ export default function LinkExpired({
                                 size="sm"
                                 className="h-7 text-xs text-muted-foreground hover:text-foreground"
                             >
-                                Continue with free trial later
+                                {t('public.plans.continue_free')}
                             </Button>
                         </DialogClose>
                     </div>

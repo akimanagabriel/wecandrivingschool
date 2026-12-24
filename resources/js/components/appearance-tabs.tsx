@@ -1,3 +1,4 @@
+import { useTranslation } from '@/hooks/use-translation';
 import type { LucideIcon } from 'lucide-react';
 import { Monitor, Moon, Sun } from 'lucide-react';
 import type { HTMLAttributes } from 'react';
@@ -11,10 +12,11 @@ export default function AppearanceToggleTab({
 }: HTMLAttributes<HTMLDivElement>) {
     const { appearance, updateAppearance } = useAppearance();
 
+    const { t } = useTranslation();
     const tabs: { value: Appearance; icon: LucideIcon; label: string }[] = [
-        { value: 'light', icon: Sun, label: 'Light' },
-        { value: 'dark', icon: Moon, label: 'Dark' },
-        { value: 'system', icon: Monitor, label: 'System' },
+        { value: 'light', icon: Sun, label: t('messages.appearance.light') },
+        { value: 'dark', icon: Moon, label: t('messages.appearance.dark') },
+        { value: 'system', icon: Monitor, label: t('messages.appearance.system') },
     ];
 
     return (

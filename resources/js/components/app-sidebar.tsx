@@ -1,3 +1,5 @@
+import { useTranslation } from '@/hooks/use-translation';
+import type { TranslationKey } from '@/types/translation-keys';
 import { Link, router } from '@inertiajs/react';
 import {
     BarChart3,
@@ -23,24 +25,31 @@ import {
 import { useWeCanAuth } from '@/hooks/use-wecan-auth';
 import type { NavItem } from '@/types';
 
-const studentNavItems: NavItem[] = [
-    { title: 'Dashboard', href: '/student/dashboard', icon: LayoutGrid },
-    { title: 'Pricing Plans', href: '/student/payment', icon: CreditCard },
+type TranslatedNavItem = Omit<NavItem, 'title'> & {
+    titleKey: TranslationKey;
+};
+
+const studentNavItems: TranslatedNavItem[] = [
+    { titleKey: 'messages.nav.dashboard', href: '/student/dashboard', icon: LayoutGrid },
+    { titleKey: 'messages.nav.pricing_plans', href: '/student/payment', icon: CreditCard },
 ];
 
-const adminNavItems: NavItem[] = [
-    { title: 'Overview', href: '/admin', icon: BarChart3 },
-    { title: 'Questions', href: '/admin/questions', icon: HelpCircle },
-    { title: 'Users', href: '/admin/users', icon: Users },
-    { title: 'Payments', href: '/admin/payments', icon: CreditCard },
-    { title: 'Pricing Plans', href: '/admin/pricing-plans', icon: Tag },
-    { title: 'Links', href: '/admin/shared-links', icon: Link2Icon },
+const adminNavItems: TranslatedNavItem[] = [
+    { titleKey: 'messages.nav.overview', href: '/admin', icon: BarChart3 },
+    { titleKey: 'messages.nav.questions', href: '/admin/questions', icon: HelpCircle },
+    { titleKey: 'messages.nav.users', href: '/admin/users', icon: Users },
+    { titleKey: 'messages.nav.payments', href: '/admin/payments', icon: CreditCard },
+    { titleKey: 'messages.nav.pricing_plans', href: '/admin/pricing-plans', icon: Tag },
+    { titleKey: 'messages.nav.links', href: '/admin/shared-links', icon: Link2Icon },
 ];
 
 export function AppSidebar() {
+    const { t } = useTranslation();
     const { isAdmin } = useWeCanAuth();
 
-    const mainNavItems = isAdmin ? adminNavItems : studentNavItems;
+    const mainNavItems: NavItem[] = (
+        isAdmin ? adminNavItems : studentNavItems
+    ).map(({ titleKey, ...item }) => ({ ...item, title: t(titleKey) }));
 
     return (
         <Sidebar collapsible="icon" variant="sidebar">
@@ -72,7 +81,7 @@ export function AppSidebar() {
                             className="flex w-full items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
                         >
                             <BookOpen className="h-4 w-4 shrink-0" />
-                            Start New Quiz
+                            {t('messages.nav.start_quiz')}
                         </button>
                     </div>
                 )}

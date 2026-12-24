@@ -5,7 +5,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>403 Forbidden - {{ config('app.name', 'Laravel') }}</title>
+    <title>{{ __('errors.title') }} - {{ config('app.name', 'Laravel') }}</title>
 
     <!-- Fonts -->
     <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700" rel="stylesheet" />
@@ -220,11 +220,11 @@
 
             <div class="error-code">403</div>
 
-            <h1>Access Forbidden</h1>
+            <h1>{{ __('errors.heading') }}</h1>
 
             <div class="error-message">
-                Sorry, you don't have permission to access this page.
-                This area is restricted to authorized personnel only.
+                {{ __('errors.message') }}
+                {{ __('errors.restricted') }}
             </div>
 
             <div class="error-details">
@@ -232,13 +232,13 @@
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 16px; height: 16px;">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <strong>Note:</strong> You don't have the required credentials to view this resource.
+                    <strong>{{ __('errors.note') }}</strong> {{ __('errors.note_text') }}
                 </p>
                 <p>
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 16px; height: 16px;">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                     </svg>
-                    Contact your administrator if you believe this is a mistake.
+                    {{ __('errors.contact') }}
                 </p>
             </div>
 
@@ -247,13 +247,13 @@
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                     </svg>
-                    Go Back
+                    {{ __('errors.back') }}
                 </a>
                 <a href="{{ route('home') }}" class="btn btn-primary">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                     </svg>
-                    Back to Home
+                    {{ __('errors.home') }}
                 </a>
             </div>
         </div>

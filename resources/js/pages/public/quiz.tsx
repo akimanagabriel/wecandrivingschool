@@ -13,8 +13,10 @@ import {
     X,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { LanguageSwitcher } from '@/components/language-switcher';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 
 interface Question {
@@ -129,6 +131,7 @@ export default function PublicQuiz({
     questions,
     savedAnswers,
 }: Props) {
+    const { t } = useTranslation();
     const [answers, setAnswers] = useState<Record<number, number>>(
         savedAnswers ?? {},
     );
@@ -168,13 +171,11 @@ export default function PublicQuiz({
                     // toast.success('Answer saved');
                 } catch (error) {
                     console.error('Failed to save answer:', error);
-                    toast.error(
-                        'Failed to save your answer. Please try again.',
-                    );
+                    toast.error(t('public.quiz.save_failed'));
                 }
             }, 400);
         },
-        [token, attempt.id],
+        [token, attempt.id, t],
     );
 
     const selectAnswer = useCallback(
@@ -194,19 +195,19 @@ export default function PublicQuiz({
             { answers },
             {
                 preserveState: false,
-                onSuccess: () => toast.success('Quiz submitted successfully!'),
+                onSuccess: () => toast.success(t('public.quiz.submit_success')),
                 onError: () => {
-                    toast.error('Failed to submit quiz. Please try again.');
+                    toast.error(t('public.quiz.submit_failed'));
                     setSubmitting(false);
                 },
             },
         );
-    }, [token, attempt.id, answers, submitting]);
+    }, [token, attempt.id, answers, submitting, t]);
 
     const handleAutoSubmit = useCallback(() => {
-        toast.warning('Time is up! Submitting your quiz…');
+        toast.warning(t('public.quiz.time_up'));
         handleSubmit();
-    }, [handleSubmit]);
+    }, [handleSubmit, t]);
 
     // ── Keyboard Navigation ───────────────────────────────────────────────────
     useEffect(() => {
@@ -283,7 +284,7 @@ export default function PublicQuiz({
     if (!current) {
         return (
             <div className="flex min-h-screen items-center justify-center">
-                <p className="text-muted-foreground">Loading…</p>
+                <p className="text-muted-foreground">{t('public.quiz.loading')}</p>
             </div>
         );
     }
@@ -292,7 +293,7 @@ export default function PublicQuiz({
 
     return (
         <>
-            <Head title="Practice Quiz - WeCanDrivingSchool" />
+            <Head title={t('public.quiz.page_title')} />
             <div className="flex min-h-screen flex-col bg-background md:bg-muted/20">
                 <header className="sticky top-0 z-40 border-b bg-background/95 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/60">
                     <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
@@ -305,11 +306,15 @@ export default function PublicQuiz({
                             </span>
                             <div className="flex flex-col">
                                 <span className="text-sm font-medium">
-                                    Question {currentIndex + 1} of{' '}
-                                    {totalQuestions}
+                                    {t('public.quiz.question_of', {
+                                        current: currentIndex + 1,
+                                        total: totalQuestions,
+                                    })}
                                 </span>
                                 <span className="text-xs text-muted-foreground md:hidden">
-                                    {answered} completed
+                                    {t('public.quiz.completed_count', {
+                                        count: answered,
+                                    })}
                                 </span>
                             </div>
                         </div>
@@ -319,24 +324,30 @@ export default function PublicQuiz({
                             onExpire={handleAutoSubmit}
                         />
 
-                        <Button
-                            size="sm"
-                            className="hidden shadow-sm transition hover:shadow md:flex"
-                            onClick={() => setShowConfirm(true)}
-                            disabled={submitting}
-                        >
-                            <CheckSquare className="mr-2 h-4 w-4" />
-                            {submitting ? 'Submitting…' : 'Submit Quiz'}
-                        </Button>
+                        <div className="flex items-center gap-1 md:gap-3">
+                            <LanguageSwitcher className="px-2" />
 
-                        <Button
-                            variant="outline"
-                            size="icon"
-                            className="flex border-primary/20 text-primary hover:bg-primary/10 md:hidden"
-                            onClick={() => setShowMobileGrid(true)}
-                        >
-                            <LayoutGrid className="h-5 w-5" />
-                        </Button>
+                            <Button
+                                size="sm"
+                                className="hidden shadow-sm transition hover:shadow md:flex"
+                                onClick={() => setShowConfirm(true)}
+                                disabled={submitting}
+                            >
+                                <CheckSquare className="mr-2 h-4 w-4" />
+                                {submitting
+                                    ? t('public.quiz.submitting')
+                                    : t('public.quiz.submit')}
+                            </Button>
+
+                            <Button
+                                variant="outline"
+                                size="icon"
+                                className="flex border-primary/20 text-primary hover:bg-primary/10 md:hidden"
+                                onClick={() => setShowMobileGrid(true)}
+                            >
+                                <LayoutGrid className="h-5 w-5" />
+                            </Button>
+                        </div>
                     </div>
                     <div className="h-1 w-full bg-muted/50">
                         <div
@@ -355,7 +366,9 @@ export default function PublicQuiz({
                                         variant="secondary"
                                         className="bg-primary/10 px-3 py-1 font-medium text-primary transition-colors hover:bg-primary/20"
                                     >
-                                        Question {currentIndex + 1}
+                                        {t('public.quiz.question_number', {
+                                            number: currentIndex + 1,
+                                        })}
                                     </Badge>
                                     <Badge
                                         variant="outline"
@@ -373,7 +386,9 @@ export default function PublicQuiz({
                                     <div className="mb-6 flex justify-center">
                                         <img
                                             src={questionImageUrl}
-                                            alt="Question illustration"
+                                            alt={t(
+                                                'public.quiz.question_image_alt',
+                                            )}
                                             className="max-h-64 w-auto rounded-xl border border-muted object-contain shadow-sm"
                                             onError={(e) => {
                                                 (
@@ -444,7 +459,14 @@ export default function PublicQuiz({
                                                                 src={
                                                                     optionImageUrl
                                                                 }
-                                                                alt={`Option ${labels[i]}`}
+                                                                alt={t(
+                                                                    'public.quiz.option_image_alt',
+                                                                    {
+                                                                        label: labels[
+                                                                            i
+                                                                        ],
+                                                                    },
+                                                                )}
                                                                 className={cn(
                                                                     'rounded-lg border object-contain transition-all',
                                                                     selected
@@ -484,18 +506,18 @@ export default function PublicQuiz({
                                 disabled={currentIndex === 0}
                             >
                                 <ChevronLeft className="mr-2 h-5 w-5" />{' '}
-                                Previous
+                                {t('public.quiz.previous')}
                             </Button>
 
                             <span className="hidden text-sm font-medium text-muted-foreground md:inline-block">
-                                Keyboard: Use{' '}
+                                {t('public.quiz.keyboard_prefix')}{' '}
                                 <kbd className="mx-1 rounded border bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
                                     ←
                                 </kbd>{' '}
                                 <kbd className="mx-1 rounded border bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
                                     →
                                 </kbd>{' '}
-                                to navigate
+                                {t('public.quiz.keyboard_suffix')}
                             </span>
 
                             <Button
@@ -507,7 +529,8 @@ export default function PublicQuiz({
                                 }
                                 disabled={currentIndex === totalQuestions - 1}
                             >
-                                Next <ChevronRight className="ml-2 h-5 w-5" />
+                                {t('public.quiz.next')}{' '}
+                                <ChevronRight className="ml-2 h-5 w-5" />
                             </Button>
                         </div>
                     </div>
@@ -517,7 +540,7 @@ export default function PublicQuiz({
                             <CardContent className="p-5">
                                 <h3 className="mb-4 flex items-center gap-2 text-xs font-bold tracking-wider text-muted-foreground uppercase">
                                     <LayoutGrid className="h-4 w-4" />
-                                    Question Grid
+                                    {t('public.quiz.grid_title')}
                                 </h3>
 
                                 {renderGrid()}
@@ -526,7 +549,7 @@ export default function PublicQuiz({
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-2">
                                             <span className="inline-block h-3 w-3 rounded-full bg-primary" />
-                                            <span>Answered</span>
+                                            <span>{t('public.quiz.answered')}</span>
                                         </div>
                                         <span className="font-semibold">
                                             {answered}
@@ -535,7 +558,7 @@ export default function PublicQuiz({
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-2">
                                             <span className="inline-block h-3 w-3 rounded-full border border-muted-foreground/20 bg-muted" />
-                                            <span>Unanswered</span>
+                                            <span>{t('public.quiz.unanswered')}</span>
                                         </div>
                                         <span className="font-semibold">
                                             {totalQuestions - answered}
@@ -550,7 +573,7 @@ export default function PublicQuiz({
                                     disabled={submitting}
                                 >
                                     <CheckSquare className="mr-2 h-5 w-5" />
-                                    Submit Quiz
+                                    {t('public.quiz.submit')}
                                 </Button>
                             </CardContent>
                         </Card>
@@ -565,7 +588,9 @@ export default function PublicQuiz({
                         disabled={submitting}
                     >
                         <CheckSquare className="mr-2 h-5 w-5" />
-                        {submitting ? 'Submitting…' : 'Submit Quiz Now'}
+                        {submitting
+                            ? t('public.quiz.submitting')
+                            : t('public.quiz.submit_now')}
                     </Button>
                 </div>
 
@@ -579,7 +604,7 @@ export default function PublicQuiz({
                             <div className="mb-6 flex items-center justify-between">
                                 <h3 className="flex items-center gap-2 text-lg font-bold">
                                     <LayoutGrid className="h-5 w-5 text-primary" />
-                                    Navigate Questions
+                                    {t('public.quiz.navigate_title')}
                                 </h3>
                                 <Button
                                     variant="ghost"
@@ -596,12 +621,16 @@ export default function PublicQuiz({
                             <div className="flex items-center justify-around rounded-xl bg-muted/50 px-4 py-3 text-sm font-medium">
                                 <div className="flex items-center gap-2">
                                     <span className="h-3 w-3 rounded-full bg-primary shadow-sm" />
-                                    {answered} Answered
+                                    {t('public.quiz.answered_count', {
+                                        count: answered,
+                                    })}
                                 </div>
                                 <div className="h-6 w-px bg-border" />
                                 <div className="flex items-center gap-2">
                                     <span className="h-3 w-3 rounded-full border border-muted-foreground/30 bg-muted shadow-sm" />
-                                    {totalQuestions - answered} Left
+                                    {t('public.quiz.left_count', {
+                                        count: totalQuestions - answered,
+                                    })}
                                 </div>
                             </div>
                         </div>
@@ -617,30 +646,32 @@ export default function PublicQuiz({
                                         <AlertTriangle className="h-6 w-6 text-yellow-600 dark:text-yellow-500" />
                                     </div>
                                     <h3 className="text-xl font-bold">
-                                        Ready to submit?
+                                        {t('public.quiz.confirm_title')}
                                     </h3>
                                 </div>
 
                                 <div className="mb-6 space-y-3">
                                     <p className="text-[15px] leading-relaxed text-muted-foreground">
-                                        You have answered{' '}
+                                        {t('public.quiz.confirm_prefix')}{' '}
                                         <strong className="text-foreground">
                                             {answered}
                                         </strong>{' '}
-                                        of{' '}
+                                    {t('public.quiz.confirm_of')}{' '}
                                         <strong className="text-foreground">
                                             {totalQuestions}
                                         </strong>{' '}
-                                        questions.
+                                    {t('public.quiz.confirm_suffix')}
                                     </p>
                                     {answered < totalQuestions && (
                                         <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-3 dark:border-yellow-900/50 dark:bg-yellow-900/20">
                                             <p className="flex items-start gap-2 text-sm font-medium text-yellow-800 dark:text-yellow-400">
                                                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                                                 <span>
-                                                    {totalQuestions - answered}{' '}
-                                                    unanswered questions will be
-                                                    marked incorrect.
+                                                    {t('public.quiz.confirm_warning', {
+                                                    count:
+                                                        totalQuestions -
+                                                        answered,
+                                                })}
                                                 </span>
                                             </p>
                                         </div>
@@ -653,8 +684,8 @@ export default function PublicQuiz({
                                         className="flex-1 font-semibold"
                                         onClick={() => setShowConfirm(false)}
                                     >
-                                        Cancel
-                                    </Button>
+                                    {t('public.quiz.cancel')}
+                                </Button>
                                     <Button
                                         className="flex-1 font-semibold"
                                         onClick={() => {
@@ -664,8 +695,8 @@ export default function PublicQuiz({
                                         disabled={submitting}
                                     >
                                         {submitting
-                                            ? 'Submitting…'
-                                            : 'Submit Quiz'}
+                                        ? t('public.quiz.submitting')
+                                        : t('public.quiz.submit')}
                                     </Button>
                                 </div>
                             </CardContent>

@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { useTranslation } from '@/hooks/use-translation';
 import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem } from '@/types';
 import type {
@@ -15,11 +16,12 @@ import type {
     PaginatedData,
     WeCanPageProps,
 } from '@/types/wecan';
+import type { TranslationKey } from '@/types/translation-keys';
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Admin', href: '/admin' },
-    { title: 'Users', href: '/admin/users' },
-];
+const roleLabels: Record<string, TranslationKey> = {
+    admin: 'admin.roles.admin',
+    student: 'admin.roles.student',
+};
 
 type Role = { id: number; name: string };
 type Props = WeCanPageProps<{
@@ -29,13 +31,18 @@ type Props = WeCanPageProps<{
 }>;
 
 export default function UsersIndex({ users, roles, filters }: Props) {
+    const { t } = useTranslation();
+    const breadcrumbs: BreadcrumbItem[] = [
+        { title: t('admin.common.admin'), href: '/admin' },
+        { title: t('admin.users.breadcrumb'), href: '/admin/users' },
+    ];
     const [search, setSearch] = useState(filters.search ?? '');
     const [role, setRole] = useState(filters.role ?? '');
 
     const apply = () =>
         router.get('/admin/users', { search, role }, { preserveState: true });
     const destroy = (id: number) => {
-        if (confirm('Delete this user and all their quiz data?')) {
+        if (confirm(t('admin.users.confirm_delete'))) {
             router.delete(`/admin/users/${id}`);
         }
     };
@@ -44,11 +51,11 @@ export default function UsersIndex({ users, roles, filters }: Props) {
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Manage Users" />
+            <Head title={t('admin.users.manage_title')} />
             <div className="flex flex-col gap-6 p-4 md:p-6">
                 <Heading
-                    title="Users"
-                    description={`${users.total} registered users`}
+                    title={t('admin.users.title')}
+                    description={t('admin.users.count', { count: users.total })}
                 />
 
                 <div className="flex flex-col gap-3 sm:flex-row">
@@ -56,7 +63,7 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                         <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
                             className="pl-9"
-                            placeholder="Search name or email…"
+                            placeholder={t('admin.users.search')}
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             onKeyDown={(e) => e.key === 'Enter' && apply()}
@@ -71,12 +78,12 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                                 <thead className="border-b bg-muted/40 text-xs tracking-wider text-muted-foreground uppercase">
                                     <tr>
                                         {[
-                                            'Name',
-                                            'Email',
-                                            'Role',
-                                            'Access',
-                                            'Attempts',
-                                            'Pass Rate',
+                                            t('admin.users.name'),
+                                            t('admin.users.email'),
+                                            t('admin.users.role'),
+                                            t('admin.users.access'),
+                                            t('admin.users.attempts'),
+                                            t('admin.users.pass_rate'),
                                             '',
                                         ].map((h) => (
                                             <th
@@ -109,7 +116,9 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                                                     }
                                                     className="capitalize"
                                                 >
-                                                    {u.roles[0] ?? '—'}
+                                                    {roleLabels[u.roles[0]]
+                                                        ? t(roleLabels[u.roles[0]])
+                                                        : (u.roles[0] ?? '—')}
                                                 </Badge>
                                             </td>
                                             <td className="px-4 py-3">
@@ -124,8 +133,8 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                                                     }`}
                                                 >
                                                     {u.has_access
-                                                        ? 'Active'
-                                                        : 'None'}
+                                                        ? t('admin.users.access_active')
+                                                        : t('admin.users.access_none')}
                                                 </button>
                                             </td>
                                             <td className="px-4 py-3 text-muted-foreground">
@@ -178,7 +187,7 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                                                 colSpan={7}
                                                 className="py-10 text-center text-muted-foreground"
                                             >
-                                                No users found.
+                                                {t('admin.users.empty')}
                                             </td>
                                         </tr>
                                     )}
@@ -188,8 +197,11 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                         {users.links && (
                             <div className="flex items-center justify-between border-t px-4 py-3">
                                 <p className="text-xs text-muted-foreground">
-                                    Showing {users.from}–{users.to} of{' '}
-                                    {users.total}
+                                    {t('admin.users.showing', {
+                                        from: users.from ?? '',
+                                        to: users.to ?? '',
+                                        total: users.total,
+                                    })}
                                 </p>
                                 <div className="flex gap-1">
                                     {users.links.map((l, i) => (

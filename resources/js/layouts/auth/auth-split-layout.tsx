@@ -1,5 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import { CheckCircle2, Mail, MessageCircle, Timer } from 'lucide-react';
+import { LanguageSwitcher } from '@/components/language-switcher';
+import { useTranslation } from '@/hooks/use-translation';
 import AppLogoIcon from '@/components/app-logo-icon';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
@@ -10,6 +12,7 @@ export default function AuthSplitLayout({
     description,
 }: AuthLayoutProps) {
     const { name } = usePage().props;
+    const { t } = useTranslation();
 
     return (
         <div className="grid min-h-screen bg-background lg:grid-cols-2">
@@ -27,27 +30,25 @@ export default function AuthSplitLayout({
                 {/* Hero content */}
                 <div className="relative z-10 max-w-xl space-y-8 motion-safe:animate-in motion-safe:delay-150 motion-safe:duration-700 motion-safe:fill-mode-both motion-safe:fade-in motion-safe:slide-in-from-bottom-4">
                     <h1 className="text-4xl leading-tight font-bold">
-                        Pass your driving theory test,{' '}
-                        <span className="text-[#f5b942]">first time round</span>
+                        {t('auth.layout.headline')}{' '}
+                        <span className="text-[#f5b942]">{t('auth.layout.headline_highlight')}</span>
                     </h1>
 
                     <p className="text-base text-slate-300">
-                        Practice with hundreds of real exam-style questions,
-                        timed quizzes, and instant explanations to help you
-                        succeed.
+                        {t('auth.layout.intro')}
                     </p>
 
                     <div className="flex flex-wrap items-center gap-3">
                         <div className="rounded-full bg-gradient-to-r from-[#f5b942] to-[#fcd97a] px-5 py-2 text-sm font-semibold text-[#0b1c30]">
-                            400+ questions
+                            {t('auth.layout.questions')}
                         </div>
                         <div className="flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm text-slate-200 backdrop-blur">
                             <Timer className="size-4 text-[#f5b942]" />
-                            Timed mock exams
+                            {t('auth.layout.mock_exams')}
                         </div>
                         <div className="flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm text-slate-200 backdrop-blur">
                             <CheckCircle2 className="size-4 text-[#f5b942]" />
-                            Instant explanations
+                            {t('auth.layout.explanations')}
                         </div>
                     </div>
                 </div>
@@ -55,7 +56,7 @@ export default function AuthSplitLayout({
                 {/* Footer — tagline + contact */}
                 <div className="relative z-10 space-y-4">
                     <p className="text-sm font-medium text-[#f5b942]">
-                        Confidence since day one.
+                        {t('auth.layout.tagline')}
                     </p>
 
                     <div className="flex flex-wrap items-center gap-4 text-sm text-slate-300">
@@ -84,7 +85,8 @@ export default function AuthSplitLayout({
             </div>
 
             {/* RIGHT SIDE — FORM */}
-            <div className="flex items-center justify-center px-6 py-12">
+            <div className="relative flex items-center justify-center px-6 py-12">
+                <LanguageSwitcher className="absolute top-3 right-3" />
                 <div className="w-full max-w-md space-y-6">
                     {/* Mobile logo */}
                     <Link
@@ -109,7 +111,7 @@ export default function AuthSplitLayout({
 
                     {/* Footer */}
                     <p className="text-center text-xs text-muted-foreground">
-                        By continuing, you agree to our Terms & Privacy Policy
+                        {t('auth.layout.terms')}
                     </p>
                 </div>
             </div>

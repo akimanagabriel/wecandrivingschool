@@ -1,3 +1,5 @@
+import { LanguageSwitcher } from '@/components/language-switcher';
+import { useTranslation } from '@/hooks/use-translation';
 import { useCallback, useEffect, useRef, useState, memo } from 'react';
 import { Head, router } from '@inertiajs/react';
 import { toast } from 'sonner';
@@ -94,6 +96,7 @@ const CountdownTimer = memo(({ initialSeconds, onExpire }: { initialSeconds: num
 CountdownTimer.displayName = 'CountdownTimer';
 
 export default function Quiz({ attempt, questions, savedAnswers }: Props) {
+    const { t } = useTranslation();
     const [answers, setAnswers]           = useState<Record<number, number>>(savedAnswers ?? {});
     const [currentIndex, setCurrentIndex] = useState(0);
     const [submitting, setSubmitting]     = useState(false);
@@ -180,7 +183,7 @@ export default function Quiz({ attempt, questions, savedAnswers }: Props) {
 
     if (!current) return (
         <div className="flex min-h-screen items-center justify-center">
-            <p className="text-muted-foreground">Loading…</p>
+            <p className="text-muted-foreground">{t('student.quiz.loading')}</p>
         </div>
     );
 
@@ -188,7 +191,7 @@ export default function Quiz({ attempt, questions, savedAnswers }: Props) {
 
     return (
         <>
-            <Head title="Quiz Question" />
+            <Head title={t('student.quiz.head_title')} />
             <div className="flex min-h-screen flex-col bg-background md:bg-muted/20">
                 <header className="sticky top-0 z-40 border-b bg-background/95 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/60">
                     <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
@@ -196,12 +199,15 @@ export default function Quiz({ attempt, questions, savedAnswers }: Props) {
                             <span className="hidden font-semibold text-primary md:block text-lg">WeCanDrivingSchool</span>
                             <span className="hidden text-muted-foreground md:block">·</span>
                             <div className="flex flex-col">
-                                <span className="text-sm font-medium">Question {currentIndex + 1} of {attempt.totalQuestions}</span>
-                                <span className="text-xs text-muted-foreground md:hidden">{answered} completed</span>
+                                <span className="text-sm font-medium">{t('student.quiz.question_of', { current: currentIndex + 1, total: attempt.totalQuestions })}</span>
+                                <span className="text-xs text-muted-foreground md:hidden">{t('student.quiz.completed', { count: answered })}</span>
                             </div>
                         </div>
                         
-                        <CountdownTimer initialSeconds={attempt.remainingSeconds} onExpire={handleAutoSubmit} />
+                        <div className="flex items-center gap-2">
+                            <LanguageSwitcher />
+                            <CountdownTimer initialSeconds={attempt.remainingSeconds} onExpire={handleAutoSubmit} />
+                        </div>
                         
                         <Button
                             size="sm"
@@ -210,7 +216,7 @@ export default function Quiz({ attempt, questions, savedAnswers }: Props) {
                             disabled={submitting}
                         >
                             <CheckSquare className="mr-2 h-4 w-4" />
-                            {submitting ? 'Submitting…' : 'Submit Quiz'}
+                            {submitting ? t('student.quiz.submitting') : t('student.quiz.submit')}
                         </Button>
 
                         <Button
@@ -235,9 +241,7 @@ export default function Quiz({ attempt, questions, savedAnswers }: Props) {
                         <Card className="border-muted shadow-sm md:shadow-md">
                             <CardContent className="p-5 md:p-8">
                                 <div className="mb-5 flex flex-wrap items-center gap-2">
-                                    <Badge variant="secondary" className="px-3 py-1 font-medium bg-primary/10 text-primary hover:bg-primary/20 transition-colors">
-                                        Question {currentIndex + 1}
-                                    </Badge>
+                                    <Badge variant="secondary" className="px-3 py-1 font-medium bg-primary/10 text-primary hover:bg-primary/20 transition-colors">{t('student.quiz.question_number', { number: currentIndex + 1 })}</Badge>
                                     <Badge variant="outline" className="px-3 py-1 font-medium">{current.category}</Badge>
                                 </div>
 
@@ -249,7 +253,7 @@ export default function Quiz({ attempt, questions, savedAnswers }: Props) {
                                     <div className="mb-6 flex justify-center">
                                         <img
                                             src={questionImageUrl}
-                                            alt="Question illustration"
+                                            alt={t('student.quiz.image_alt')}
                                             className="max-h-64 w-auto rounded-xl border border-muted object-contain shadow-sm"
                                             onError={(e) => {
                                                 (e.target as HTMLImageElement).style.display = 'none';
@@ -295,7 +299,7 @@ export default function Quiz({ attempt, questions, savedAnswers }: Props) {
                                                         <div className={cn('flex-shrink-0', !hasText && 'mx-auto')}>
                                                             <img
                                                                 src={optionImageUrl}
-                                                                alt={`Option ${labels[i]}`}
+                                                                alt={t('student.quiz.option_alt', { letter: labels[i] })}
                                                                 className={cn(
                                                                     'rounded-lg border object-contain transition-all',
                                                                     selected
@@ -325,11 +329,11 @@ export default function Quiz({ attempt, questions, savedAnswers }: Props) {
                                 onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
                                 disabled={currentIndex === 0}
                             >
-                                <ChevronLeft className="mr-2 h-5 w-5" /> Previous
+                                <ChevronLeft className="mr-2 h-5 w-5" /> {t('student.quiz.previous')}
                             </Button>
                             
                             <span className="hidden text-sm font-medium text-muted-foreground md:inline-block">
-                                Keyboard: Use <kbd className="mx-1 rounded border bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">←</kbd> <kbd className="mx-1 rounded border bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">→</kbd> to navigate
+                                {t('student.quiz.keyboard_before')} <kbd className="mx-1 rounded border bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">←</kbd> <kbd className="mx-1 rounded border bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">→</kbd> {t('student.quiz.keyboard_after')}
                             </span>
 
                             <Button
@@ -337,7 +341,7 @@ export default function Quiz({ attempt, questions, savedAnswers }: Props) {
                                 onClick={() => setCurrentIndex((i) => Math.min(attempt.totalQuestions - 1, i + 1))}
                                 disabled={currentIndex === attempt.totalQuestions - 1}
                             >
-                                Next <ChevronRight className="ml-2 h-5 w-5" />
+                                {t('student.quiz.next')} <ChevronRight className="ml-2 h-5 w-5" />
                             </Button>
                         </div>
                     </div>
@@ -347,7 +351,7 @@ export default function Quiz({ attempt, questions, savedAnswers }: Props) {
                             <CardContent className="p-5">
                                 <h3 className="mb-4 text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
                                     <LayoutGrid className="h-4 w-4" />
-                                    Question Grid
+                                    {t('student.quiz.grid')}
                                 </h3>
                                 
                                 {renderGrid()}
@@ -356,14 +360,14 @@ export default function Quiz({ attempt, questions, savedAnswers }: Props) {
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-2">
                                             <span className="inline-block h-3 w-3 rounded-full bg-primary" />
-                                            <span>Answered</span>
+                                            <span>{t('student.quiz.answered')}</span>
                                         </div>
                                         <span className="font-semibold">{answered}</span>
                                     </div>
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-2">
                                             <span className="inline-block h-3 w-3 rounded-full bg-muted border border-muted-foreground/20" />
-                                            <span>Unanswered</span>
+                                            <span>{t('student.quiz.unanswered')}</span>
                                         </div>
                                         <span className="font-semibold">{attempt.totalQuestions - answered}</span>
                                     </div>
@@ -376,8 +380,8 @@ export default function Quiz({ attempt, questions, savedAnswers }: Props) {
                                     disabled={submitting}
                                 >
                                     <CheckSquare className="mr-2 h-5 w-5" />
-                                    Submit Quiz
-                                </Button>
+                            {t('student.quiz.submit')}
+                        </Button>
                             </CardContent>
                         </Card>
                     </aside>
@@ -391,7 +395,7 @@ export default function Quiz({ attempt, questions, savedAnswers }: Props) {
                         disabled={submitting}
                     >
                         <CheckSquare className="mr-2 h-5 w-5" />
-                        {submitting ? 'Submitting…' : 'Submit Quiz Now'}
+                        {submitting ? t('student.quiz.submitting') : t('student.quiz.submit_now')}
                     </Button>
                 </div>
 
@@ -405,7 +409,7 @@ export default function Quiz({ attempt, questions, savedAnswers }: Props) {
                             <div className="flex items-center justify-between mb-6">
                                 <h3 className="text-lg font-bold flex items-center gap-2">
                                     <LayoutGrid className="h-5 w-5 text-primary" />
-                                    Navigate Questions
+                                    {t('student.quiz.navigate')}
                                 </h3>
                                 <Button variant="ghost" size="icon" className="rounded-full -mr-2" onClick={() => setShowMobileGrid(false)}>
                                     <X className="h-5 w-5" />
@@ -419,12 +423,12 @@ export default function Quiz({ attempt, questions, savedAnswers }: Props) {
                             <div className="flex items-center justify-around rounded-xl bg-muted/50 py-3 px-4 text-sm font-medium">
                                 <div className="flex items-center gap-2">
                                     <span className="h-3 w-3 rounded-full bg-primary shadow-sm" />
-                                    {answered} Answered
+                                    {t('student.quiz.answered_count', { count: answered })}
                                 </div>
                                 <div className="w-px h-6 bg-border" />
                                 <div className="flex items-center gap-2">
                                     <span className="h-3 w-3 rounded-full bg-muted border border-muted-foreground/30 shadow-sm" />
-                                    {attempt.totalQuestions - answered} Left
+                                    {t('student.quiz.left_count', { count: attempt.totalQuestions - answered })}
                                 </div>
                             </div>
                         </div>
@@ -439,20 +443,20 @@ export default function Quiz({ attempt, questions, savedAnswers }: Props) {
                                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-yellow-100 dark:bg-yellow-900/30">
                                         <AlertTriangle className="h-6 w-6 text-yellow-600 dark:text-yellow-500" />
                                     </div>
-                                    <h3 className="text-xl font-bold">Ready to submit?</h3>
+                                    <h3 className="text-xl font-bold">{t('student.quiz.ready')}</h3>
                                 </div>
                                 
                                 <div className="mb-6 space-y-3">
                                     <p className="text-[15px] text-muted-foreground leading-relaxed">
-                                        You have answered <strong className="text-foreground">{answered}</strong> of{' '}
-                                        <strong className="text-foreground">{attempt.totalQuestions}</strong> questions.
+                                        {t('student.quiz.answered_before')} <strong className="text-foreground">{answered}</strong> {t('student.quiz.answered_middle')}{' '}
+                                        <strong className="text-foreground">{attempt.totalQuestions}</strong> {t('student.quiz.answered_after')}
                                     </p>
                                     
                                     {answered < attempt.totalQuestions && (
                                         <div className="rounded-lg bg-yellow-50 dark:bg-yellow-900/20 p-3 border border-yellow-200 dark:border-yellow-900/50">
                                             <p className="text-sm font-medium text-yellow-800 dark:text-yellow-400 flex items-start gap-2">
                                                 <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
-                                                <span>{attempt.totalQuestions - answered} unanswered questions will be marked incorrect.</span>
+                                                <span>{t('student.quiz.unanswered_warning', { count: attempt.totalQuestions - answered })}</span>
                                             </p>
                                         </div>
                                     )}
@@ -464,14 +468,14 @@ export default function Quiz({ attempt, questions, savedAnswers }: Props) {
                                         className="flex-1 font-semibold"
                                         onClick={() => setShowConfirm(false)}
                                     >
-                                        Cancel
+                                        {t('student.quiz.cancel')}
                                     </Button>
                                     <Button
                                         className="flex-1 font-semibold"
                                         onClick={() => { setShowConfirm(false); handleSubmit(); }}
                                         disabled={submitting}
                                     >
-                                        {submitting ? 'Submitting…' : 'Submit Quiz'}
+                                        {submitting ? t('student.quiz.submitting') : t('student.quiz.submit')}
                                     </Button>
                                 </div>
                             </CardContent>

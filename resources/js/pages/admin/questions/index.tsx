@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { useTranslation } from '@/hooks/use-translation';
 import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem } from '@/types';
 import type {
@@ -15,11 +16,13 @@ import type {
     PaginatedData,
     WeCanPageProps,
 } from '@/types/wecan';
+import type { TranslationKey } from '@/types/translation-keys';
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Admin', href: '/admin' },
-    { title: 'Questions', href: '/admin/questions' },
-];
+const diffLabels: Record<string, TranslationKey> = {
+    easy: 'admin.difficulty.easy',
+    medium: 'admin.difficulty.medium',
+    hard: 'admin.difficulty.hard',
+};
 
 type Category = { id: number; name: string };
 
@@ -43,6 +46,12 @@ export default function QuestionsIndex({
     categories,
     filters,
 }: Props) {
+    const { t } = useTranslation();
+    const breadcrumbs: BreadcrumbItem[] = [
+        { title: t('admin.common.admin'), href: '/admin' },
+        { title: t('admin.questions.breadcrumb'), href: '/admin/questions' },
+    ];
+
     const [search, setSearch] = useState(filters.search ?? '');
     const [categoryId, setCategory] = useState(filters.category_id ?? '');
 
@@ -54,7 +63,7 @@ export default function QuestionsIndex({
         );
 
     const destroy = (id: number) => {
-        if (confirm('Delete this question? This cannot be undone.')) {
+        if (confirm(t('admin.questions.confirm_delete'))) {
             router.delete(`/admin/questions/${id}`);
         }
     };
@@ -68,11 +77,15 @@ export default function QuestionsIndex({
                 preserveScroll: true,
                 onSuccess: () => {
                     toast.success(
-                        `Question ${!currentStatus ? 'activated' : 'deactivated'} successfully.`,
+                        t(
+                            !currentStatus
+                                ? 'admin.questions.activated'
+                                : 'admin.questions.deactivated',
+                        ),
                     );
                 },
                 onError: () => {
-                    toast.error('Failed to update status.');
+                    toast.error(t('admin.questions.status_failed'));
                 },
             },
         );
@@ -80,16 +93,18 @@ export default function QuestionsIndex({
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Manage Questions" />
+            <Head title={t('admin.questions.manage_title')} />
             <div className="flex flex-col gap-6 p-4 md:p-6">
                 <div className="flex items-center justify-between">
                     <Heading
-                        title="Questions"
-                        description={`${questions.total} questions in bank`}
+                        title={t('admin.questions.title')}
+                        description={t('admin.questions.count', {
+                            count: questions.total,
+                        })}
                     />
                     <Link href="/admin/questions/create">
                         <Button size="sm">
-                            <Plus className="mr-1.5 h-4 w-4" /> Add Question
+                            <Plus className="mr-1.5 h-4 w-4" /> {t('admin.questions.add')}
                         </Button>
                     </Link>
                 </div>
@@ -100,7 +115,7 @@ export default function QuestionsIndex({
                         <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
                             className="pl-9"
-                            placeholder="Search questions…"
+                            placeholder={t('admin.questions.search')}
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             onKeyDown={(e) =>
@@ -113,7 +128,7 @@ export default function QuestionsIndex({
                         onChange={(e) => setCategory(e.target.value)}
                         className="rounded-md border border-input bg-background px-3 py-2 text-sm"
                     >
-                        <option value="">All Categories</option>
+                        <option value="">{t('admin.questions.all_categories')}</option>
                         {categories.map((c) => (
                             <option key={c.id} value={c.id}>
                                 {c.name}
@@ -121,7 +136,7 @@ export default function QuestionsIndex({
                         ))}
                     </select>
                     <Button variant="outline" onClick={applyFilter}>
-                        Filter
+                        {t('admin.questions.filter')}
                     </Button>
                 </div>
 
@@ -133,12 +148,13 @@ export default function QuestionsIndex({
                                     <tr>
                                         {[
                                             '#',
-                                            'Question',
-                                            'Category',
-                                            'Difficulty',
-                                            'Options',
-                                            'Has Images',
-                                            'Active',
+                                            t('admin.questions.question'),
+
+                                            t('admin.questions.category'),
+                                            t('admin.questions.difficulty'),
+                                            t('admin.questions.options'),
+                                            t('admin.questions.has_images'),
+                                            t('admin.questions.active'),
                                             '',
                                         ].map((h) => (
                                             <th
@@ -173,7 +189,7 @@ export default function QuestionsIndex({
                                                                 src={
                                                                     q.image_url
                                                                 }
-                                                                alt="Question"
+                                                                alt={t('admin.questions.image_alt')}
                                                                 className="h-12 w-auto rounded-lg border border-muted bg-white object-contain"
                                                                 onError={(
                                                                     e,
@@ -199,7 +215,9 @@ export default function QuestionsIndex({
                                                         }
                                                         className="capitalize"
                                                     >
-                                                        {q.difficulty}
+                                                        {diffLabels[q.difficulty]
+                                                            ? t(diffLabels[q.difficulty])
+                                                            : q.difficulty}
                                                     </Badge>
                                                 </td>
                                                 <td className="px-4 py-3 text-muted-foreground">
@@ -240,7 +258,7 @@ export default function QuestionsIndex({
                                                         aria-checked={
                                                             q.is_active
                                                         }
-                                                        aria-label={`Toggle active status for question ${q.id}`}
+                                                        aria-label={t('admin.questions.toggle_label', { id: q.id })}
                                                     >
                                                         <span
                                                             className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
@@ -285,7 +303,7 @@ export default function QuestionsIndex({
                                                 colSpan={8}
                                                 className="py-10 text-center text-muted-foreground"
                                             >
-                                                No questions found.
+                                                {t('admin.questions.empty')}
                                             </td>
                                         </tr>
                                     )}
@@ -297,8 +315,11 @@ export default function QuestionsIndex({
                         {questions.links && (
                             <div className="flex items-center justify-between border-t px-4 py-3">
                                 <p className="text-xs text-muted-foreground">
-                                    Showing {questions.from}–{questions.to} of{' '}
-                                    {questions.total}
+                                    {t('admin.questions.showing', {
+                                        from: questions.from ?? '',
+                                        to: questions.to ?? '',
+                                        total: questions.total,
+                                    })}
                                 </p>
                                 <div className="flex gap-1">
                                     {questions.links.map((link, i) => (

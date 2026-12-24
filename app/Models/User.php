@@ -3,12 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 
-class User extends Authenticatable
+class User extends Authenticatable implements HasLocalePreference
 {
     use HasFactory, Notifiable, HasRoles;
 
@@ -32,6 +33,12 @@ class User extends Authenticatable
         'is_active'         => 'boolean',
         'has_paid_access'   => 'boolean',
     ];
+
+    /** Language used for notification emails. */
+    public function preferredLocale(): ?string
+    {
+        return $this->locale;
+    }
 
     // ─── Relationships ────────────────────────────────────────────────────────
 
