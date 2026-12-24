@@ -7,10 +7,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>404 - {{ __('errors.not_found') }} | WeCanDrivingSchool</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700,800" rel="stylesheet" />
+    <link href="https://fonts.bunny.net/css?family=outfit:400,500,600,700,800,900" rel="stylesheet" />
     <style>
         body {
-            font-family: 'Instrument Sans', sans-serif;
+            font-family: 'Outfit', sans-serif;
         }
 
         .hero-gradient {

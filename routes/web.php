@@ -8,6 +8,9 @@ use App\Http\Controllers\LocaleController;
 // welcome page
 Route::get('/', [WelcomeController::class, 'index'])->name('home');
 
+// public contact page
+Route::inertia('contact', 'contact')->name('contact');
+
 // language switching (guests and authenticated users)
 Route::post('locale', [LocaleController::class, 'update'])->middleware('throttle:30,1')->name('locale.update');
 

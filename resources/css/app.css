@@ -9,7 +9,7 @@
 
 @theme {
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
+        Outfit, ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 
@@ -129,7 +129,7 @@
     --sidebar-ring:
         oklch(0.3790 0.1460 265.5220);
     --font-sans:
-        Poppins, ui-sans-serif, sans-serif, system-ui;
+        Outfit, ui-sans-serif, sans-serif, system-ui;
     --font-serif:
         Source Serif 4, serif;
     --font-mono:
@@ -238,7 +238,7 @@
     --radius:
         0.7rem;
     --font-sans:
-        Poppins, ui-sans-serif, sans-serif, system-ui;
+        Outfit, ui-sans-serif, sans-serif, system-ui;
     --font-serif:
         Source Serif 4, serif;
     --font-mono:
@@ -291,7 +291,7 @@
 
 @theme inline {
     --font-sans:
-        Poppins, ui-sans-serif, sans-serif, system-ui;
+        Outfit, ui-sans-serif, sans-serif, system-ui;
     --font-mono:
         JetBrains Mono, monospace;
     --font-serif:

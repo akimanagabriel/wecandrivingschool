@@ -37,7 +37,7 @@ import {
 } from 'lucide-react';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { useTranslation } from '@/hooks/use-translation';
-import { dashboard, login, register } from '@/routes';
+import { contact, dashboard, login, register } from '@/routes';
 import type { TranslationKey } from '@/types/translation-keys';
 import { PricingPlan } from '@/types/wecan';
 
@@ -266,7 +266,7 @@ export default function Welcome({
         { label: t('welcome.nav.pricing'), href: '#pricing' },
         { label: t('welcome.nav.categories'), href: '#categories' },
         { label: t('welcome.nav.testimonials'), href: '#testimonials' },
-        { label: t('welcome.nav.contact'), href: '#contact' },
+        { label: t('welcome.nav.contact'), href: contact().url },
     ];
 
     const steps = [
@@ -295,7 +295,7 @@ export default function Welcome({
             <Head title={t('welcome.meta.title')}>
                 <link rel="preconnect" href="https://fonts.bunny.net" />
                 <link
-                    href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800,900"
+                    href="https://fonts.bunny.net/css?family=outfit:400,500,600,700,800,900"
                     rel="stylesheet"
                 />
                 <style>{`
@@ -308,7 +308,7 @@ export default function Welcome({
                         --navy-light: #2D4270;
                     }
                     body {
-                        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                        font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
                     }
                     .gold-gradient {
                         background: linear-gradient(135deg, #F5C518 0%, #D4A800 100%);

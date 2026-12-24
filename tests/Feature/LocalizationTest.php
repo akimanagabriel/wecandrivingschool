@@ -190,4 +190,12 @@ class LocalizationTest extends TestCase
             'Run: php artisan lang:types',
         );
     }
+
+    public function test_contact_page_is_public_and_localised(): void
+    {
+        $this->withSession(['locale' => 'rw'])
+            ->get('/contact')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('contact')->where('locale', 'rw'));
+    }
 }
