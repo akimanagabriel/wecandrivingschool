@@ -434,7 +434,7 @@ export default function Welcome({
                         </div>
 
                         {/* Desktop Navigation */}
-                        <div className="hidden items-center gap-8 md:flex">
+                        <div className="hidden items-center gap-8 lg:flex">
                             {navLinks.map((link) => (
                                 <a
                                     key={link.href}
@@ -478,7 +478,7 @@ export default function Welcome({
                                 onClick={() =>
                                     setMobileMenuOpen(!mobileMenuOpen)
                                 }
-                                className="ml-2 rounded-lg p-2 text-[#1B2A4A] hover:bg-[#1B2A4A]/5 md:hidden"
+                                className="ml-2 rounded-lg p-2 text-[#1B2A4A] hover:bg-[#1B2A4A]/5 lg:hidden"
                                 aria-label={t('welcome.nav.toggle_menu')}
                             >
                                 {mobileMenuOpen ? (
@@ -492,7 +492,7 @@ export default function Welcome({
 
                     {/* ── Mobile Menu ── */}
                     {mobileMenuOpen && (
-                        <div className="border-t border-[#1B2A4A]/10 bg-white px-6 py-4 md:hidden">
+                        <div className="border-t border-[#1B2A4A]/10 bg-white px-6 py-4 lg:hidden">
                             <div className="flex flex-col gap-3">
                                 {navLinks.map((link) => (
                                     <a

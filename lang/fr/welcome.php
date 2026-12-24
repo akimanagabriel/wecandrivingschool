@@ -1,0 +1,180 @@
+<?php
+
+return [
+    'meta' => [
+        'title' => 'WeCanDrivingSchool — La plateforme n° 1 du code de la route au Rwanda',
+    ],
+    'nav' => [
+        'features' => 'Atouts',
+        'pricing' => 'Tarifs',
+        'categories' => 'Catégories',
+        'testimonials' => 'Avis',
+        'contact' => 'Contact',
+        'toggle_menu' => 'Ouvrir ou fermer le menu',
+        'dashboard' => 'Mon tableau de bord',
+        'login' => 'Connexion',
+        'get_started' => 'Commencer',
+    ],
+    'slides' => [
+        'rules' => [
+            'alt' => "Voiture blanche de l'auto-école",
+            'title' => 'Maîtrisez le code de la route',
+            'subtitle' => 'Une formation théorique et pratique complète',
+        ],
+        'first_time' => [
+            'alt' => "Voiture bleue de l'auto-école",
+            'title' => 'Réussissez du premier coup',
+            'subtitle' => 'Des moniteurs expérimentés aux résultats prouvés',
+        ],
+        'confidence' => [
+            'alt' => "Voiture verte de l'auto-école",
+            'title' => 'Apprenez à conduire en confiance',
+            'subtitle' => 'Des leçons professionnelles adaptées à votre rythme',
+        ],
+        'vehicles' => [
+            'alt' => "Voiture rouge de l'auto-école",
+            'title' => 'Des véhicules sûrs et confortables',
+            'subtitle' => 'Des voitures modernes à doubles commandes',
+        ],
+        'scheduling' => [
+            'alt' => "Voiture grise de l'auto-école",
+            'title' => 'Des horaires flexibles',
+            'subtitle' => 'Réservez des leçons compatibles avec votre emploi du temps',
+        ],
+    ],
+    'carousel' => [
+        'previous' => 'Image précédente',
+        'next' => 'Image suivante',
+        'go_to' => "Aller à l'image :number",
+        'play' => 'Lancer le diaporama',
+        'pause' => 'Mettre le diaporama en pause',
+    ],
+    'hero' => [
+        'start_free' => "S'entraîner gratuitement",
+        'have_account' => "J'ai un compte",
+        'free_trial' => 'Essai gratuit disponible',
+        'attempts_per_person' => '2 tentatives par personne',
+    ],
+    'fleet' => [
+        'badge' => 'Nos véhicules',
+        'title' => 'Apprenez dans des véhicules modernes et sûrs',
+        'description' => 'Toutes nos voitures sont équipées de doubles commandes pour une sécurité maximale pendant vos leçons.',
+        'features' => 'Doubles commandes • Clim • GPS',
+        'white' => [
+            'alt' => "Voiture blanche de l'auto-école",
+            'label' => 'Blanche',
+        ],
+        'silver' => [
+            'alt' => "Voiture grise de l'auto-école",
+            'label' => 'Grise',
+        ],
+        'blue' => [
+            'alt' => "Voiture bleue de l'auto-école",
+            'label' => 'Bleue',
+        ],
+        'red' => [
+            'alt' => "Voiture rouge de l'auto-école",
+            'label' => 'Rouge',
+        ],
+    ],
+    'stats' => [
+        'questions' => "Questions d'entraînement",
+        'duration' => '20 min',
+        'timed' => 'Quiz chronométrés',
+        'categories' => 'Thèmes',
+        'pass_mark' => 'Seuil de réussite',
+    ],
+    'features' => [
+        'badge' => 'Pourquoi nous choisir',
+        'title' => "Tout ce qu'il faut pour réussir",
+        'description' => "WeCanDrivingSchool est conçu spécialement pour l'examen du code de la route au Rwanda.",
+        'bank' => [
+            'title' => "Plus de 400 questions d'examen",
+            'description' => 'Panneaux, règles de circulation, maîtrise du véhicule, sécurité routière et premiers secours.',
+        ],
+        'timer' => [
+            'title' => 'Chrono de 20 minutes',
+            'description' => "Les conditions réelles de l'examen, avec un compte à rebours contrôlé par le serveur : impossible de tricher.",
+        ],
+        'feedback' => [
+            'title' => 'Correction immédiate',
+            'description' => 'Voyez les bonnes et les mauvaises réponses avec explications juste après chaque quiz.',
+        ],
+        'secure' => [
+            'title' => 'Sûr et fiable',
+            'description' => "La confiance de centaines d'élèves qui préparent l'examen du code au Rwanda.",
+        ],
+    ],
+    'steps' => [
+        'badge' => 'Comment ça marche',
+        'title' => 'Prêt en 3 étapes simples',
+        'account' => [
+            'title' => 'Créez votre compte',
+            'description' => 'Inscription gratuite en moins de 2 minutes. Aucune carte bancaire requise.',
+        ],
+        'plan' => [
+            'title' => 'Choisissez votre formule',
+            'description' => 'Prenez la formule qui vous convient et payez par MTN MoMo ou Airtel Money.',
+        ],
+        'practice' => [
+            'title' => 'Entraînez-vous et réussissez',
+            'description' => 'Faites des quiz chronométrés sans limite et revoyez les réponses expliquées après chaque tentative.',
+        ],
+    ],
+    'pricing' => [
+        'badge' => 'Tarifs',
+        'title' => "Choisissez votre formule d'accès",
+        'description' => 'Payez par MTN MoMo ou Airtel Money. Chaque formule donne accès à toutes les catégories de quiz.',
+        'per_month' => 'RWF / mois',
+        'unlimited' => 'Quiz en nombre illimité',
+        'bank' => 'Plus de 400 questions',
+        'results' => 'Résultats et explications immédiats',
+        'progress' => 'Suivi de vos progrès',
+        'mobile_money' => 'MTN MoMo et Airtel Money',
+        'get_started_today' => "Commencer aujourd'hui",
+        'login_to_access' => 'Se connecter pour y accéder',
+        'duration_access' => 'Accès :duration',
+        'book_practical' => 'Réserver des leçons pratiques',
+        'footnote' => 'Paiement par MTN Mobile Money · Airtel Money · Sécurisé et chiffré',
+    ],
+    'categories' => [
+        'badge' => 'Catégories de quiz',
+        'title' => '5 catégories de 80 questions',
+        'count' => ':count questions',
+        'road_signs' => 'Panneaux',
+        'traffic_rules' => 'Règles de circulation',
+        'vehicle_control' => 'Maîtrise du véhicule',
+        'road_safety' => 'Sécurité routière',
+        'first_aid' => 'Premiers secours',
+    ],
+    'testimonials' => [
+        'badge' => 'Avis des élèves',
+        'title' => 'Ce que disent nos élèves',
+        'jean' => "Reçu du premier coup ! Les quiz chronométrés m'ont vraiment préparé à l'examen.",
+        'amina' => "Excellentes questions avec des explications claires. La correction m'a beaucoup appris.",
+        'patrick' => "Très facile à utiliser. Après 5 quiz d'entraînement, j'ai réussi l'examen avec 85 %.",
+    ],
+    'contact' => [
+        'description' => 'La principale plateforme en ligne du Rwanda pour réviser le code de la route. Nous aidons les élèves à réussir en confiance depuis le premier jour.',
+        'cta_title' => 'Prêt à décrocher votre permis ?',
+        'cta_description' => "Rejoignez les centaines d'élèves qui ont réussi avec WeCanDrivingSchool.",
+        'create_account' => 'Créer un compte gratuit →',
+    ],
+    'contact_page' => [
+        'title' => 'Contactez-nous',
+        'description' => 'Une question sur les leçons, les quiz ou les paiements ? Choisissez comment nous joindre.',
+        'whatsapp' => 'WhatsApp',
+        'whatsapp_action' => 'Discuter sur WhatsApp',
+        'email' => 'E-mail',
+        'email_action' => 'Envoyer un e-mail',
+        'phone' => 'Téléphone',
+        'phone_action' => 'Appelez-nous',
+        'back_home' => "Retour à l'accueil",
+        'whatsapp_message' => "Bonjour WeCan Driving School, je souhaite avoir plus d'informations sur vos cours de code de la route.",
+        'email_subject' => "Demande d'informations sur WeCan Driving School",
+        'email_body' => "Bonjour WeCan Driving School,\n\nJe souhaite avoir plus d'informations sur vos cours de code de la route.\n\nMerci.",
+    ],
+    'footer' => [
+        'rights' => '© :year WeCanDrivingSchool — Kigali, Rwanda. Tous droits réservés.',
+    ],
+];

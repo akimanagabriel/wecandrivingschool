@@ -44,10 +44,14 @@ export function translateChoice(
     key: TranslationKey,
     count: number,
     replace: Replacements = {},
+    locale = 'en',
 ): string {
     const [one, other] = translate(translations, key).split('|');
 
-    return interpolate(count === 1 ? one : (other ?? one), {
+    // French also uses the singular for zero.
+    const singular = locale === 'fr' ? count < 2 : count === 1;
+
+    return interpolate(singular ? one : (other ?? one), {
         count,
         ...replace,
     });
@@ -112,5 +116,8 @@ export function formatDate(
         month: { year: 'numeric', month: 'long' },
     };
 
-    return new Intl.DateTimeFormat('en-US', options[style]).format(date);
+    return new Intl.DateTimeFormat(
+        locale === 'fr' ? 'fr-FR' : 'en-US',
+        options[style],
+    ).format(date);
 }

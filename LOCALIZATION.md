@@ -1,4 +1,4 @@
-# Localization (English `en`, Kinyarwanda `rw`)
+# Localization (English `en`, Kinyarwanda `rw`, French `fr`)
 
 ## How it works
 | Piece | File |
@@ -15,19 +15,18 @@
 Admin strings are sent only to administrators. Missing keys fall back to English.
 
 ## Translation files
-`lang/{en,rw}/`: `messages` (shared UI and server messages), `auth`, `student`, `guest`, `public`, `welcome`,
+`lang/{en,rw,fr}/`: `messages` (shared UI and server messages), `auth`, `student`, `guest`, `public`, `welcome`,
 `settings`, `admin`, `billing` (payments, pricing, links, PDF), `errors` (403/404), `validation`, `passwords`,
-`pagination`. `lang/rw.json` holds Laravel/Fortify framework sentences and e-mail text.
+`pagination`. `lang/rw.json` and `lang/fr.json` hold Laravel/Fortify framework sentences and e-mail text.
 
 ## Adding or changing text
 1. Add the key to the same file in every language. Placeholders look like `:name`; plurals `one|many`.
 2. Run `php artisan lang:types` (a test fails if you forget), then use `t('group.key')`.
 
-## Adding a language (example `fr`)
-1. Add `'fr' => 'Français'` to `supported` in `config/localization.php`.
-2. Copy `lang/en/` to `lang/fr/` and `lang/rw.json` to `lang/fr.json`, then translate.
-3. If the language needs dates the browser cannot format, or more than two plural forms, extend `resources/js/lib/i18n.ts`.
-   Otherwise change the `'en-US'` in `formatDate` to follow the locale.
+## Adding a language (example `sw`)
+1. Add `'sw' => 'Kiswahili'` to `supported` in `config/localization.php`.
+2. Copy `lang/en/` to `lang/sw/` and `lang/rw.json` to `lang/sw.json`, then translate.
+3. Give it its date format (and plural rule, if it differs from English) in `resources/js/lib/i18n.ts`.
 
 ## Deploying
 ```

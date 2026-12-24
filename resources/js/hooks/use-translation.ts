@@ -22,8 +22,8 @@ export function useTranslation() {
     );
     const tc = useCallback(
         (key: TranslationKey, count: number, replace?: Replacements) =>
-            translateChoice(translations, key, count, replace),
-        [translations],
+            translateChoice(translations, key, count, replace, locale),
+        [translations, locale],
     );
     const date = useCallback(
         (value: string | number | Date, style?: DateStyle) =>

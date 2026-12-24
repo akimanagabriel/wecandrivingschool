@@ -9,6 +9,7 @@ return [
     'supported' => [
         'en' => 'English',
         'rw' => 'Kinyarwanda',
+        'fr' => 'Français',
     ],
 
     // Translation files (lang/{locale}/{group}.php) sent to the React app.

@@ -455,7 +455,10 @@ export default function PaymentsIndex({ payments, totals, filters }: Props) {
                                                                     : new Date(
                                                                           p.paid_at,
                                                                       ).toLocaleDateString(
-                                                                          'en-RW',
+                                                                          locale ===
+                                                                              'fr'
+                                                                              ? 'fr-FR'
+                                                                              : 'en-RW',
                                                                           {
                                                                               day: 'numeric',
                                                                               month: 'short',

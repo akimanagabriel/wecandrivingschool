@@ -57,7 +57,7 @@ class LocalizationTest extends TestCase
 
     public function test_unsupported_values_are_rejected_and_ignored(): void
     {
-        foreach (['fr', '../../etc', '', ['rw']] as $value) {
+        foreach (['de', '../../etc', '', ['rw']] as $value) {
             $this->post(route('locale.update'), ['locale' => $value])->assertSessionHasErrors('locale');
         }
 
@@ -141,6 +141,19 @@ class LocalizationTest extends TestCase
             ->assertSessionHasErrors(['email' => trans('auth.failed', [], 'rw')]);
     }
 
+    public function test_french_is_supported(): void
+    {
+        $this->post(route('locale.update'), ['locale' => 'fr'])
+            ->assertSessionHas('locale', 'fr');
+
+        $this->get(route('login'))->assertInertia(fn (Assert $page) => $page
+            ->where('locale', 'fr')
+            ->where('translations.auth.login.submit', 'Se connecter'));
+
+        $this->post(route('login.store'), [])
+            ->assertSessionHasErrors(['email' => 'Le champ adresse e-mail est obligatoire.']);
+    }
+
     public function test_admin_strings_are_only_sent_to_admins(): void
     {
         $this->get(route('login'))->assertInertia(fn (Assert $page) => $page->missing('translations.admin'));
@@ -155,7 +168,7 @@ class LocalizationTest extends TestCase
         $this->actingAs($this->user(['locale' => 'rw']))->get('/admin')->assertForbidden();
     }
 
-    public function test_both_languages_have_the_same_keys_and_placeholders(): void
+    public function test_all_languages_have_the_same_keys_and_placeholders(): void
     {
         foreach (glob(lang_path('en/*.php')) as $file) {
             $group = basename($file);
@@ -166,18 +179,21 @@ class LocalizationTest extends TestCase
             }
 
             $en = Arr::dot(require $file);
-            $rw = Arr::dot(require lang_path("rw/{$group}"));
 
-            $this->assertEqualsCanonicalizing(array_keys($en), array_keys($rw), $group);
+            foreach (['rw', 'fr'] as $locale) {
+                $other = Arr::dot(require lang_path("{$locale}/{$group}"));
 
-            foreach ($en as $key => $line) {
-                preg_match_all('/:[a-zA-Z_]+/', $line, $expected);
-                preg_match_all('/:[a-zA-Z_]+/', $rw[$key], $actual);
-                $this->assertEqualsCanonicalizing(
-                    array_unique($expected[0]),
-                    array_unique($actual[0]),
-                    "{$group}: {$key}",
-                );
+                $this->assertEqualsCanonicalizing(array_keys($en), array_keys($other), "{$locale}/{$group}");
+
+                foreach ($en as $key => $line) {
+                    preg_match_all('/:[a-zA-Z_]+/', $line, $expected);
+                    preg_match_all('/:[a-zA-Z_]+/', $other[$key], $actual);
+                    $this->assertEqualsCanonicalizing(
+                        array_unique($expected[0]),
+                        array_unique($actual[0]),
+                        "{$locale}/{$group}: {$key}",
+                    );
+                }
             }
         }
     }
