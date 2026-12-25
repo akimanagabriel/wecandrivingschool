@@ -44,6 +44,18 @@ return [
     ],
     'confirm_delete' => 'Delete ":title"? Its file is removed for good.',
     'empty' => 'No notes yet.',
+    'upload' => [
+        'title' => 'Uploading your note',
+        'title_failed' => 'Upload failed',
+        'step_read' => 'Reading the PDF',
+        'step_pages' => 'Uploading pages',
+        'step_pages_count' => 'Uploading page :page of :total',
+        'step_save' => 'Saving the note',
+        'time_left' => 'About :time left',
+        'keep_open' => 'Keep this tab open until the upload finishes.',
+        'retry' => 'Try again',
+        'failed' => 'The upload stopped. Check your connection and try again.',
+    ],
     'form' => [
         'create_title' => 'New note',
         'edit_title' => 'Edit note',
@@ -61,8 +73,6 @@ return [
         'featured' => 'Show first in the library',
         'save' => 'Save',
         'processing' => 'Uploading and preparing pages…',
-        'converting' => 'Preparing page :page of :total…',
-        'upload_failed' => 'The upload stopped. Check your connection and press Save again.',
         'cancel' => 'Cancel',
     ],
     'settings' => [

@@ -44,6 +44,18 @@ return [
     ],
     'confirm_delete' => 'Supprimer « :title » ? Son fichier sera définitivement supprimé.',
     'empty' => 'Aucun cours pour le moment.',
+    'upload' => [
+        'title' => 'Envoi de votre note',
+        'title_failed' => 'Échec de l\'envoi',
+        'step_read' => 'Lecture du PDF',
+        'step_pages' => 'Envoi des pages',
+        'step_pages_count' => 'Envoi de la page :page sur :total',
+        'step_save' => 'Enregistrement de la note',
+        'time_left' => 'Environ :time restantes',
+        'keep_open' => 'Gardez cet onglet ouvert jusqu\'à la fin de l\'envoi.',
+        'retry' => 'Réessayer',
+        'failed' => 'L\'envoi s\'est arrêté. Vérifiez votre connexion et réessayez.',
+    ],
     'form' => [
         'create_title' => 'Nouveau cours',
         'edit_title' => 'Modifier le cours',
@@ -61,8 +73,6 @@ return [
         'featured' => 'Afficher en premier dans la bibliothèque',
         'save' => 'Enregistrer',
         'processing' => 'Importation et préparation des pages…',
-        'converting' => 'Préparation de la page :page sur :total…',
-        'upload_failed' => 'L\'envoi s\'est arrêté. Vérifiez votre connexion et appuyez à nouveau sur Enregistrer.',
         'cancel' => 'Annuler',
     ],
     'settings' => [

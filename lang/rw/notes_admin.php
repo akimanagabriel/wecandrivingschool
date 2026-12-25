@@ -44,6 +44,18 @@ return [
     ],
     'confirm_delete' => 'Gusiba ":title"? Dosiye yaryo irasibwa burundu.',
     'empty' => 'Nta masomo arahari.',
+    'upload' => [
+        'title' => 'Turimo kohereza inyandiko yawe',
+        'title_failed' => 'Kohereza byanze',
+        'step_read' => 'Gusoma PDF',
+        'step_pages' => 'Kohereza impapuro',
+        'step_pages_count' => 'Kohereza urupapuro :page kuri :total',
+        'step_save' => 'Kubika inyandiko',
+        'time_left' => 'Hasigaye nka :time',
+        'keep_open' => 'Ntufunge iyi paji kugeza kohereza birangiye.',
+        'retry' => 'Ongera ugerageze',
+        'failed' => 'Kohereza byahagaze. Reba interineti wongere ugerageze.',
+    ],
     'form' => [
         'create_title' => 'Isomo rishya',
         'edit_title' => 'Hindura isomo',
@@ -61,8 +73,6 @@ return [
         'featured' => 'Rigaragare mbere mu isomero',
         'save' => 'Bika',
         'processing' => 'Turimo gushyiraho no gutegura impapuro…',
-        'converting' => 'Turimo gutegura urupapuro :page kuri :total…',
-        'upload_failed' => 'Kohereza byahagaze. Reba interineti wongere ukande Bika.',
         'cancel' => 'Reka',
     ],
     'settings' => [

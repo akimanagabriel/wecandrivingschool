@@ -2,6 +2,8 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
+import NoteUploadDialog from '@/components/note-upload-dialog';
+import type { Upload } from '@/components/note-upload-dialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -47,66 +49,165 @@ export default function NoteForm({
         cover: null as File | null,
     });
 
-    const [converting, setConverting] = useState<[number, number] | null>(null);
-    const [uploadError, setUploadError] = useState('');
-    const busy = form.processing || converting !== null;
+    const [upload, setUpload] = useState<Upload | null>(null);
+    const busy = form.processing || upload !== null;
+    // Raised to abandon an upload: cancelled, retried or the page was left.
+    const run = useRef(0);
+    const preview = useRef<string | null>(null);
+    const active = upload !== null && upload.phase !== 'error';
 
-    // Leaving the page (Cancel, menu links) must also stop an upload.
-    const onPage = useRef(true);
-    useEffect(() => {
-        onPage.current = true;
-
-        return () => {
-            onPage.current = false;
-        };
-    }, []);
-
-    const submit = async (event: FormEvent) => {
-        event.preventDefault();
-        setUploadError('');
-        const file = form.data.pdf;
-        let upload: { upload_id: string; total_pages: number } | null = null;
-
-        if (file) {
-            setConverting([0, 0]);
-
-            try {
-                upload = await uploadPdfPages(file, maxPages, (page, total) => {
-                    if (!onPage.current) {
-                        throw new Error('cancelled');
-                    }
-
-                    setConverting([page, total]);
-                });
-            } catch (error) {
-                setUploadError(
-                    (error as Error).message === 'unreadable'
-                        ? t('notes_admin.errors.unreadable_pdf')
-                        : (error as Error).message === 'too_long'
-                          ? t('notes_admin.errors.too_many_pages', {
-                                max: maxPages,
-                            })
-                          : t('notes_admin.form.upload_failed'),
-                );
-                setConverting(null);
-
-                return;
-            }
+    const showPreview = (image: Blob | null) => {
+        if (preview.current) {
+            URL.revokeObjectURL(preview.current);
         }
 
-        if (!onPage.current) {
+        preview.current = image ? URL.createObjectURL(image) : null;
+
+        return preview.current;
+    };
+
+    useEffect(
+        () => () => {
+            run.current++;
+        },
+        [],
+    );
+
+    // Warns before closing or reloading the tab in the middle of an upload.
+    useEffect(() => {
+        if (!active) {
             return;
         }
 
+        const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+        window.addEventListener('beforeunload', warn);
+
+        return () => window.removeEventListener('beforeunload', warn);
+    }, [active]);
+
+    const send = (
+        extra: { upload_id: string; total_pages: number } | null,
+        callbacks: Parameters<typeof form.post>[1] = {},
+    ) => {
         form.transform((data) => ({
             ...data,
-            ...upload,
+            ...extra,
             pdf: data.pdf && data.pdf.size <= maxPdfBytes ? data.pdf : null,
         }));
         form.post(note ? `/admin/notes/${note.id}` : '/admin/notes', {
             forceFormData: true,
-            onFinish: () => setConverting(null),
+            ...callbacks,
         });
+    };
+
+    const uploadFile = async (file: File) => {
+        const id = ++run.current;
+        const started = Date.now();
+        let state: Upload = {
+            fileName: file.name,
+            phase: 'reading',
+            page: 0,
+            total: 0,
+            percent: 0,
+            preview: showPreview(null),
+            secondsLeft: null,
+            error: '',
+        };
+        const show = (changes: Partial<Upload>) => {
+            state = { ...state, ...changes };
+            setUpload(state);
+        };
+        const fail = (error: string) => show({ phase: 'error', error });
+        show({});
+
+        let result: { upload_id: string; total_pages: number };
+
+        try {
+            result = await uploadPdfPages(
+                file,
+                maxPages,
+                (page, total, image) => {
+                    if (run.current !== id) {
+                        throw new Error('cancelled');
+                    }
+
+                    const done = page - 1;
+                    show({
+                        phase: 'pages',
+                        page,
+                        total,
+                        // The last few percent are for saving the note.
+                        percent: Math.round((done / total) * 95),
+                        preview: image ? showPreview(image) : state.preview,
+                        secondsLeft:
+                            done < 3
+                                ? null
+                                : Math.ceil(
+                                      (((Date.now() - started) / done) *
+                                          (total - done)) /
+                                          1000,
+                                  ),
+                    });
+                },
+            );
+        } catch (error) {
+            const reason = (error as Error).message;
+
+            if (run.current === id) {
+                fail(
+                    reason === 'unreadable'
+                        ? t('notes_admin.errors.unreadable_pdf')
+                        : reason === 'too_long'
+                          ? t('notes_admin.errors.too_many_pages', {
+                                max: maxPages,
+                            })
+                          : t('notes_admin.upload.failed'),
+                );
+            }
+
+            return;
+        }
+
+        if (run.current !== id) {
+            return;
+        }
+
+        show({ phase: 'saving', percent: 95, secondsLeft: null });
+        let settled = false;
+
+        send(result, {
+            onSuccess: () => {
+                settled = true;
+                setUpload(null);
+            },
+            onError: (errors) => {
+                settled = true;
+                fail(Object.values(errors)[0]);
+            },
+            onFinish: () => {
+                // Neither of the above: the server or the connection failed.
+                if (!settled) {
+                    fail(t('notes_admin.upload.failed'));
+                }
+            },
+        });
+    };
+
+    const cancelUpload = () => {
+        run.current++;
+        showPreview(null);
+        setUpload(null);
+    };
+
+    const submit = (event: FormEvent) => {
+        event.preventDefault();
+        form.clearErrors();
+
+        if (form.data.pdf) {
+            void uploadFile(form.data.pdf);
+        } else {
+            send(null);
+        }
     };
 
     return (
@@ -118,6 +219,11 @@ export default function NoteForm({
             ]}
         >
             <Head title={title} />
+            <NoteUploadDialog
+                upload={upload}
+                onCancel={cancelUpload}
+                onRetry={() => form.data.pdf && void uploadFile(form.data.pdf)}
+            />
             <div className="mx-auto w-full max-w-2xl p-4 md:p-6">
                 <Heading title={title} />
                 <Card>
@@ -226,9 +332,7 @@ export default function NoteForm({
                                 <p className="text-xs text-muted-foreground">
                                     {t('notes_admin.form.pdf_help')}
                                 </p>
-                                <InputError
-                                    message={uploadError || form.errors.pdf}
-                                />
+                                <InputError message={form.errors.pdf} />
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="cover">
@@ -289,17 +393,12 @@ export default function NoteForm({
                                 {t('notes_admin.form.featured')}
                             </label>
                             <div className="flex flex-wrap items-center justify-end gap-2">
-                                {busy && (
+                                {form.processing && !upload && (
                                     <span
                                         role="status"
                                         className="text-sm text-muted-foreground"
                                     >
-                                        {converting && !form.processing
-                                            ? t('notes_admin.form.converting', {
-                                                  page: converting[0],
-                                                  total: converting[1],
-                                              })
-                                            : t('notes_admin.form.processing')}
+                                        {t('notes_admin.form.processing')}
                                     </span>
                                 )}
                                 <Button asChild variant="outline">

@@ -7,19 +7,22 @@ import axios from 'axios';
 export async function uploadPdfPages(
     file: File,
     maxPages: number,
-    onProgress: (page: number, total: number) => void,
+    // Called before each page, and again with its picture once it is drawn.
+    // Throwing from it stops the upload.
+    onProgress: (page: number, total: number, image?: Blob) => void,
 ): Promise<{ upload_id: string; total_pages: number }> {
     // Loaded only when an administrator actually uploads a document.
     const [pdfjs, { default: PdfWorker }] = await Promise.all([
         import('pdfjs-dist/legacy/build/pdf.mjs'),
         import('pdfjs-dist/legacy/build/pdf.worker.min.mjs?worker'),
     ]);
+    const data = await file.arrayBuffer();
     const worker = new PdfWorker();
     pdfjs.GlobalWorkerOptions.workerPort = worker;
 
     try {
         const document_ = await pdfjs
-            .getDocument({ data: await file.arrayBuffer() })
+            .getDocument({ data })
             .promise.catch(() => {
                 throw new Error('unreadable');
             });
@@ -47,14 +50,19 @@ export async function uploadPdfPages(
                 await send(0, await render(page, 640));
             }
 
-            await send(number, await render(page, 1600));
+            const image = await render(page, 1600);
+            onProgress(number, total, image);
+            await send(number, image);
             page.cleanup();
         }
 
         return { upload_id: uploadId, total_pages: total };
     } finally {
         worker.terminate();
-        pdfjs.GlobalWorkerOptions.workerPort = null;
+
+        if (pdfjs.GlobalWorkerOptions.workerPort === worker) {
+            pdfjs.GlobalWorkerOptions.workerPort = null;
+        }
     }
 }
 
