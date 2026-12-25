@@ -15,9 +15,13 @@ use Inertia\Response;
 
 class PaymentController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request, ItecPayment $itecPayment): Response
     {
         $user = $request->user();
+
+        // Catches up on recent payments whose confirmation never arrived.
+        $user->payments()->where('status', 'pending')->where('created_at', '>', now()->subDays(2))
+            ->latest()->limit(3)->get()->each(fn (Payment $p) => $itecPayment->settle($p));
 
         return Inertia::render('student/payment', [
             'hasAccess' => $user->hasActiveAccess(),
@@ -101,9 +105,12 @@ class PaymentController extends Controller
         return redirect()->route('student.payment.success', $payment->id);
     }
 
-    public function success(Payment $payment): Response
+    public function success(Payment $payment, ItecPayment $itecPayment): Response
     {
         abort_if($payment->user_id !== Auth::id(), 403);
+
+        // This page reloads while waiting, which asks ITEC again.
+        $itecPayment->settle($payment);
 
         return Inertia::render('student/payment-success', [
             'payment' => [

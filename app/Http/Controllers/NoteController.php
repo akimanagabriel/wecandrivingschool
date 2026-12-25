@@ -55,8 +55,13 @@ class NoteController extends Controller
         ]);
     }
 
-    public function show(Request $request, Note $note): Response
+    public function show(Request $request, Note $note, ItecPayment $itec): Response
     {
+        // Asks ITEC about a waiting purchase before deciding what can be read.
+        $request->user()->notePurchases()->where('note_id', $note->id)
+            ->where('status', NotePurchase::PENDING)->where('created_at', '>', now()->subDays(2))
+            ->latest()->limit(3)->get()->each(fn (NotePurchase $p) => $itec->settle($p));
+
         $access = new NoteAccess($request->user());
         abort_unless($access->canView($note), 404);
 

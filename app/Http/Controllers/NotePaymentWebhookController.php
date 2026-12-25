@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Log;
 /** ITEC's payment callback, for both quiz plans and premium notes. */
 class NotePaymentWebhookController extends Controller
 {
-    public function __invoke(Request $request): JsonResponse
+    public function __invoke(Request $request, ItecPayment $itec): JsonResponse
     {
         $id = $request->input('transID') ?? $request->input('data.transaction_id');
         $status = $request->input('status') ?? $request->input('data.status');
@@ -39,6 +39,11 @@ class NotePaymentWebhookController extends Controller
         ]);
 
         if ($status === 'SUCCESSFUL') {
+            // A second opinion: never unlock something ITEC itself reports as failed.
+            if ($payment->status === 'pending' && $itec->status($id) === 'FAILED') {
+                return response()->json(['message' => 'Status mismatch'], 409);
+            }
+
             $payment->markCompleted('itec_callback');
         } elseif (in_array($status, ['FAILED', 'REJECTED', 'CANCELLED'], true)) {
             $payment->markFailed(['callback_status' => $status]);

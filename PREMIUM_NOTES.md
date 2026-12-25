@@ -41,7 +41,7 @@ Quiz plans and notes both use `POST https://pay.itecpay.rw/api3/pay`.
 
 1. The payment is saved as **pending** with a new UUID (`req_ref`), then ITEC prompts the customer's phone.
 2. ITEC calls the `callback_url` sent with that payment (`/webhooks/itec/payment?token=...`). Only `SUCCESSFUL` unlocks access. Each payment has its own token, so you do not need to register the address with ITEC.
-3. The customer's waiting page updates by itself.
+3. The customer's waiting page updates by itself. While a payment is pending, that page, the Pay page and the note page also ask `POST /api/verify` (`action: status_check`), in case the callback never arrives. This happens when the customer opens one of those pages; no cron job is needed.
 
 `APP_URL` in the server's `.env` must be your exact live address, for example `https://www.wecandrivingschool.com`. Do not change `APP_KEY` while payments are pending.
 
@@ -57,11 +57,11 @@ The callback reports the amount after ITEC's charge; it is written to the log, n
 - Screenshots and screen recording cannot be prevented.
 
 ## Tests
-`php artisan test`: 85 passed. A 60-page PDF was also uploaded through the admin form in a browser. Pint, TypeScript, Prettier and the production build pass. ESLint: 0 errors.
+`php artisan test`: 86 passed. A 60-page PDF was also uploaded through the admin form in a browser. Pint, TypeScript, Prettier and the production build pass. ESLint: 0 errors.
 ITEC was faked in tests; no real payment has been made.
 
 ## Limitations
-- ITEC's status check is not used yet; add it once that page of their guide is available.
+- The reply format of ITEC's status check was not documented. Only a clear `SUCCESSFUL` or `FAILED` is acted on; anything else is written to the log.
 - The price of the default note (2,000 RWF) is a placeholder.
 - The original PDF is also stored only if it fits your PHP upload limit (at most 20 MB). Readers use the page images, so nothing else depends on it; keep your own copy.
 - Use a recent browser for uploading.

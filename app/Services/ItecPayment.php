@@ -2,7 +2,10 @@
 
 namespace App\Services;
 
+use App\Models\NotePurchase;
+use App\Models\Payment;
 use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -76,6 +79,61 @@ class ItecPayment
             Log::error('ItecPayment::cashOut failed', ['phone' => $phone, 'amount' => $amount, 'error' => $e->getMessage()]);
             throw $e;
         }
+    }
+
+    /**
+     * Asks ITEC what happened to a payment.
+     *
+     * @return 'SUCCESSFUL'|'FAILED'|'PENDING'|null null when ITEC gave no clear answer
+     */
+    public function status(string $reference): ?string
+    {
+        try {
+            $response = Http::timeout(10)->asJson()->post("{$this->url}/api/verify", [
+                'key' => $this->key,
+                'action' => 'status_check',
+                'req_ref' => $reference,
+            ]);
+        } catch (\Exception $e) {
+            Log::warning('ITEC status check failed', ['transaction_id' => $reference, 'error' => $e->getMessage()]);
+
+            return null;
+        }
+
+        $status = $response->json('data.status') ?? $response->json('status');
+        $answeredFor = $response->json('data.transaction_id') ?? $response->json('data.transID');
+
+        if ($response->successful() && is_string($status) && in_array($answeredFor, [null, $reference], true)) {
+            $status = strtoupper($status);
+
+            if (in_array($status, ['SUCCESSFUL', 'FAILED', 'PENDING'], true)) {
+                return $status;
+            }
+        }
+
+        // Kept so that an unexpected reply format can be seen and supported.
+        Log::info('ITEC status check gave no clear answer', ['transaction_id' => $reference, 'reply' => $response->body()]);
+
+        return null;
+    }
+
+    /**
+     * Brings a waiting payment up to date, in case ITEC's callback never arrived.
+     * Asks at most once every ten seconds for each payment.
+     */
+    public function settle(Payment|NotePurchase $payment): void
+    {
+        $reference = $payment->transaction_id;
+
+        if ($payment->status !== 'pending' || ! $reference || ! Cache::add("itec-check:{$reference}", true, 10)) {
+            return;
+        }
+
+        match ($this->status($reference)) {
+            'SUCCESSFUL' => $payment->markCompleted('itec_status_check'),
+            'FAILED' => $payment->markFailed(['checked_status' => 'FAILED']),
+            default => null,
+        };
     }
 
     /** True when ITEC took the request. This does not mean the customer has paid. */

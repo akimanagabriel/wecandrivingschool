@@ -101,4 +101,35 @@ class ItecPaymentTest extends TestCase
 
         $this->assertSame('failed', $this->start($this->student())->status);
     }
+
+    public function test_the_status_check_confirms_a_payment_when_no_callback_arrives(): void
+    {
+        config(['services.itec.api_url' => 'https://pay.itecpay.rw', 'services.itec.api_key' => 'k']);
+        $reply = ['status' => 200, 'data' => ['status' => 'PENDING']];
+        Http::fake(function ($request) use (&$reply) {
+            return Http::response($reply);
+        });
+        $student = $this->student();
+        $payment = $this->start($student);
+        $page = "/student/payment/success/{$payment->id}";
+
+        $this->actingAs($student)->get($page)->assertOk();
+        Http::assertSent(fn ($request) => $request->url() === 'https://pay.itecpay.rw/api/verify'
+            && $request['action'] === 'status_check'
+            && $request['req_ref'] === $payment->transaction_id);
+
+        // An unclear reply, or one about another payment, unlocks nothing.
+        foreach ([['status' => 200], ['status' => 200, 'data' => ['status' => 'SUCCESSFUL', 'transaction_id' => 'other']]] as $reply) {
+            $this->travel(11)->seconds();
+            $this->actingAs($student)->get($page)->assertOk();
+            $this->assertSame('pending', $payment->refresh()->status);
+        }
+
+        $reply = ['status' => 200, 'data' => ['status' => 'SUCCESSFUL', 'transaction_id' => $payment->transaction_id]];
+        $this->travel(11)->seconds();
+        $this->actingAs($student)->get($page)->assertOk();
+
+        $this->assertSame('completed', $payment->refresh()->status);
+        $this->assertTrue($student->fresh()->hasActiveAccess());
+    }
 }

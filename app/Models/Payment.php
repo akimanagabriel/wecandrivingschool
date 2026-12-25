@@ -70,9 +70,13 @@ class Payment extends Model
 
     public function markFailed(array $details = []): void
     {
-        if ($this->status === 'pending') {
-            $this->update(['status' => 'failed', 'metadata' => [...($this->metadata ?? []), ...$details]]);
-        }
+        // The condition is in the query so a payment just completed is never undone.
+        static::query()->whereKey($this->id)->where('status', 'pending')->update([
+            'status' => 'failed',
+            'metadata' => json_encode([...($this->metadata ?? []), ...$details]),
+        ]);
+
+        $this->refresh();
     }
 
     public function isCompleted(): bool
