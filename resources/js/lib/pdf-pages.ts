@@ -11,21 +11,9 @@ export async function uploadPdfPages(
     // Throwing from it stops the upload.
     onProgress: (page: number, total: number, image?: Blob) => void,
 ): Promise<{ upload_id: string; total_pages: number }> {
-    // Loaded only when an administrator actually uploads a document.
-    const [pdfjs, { default: PdfWorker }] = await Promise.all([
-        import('pdfjs-dist/legacy/build/pdf.mjs'),
-        import('pdfjs-dist/legacy/build/pdf.worker.min.mjs?worker'),
-    ]);
-    const data = await file.arrayBuffer();
-    const worker = new PdfWorker();
-    pdfjs.GlobalWorkerOptions.workerPort = worker;
+    const { document_, close } = await openPdf(file);
 
     try {
-        const document_ = await pdfjs
-            .getDocument({ data })
-            .promise.catch(() => {
-                throw new Error('unreadable');
-            });
         const total = document_.numPages;
 
         if (total > maxPages) {
@@ -58,11 +46,53 @@ export async function uploadPdfPages(
 
         return { upload_id: uploadId, total_pages: total };
     } finally {
+        close();
+    }
+}
+
+/** Reads a chosen PDF before uploading: page count and a picture of page 1. */
+export async function inspectPdf(
+    file: File,
+): Promise<{ pages: number; thumbnail: Blob }> {
+    const { document_, close } = await openPdf(file);
+
+    try {
+        const page = await document_.getPage(1);
+
+        return {
+            pages: document_.numPages,
+            thumbnail: await render(page, 320),
+        };
+    } finally {
+        close();
+    }
+}
+
+async function openPdf(file: File) {
+    // Loaded only when an administrator actually chooses a document.
+    const [pdfjs, { default: PdfWorker }] = await Promise.all([
+        import('pdfjs-dist/legacy/build/pdf.mjs'),
+        import('pdfjs-dist/legacy/build/pdf.worker.min.mjs?worker'),
+    ]);
+    const data = await file.arrayBuffer();
+    const worker = new PdfWorker();
+    const close = () => {
         worker.terminate();
 
         if (pdfjs.GlobalWorkerOptions.workerPort === worker) {
             pdfjs.GlobalWorkerOptions.workerPort = null;
         }
+    };
+    pdfjs.GlobalWorkerOptions.workerPort = worker;
+
+    try {
+        const document_ = await pdfjs.getDocument({ data }).promise;
+
+        return { document_, close };
+    } catch {
+        close();
+
+        throw new Error('unreadable');
     }
 }
 

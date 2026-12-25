@@ -1,5 +1,7 @@
 import { Head, Link, useForm } from '@inertiajs/react';
+import { FileUp, ImagePlus } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import FileDropzone, { fileSize } from '@/components/file-dropzone';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import NoteUploadDialog from '@/components/note-upload-dialog';
@@ -10,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useTranslation } from '@/hooks/use-translation';
 import AppLayout from '@/layouts/app-layout';
-import { uploadPdfPages } from '@/lib/pdf-pages';
+import { inspectPdf, uploadPdfPages } from '@/lib/pdf-pages';
 
 type Props = {
     note: {
@@ -34,7 +36,7 @@ export default function NoteForm({
     maxPages,
     maxPdfBytes,
 }: Props) {
-    const { t } = useTranslation();
+    const { t, tc } = useTranslation();
     const title = note
         ? t('notes_admin.form.edit_title')
         : t('notes_admin.form.create_title');
@@ -199,9 +201,133 @@ export default function NoteForm({
         setUpload(null);
     };
 
+    const [checking, setChecking] = useState(false);
+    const [pdfInfo, setPdfInfo] = useState<{
+        pages: number;
+        thumbnail: string;
+    } | null>(null);
+    const [pdfError, setPdfError] = useState('');
+    const [coverError, setCoverError] = useState('');
+    const [coverUrl, setCoverUrl] = useState<string | null>(null);
+    // Ignores the result of a file that has since been replaced or removed.
+    const check = useRef(0);
+    const maxCoverBytes = Math.min(4 * 1024 * 1024, maxPdfBytes);
+
+    useEffect(
+        () => () => {
+            if (pdfInfo) {
+                URL.revokeObjectURL(pdfInfo.thumbnail);
+            }
+        },
+        [pdfInfo],
+    );
+    useEffect(
+        () => () => {
+            if (coverUrl) {
+                URL.revokeObjectURL(coverUrl);
+            }
+        },
+        [coverUrl],
+    );
+
+    const removePdf = () => {
+        check.current++;
+        setChecking(false);
+        setPdfInfo(null);
+        form.setData('pdf', null);
+    };
+
+    const selectPdf = async (file: File) => {
+        removePdf();
+        setPdfError('');
+        form.clearErrors('pdf');
+
+        if (
+            file.type !== 'application/pdf' &&
+            !file.name.toLowerCase().endsWith('.pdf')
+        ) {
+            setPdfError(t('notes_admin.dropzone.wrong_pdf'));
+
+            return;
+        }
+
+        const id = check.current;
+        setChecking(true);
+        form.setData('pdf', file);
+
+        try {
+            const { pages, thumbnail } = await inspectPdf(file);
+
+            if (check.current !== id) {
+                return;
+            }
+
+            if (pages > maxPages) {
+                throw new Error('too_long');
+            }
+
+            setPdfInfo({ pages, thumbnail: URL.createObjectURL(thumbnail) });
+            // Only a readable file suggests a title, and never replaces a typed one.
+            form.setData((data) => ({
+                ...data,
+                title:
+                    data.title ||
+                    file.name
+                        .replace(/\.pdf$/i, '')
+                        .replace(/[_-]+/g, ' ')
+                        .trim(),
+            }));
+            setChecking(false);
+        } catch (error) {
+            if (check.current !== id) {
+                return;
+            }
+
+            removePdf();
+            setPdfError(
+                (error as Error).message === 'too_long'
+                    ? t('notes_admin.errors.too_many_pages', { max: maxPages })
+                    : t('notes_admin.errors.unreadable_pdf'),
+            );
+        }
+    };
+
+    const removeCover = () => {
+        setCoverUrl(null);
+        form.setData('cover', null);
+    };
+
+    const selectCover = (file: File) => {
+        setCoverError('');
+        form.clearErrors('cover');
+
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+            setCoverError(t('notes_admin.dropzone.wrong_image'));
+        } else if (file.size > maxCoverBytes) {
+            setCoverError(
+                t('notes_admin.dropzone.too_big', {
+                    size: fileSize(maxCoverBytes),
+                }),
+            );
+        } else {
+            setCoverUrl(URL.createObjectURL(file));
+            form.setData('cover', file);
+        }
+    };
+
     const submit = (event: FormEvent) => {
         event.preventDefault();
         form.clearErrors();
+
+        if (!note && !form.data.pdf) {
+            setPdfError(t('notes_admin.dropzone.required'));
+            document.getElementById('pdf-area')?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center',
+            });
+
+            return;
+        }
 
         if (form.data.pdf) {
             void uploadFile(form.data.pdf);
@@ -317,42 +443,97 @@ export default function NoteForm({
                                           })
                                         : t('notes_admin.form.pdf')}
                                 </Label>
-                                <Input
-                                    id="pdf"
-                                    type="file"
-                                    accept="application/pdf,.pdf"
-                                    required={!note}
-                                    onChange={(e) =>
-                                        form.setData(
-                                            'pdf',
-                                            e.target.files?.[0] ?? null,
-                                        )
-                                    }
+                                <div id="pdf-area">
+                                    <FileDropzone
+                                        id="pdf"
+                                        accept="application/pdf,.pdf"
+                                        icon={<FileUp className="h-6 w-6" />}
+                                        title={t(
+                                            'notes_admin.dropzone.pdf_title',
+                                        )}
+                                        hint={t('notes_admin.form.pdf_help')}
+                                        file={form.data.pdf}
+                                        preview={pdfInfo?.thumbnail}
+                                        details={
+                                            checking
+                                                ? t(
+                                                      'notes_admin.dropzone.checking',
+                                                  )
+                                                : pdfInfo && form.data.pdf
+                                                  ? `${tc('notes_admin.dropzone.pages', pdfInfo.pages)} · ${fileSize(form.data.pdf.size)}`
+                                                  : undefined
+                                        }
+                                        checking={checking}
+                                        invalid={Boolean(
+                                            pdfError || form.errors.pdf,
+                                        )}
+                                        onSelect={(file) =>
+                                            void selectPdf(file)
+                                        }
+                                        onRemove={removePdf}
+                                        onTooMany={() =>
+                                            setPdfError(
+                                                t(
+                                                    'notes_admin.dropzone.one_only',
+                                                ),
+                                            )
+                                        }
+                                    />
+                                </div>
+                                <InputError
+                                    message={pdfError || form.errors.pdf}
                                 />
-                                <p className="text-xs text-muted-foreground">
-                                    {t('notes_admin.form.pdf_help')}
-                                </p>
-                                <InputError message={form.errors.pdf} />
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="cover">
                                     {t('notes_admin.form.cover')}
                                 </Label>
-                                <Input
+                                {note && !form.data.cover && (
+                                    <div className="flex items-center gap-3">
+                                        <img
+                                            src={`/student/notes/${note.id}/cover`}
+                                            alt=""
+                                            className="h-16 w-24 rounded-md border object-cover"
+                                            onError={(e) => {
+                                                e.currentTarget.parentElement!.hidden = true;
+                                            }}
+                                        />
+                                        <span className="text-xs text-muted-foreground">
+                                            {t(
+                                                'notes_admin.dropzone.current_cover',
+                                            )}
+                                        </span>
+                                    </div>
+                                )}
+                                <FileDropzone
                                     id="cover"
-                                    type="file"
                                     accept="image/png,image/jpeg,image/webp"
-                                    onChange={(e) =>
-                                        form.setData(
-                                            'cover',
-                                            e.target.files?.[0] ?? null,
+                                    icon={<ImagePlus className="h-6 w-6" />}
+                                    title={t(
+                                        'notes_admin.dropzone.cover_title',
+                                    )}
+                                    hint={t('notes_admin.form.cover_help')}
+                                    file={form.data.cover}
+                                    preview={coverUrl}
+                                    details={
+                                        form.data.cover
+                                            ? fileSize(form.data.cover.size)
+                                            : undefined
+                                    }
+                                    invalid={Boolean(
+                                        coverError || form.errors.cover,
+                                    )}
+                                    onSelect={selectCover}
+                                    onRemove={removeCover}
+                                    onTooMany={() =>
+                                        setCoverError(
+                                            t('notes_admin.dropzone.one_only'),
                                         )
                                     }
                                 />
-                                <p className="text-xs text-muted-foreground">
-                                    {t('notes_admin.form.cover_help')}
-                                </p>
-                                <InputError message={form.errors.cover} />
+                                <InputError
+                                    message={coverError || form.errors.cover}
+                                />
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="status">
@@ -406,7 +587,10 @@ export default function NoteForm({
                                         {t('notes_admin.form.cancel')}
                                     </Link>
                                 </Button>
-                                <Button type="submit" disabled={busy}>
+                                <Button
+                                    type="submit"
+                                    disabled={busy || checking}
+                                >
                                     {t('notes_admin.form.save')}
                                 </Button>
                             </div>
