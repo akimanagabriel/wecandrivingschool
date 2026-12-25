@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\NotePurchase;
 use App\Models\Payment;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
@@ -44,6 +45,11 @@ class PaymentController extends Controller
         return Inertia::render('admin/payments/index', [
             'payments' => $payments,
             'totals' => $totals,
+            // Shown separately: the figures above are quiz subscriptions only.
+            'noteTotals' => [
+                'total' => (int) NotePurchase::where('status', NotePurchase::COMPLETED)->sum('amount'),
+                'count' => NotePurchase::where('status', NotePurchase::COMPLETED)->count(),
+            ],
             'filters' => $request->only(['search', 'status', 'method']),
         ]);
     }

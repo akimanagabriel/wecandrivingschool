@@ -1,6 +1,8 @@
 import { Head, router } from '@inertiajs/react';
 import { ArrowLeft, CheckCircle, XCircle } from 'lucide-react';
 import AccessDialog from '@/components/access-dialog';
+import NoteAccessCard from '@/components/note-access-card';
+import type { NotesAccess } from '@/components/note-access-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -39,6 +41,7 @@ type Props = WeCanPageProps<{
     user: UserDetail;
     attempts: AttemptRow[];
     payments: PaymentRow[];
+    notesAccess: NotesAccess;
 }>;
 
 const statusLabels: Record<string, TranslationKey> = {
@@ -61,7 +64,12 @@ const roleLabels: Record<string, TranslationKey> = {
     student: 'admin.roles.student',
 };
 
-export default function UserShow({ user, attempts, payments }: Props) {
+export default function UserShow({
+    user,
+    attempts,
+    payments,
+    notesAccess,
+}: Props) {
     const { t, formatDate } = useTranslation();
     const breadcrumbs: BreadcrumbItem[] = [
         { title: t('admin.common.admin'), href: '/admin' },
@@ -171,6 +179,10 @@ export default function UserShow({ user, attempts, payments }: Props) {
                         </div>
                     </CardContent>
                 </Card>
+
+                {!user.roles.includes('admin') && (
+                    <NoteAccessCard user={user} access={notesAccess} />
+                )}
 
                 {attempts.length > 0 && (
                     <Card>

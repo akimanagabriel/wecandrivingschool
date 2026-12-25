@@ -14,8 +14,8 @@ class ItecPayment
 
     public function __construct()
     {
-        $this->key = config('services.itec.api_key', env('ITEC_API_KEY', ''));
-        $this->url = rtrim(config('services.itec.api_url', env('ITEC_API_URL', '')), '/');
+        $this->key = (string) config('services.itec.api_key', env('ITEC_API_KEY', ''));
+        $this->url = rtrim((string) config('services.itec.api_url', env('ITEC_API_URL', '')), '/');
     }
 
     /**

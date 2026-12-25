@@ -6,6 +6,8 @@ return [
         'error' => 'Impossible de changer de langue. Veuillez réessayer.',
     ],
     'nav' => [
+        'notes' => 'Cours',
+        'premium_notes' => 'Cours premium',
         'dashboard' => 'Tableau de bord',
         'pricing_plans' => 'Formules et tarifs',
         'overview' => "Vue d'ensemble",

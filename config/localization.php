@@ -13,9 +13,9 @@ return [
     ],
 
     // Translation files (lang/{locale}/{group}.php) sent to the React app.
-    'groups' => ['messages', 'auth', 'student', 'guest', 'public', 'welcome', 'settings'],
+    'groups' => ['messages', 'auth', 'student', 'guest', 'public', 'welcome', 'settings', 'notes'],
 
     // Additional groups sent only to administrators.
-    'admin_groups' => ['admin', 'billing'],
+    'admin_groups' => ['admin', 'billing', 'notes_admin'],
 
 ];

@@ -6,6 +6,8 @@ return [
         'error' => 'Guhindura ururimi ntibyakunze. Ongera ugerageze.',
     ],
     'nav' => [
+        'notes' => 'Amasomo',
+        'premium_notes' => 'Amasomo yishyurwa',
         'dashboard' => 'Imbonerahamwe',
         'pricing_plans' => 'Amapaki y\'ibiciro',
         'overview' => 'Incamake',

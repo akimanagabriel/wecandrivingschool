@@ -6,6 +6,8 @@ return [
         'error' => 'Could not change the language. Please try again.',
     ],
     'nav' => [
+        'notes' => 'Notes',
+        'premium_notes' => 'Premium Notes',
         'dashboard' => 'Dashboard',
         'pricing_plans' => 'Pricing Plans',
         'overview' => 'Overview',

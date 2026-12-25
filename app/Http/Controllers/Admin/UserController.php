@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Note;
+use App\Models\NotePurchase;
 use App\Models\QuizAttempt;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -74,6 +76,29 @@ class UserController extends Controller
                 'pass_rate' => $user->passRate(),
             ],
             'attempts' => $attempts,
+            'notesAccess' => [
+                'available' => Note::published()->orderBy('title')->get(['id', 'title']),
+                'grants' => $user->noteAccessGrants()->with(['note', 'grantedBy'])->latest()->latest('id')->get()
+                    ->map(fn ($g) => [
+                        'id' => $g->id,
+                        'scope' => $g->scope,
+                        'note_title' => $g->note?->title,
+                        'created_at' => $g->created_at,
+                        'expires_at' => $g->expires_at,
+                        'granted_by' => $g->grantedBy?->name,
+                        'reason' => $g->reason,
+                        'state' => $g->state(),
+                    ]),
+                'purchases' => $user->notePurchases()->with('note')->where('status', NotePurchase::COMPLETED)->latest()->get()
+                    ->map(fn ($p) => [
+                        'id' => $p->id,
+                        'note_title' => $p->note->title,
+                        'amount' => $p->amount,
+                        'currency' => $p->currency,
+                        'paid_at' => $p->paid_at,
+                        'revoked' => $p->revoked_at !== null,
+                    ]),
+            ],
             'payments' => $user->payments()->latest()->get()
                 ->map(fn ($p) => [...$p->toArray(), 'payment_method' => $p->shownMethod()]),
         ]);

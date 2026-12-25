@@ -8,6 +8,7 @@ import {
     HelpCircle,
     LayoutGrid,
     Link2Icon,
+    NotebookText,
     Tag,
     Users,
 } from 'lucide-react';
@@ -40,6 +41,11 @@ const studentNavItems: TranslatedNavItem[] = [
         href: '/student/payment',
         icon: CreditCard,
     },
+    {
+        titleKey: 'messages.nav.notes',
+        href: '/student/notes',
+        icon: NotebookText,
+    },
 ];
 
 const adminNavItems: TranslatedNavItem[] = [
@@ -50,6 +56,11 @@ const adminNavItems: TranslatedNavItem[] = [
         icon: HelpCircle,
     },
     { titleKey: 'messages.nav.users', href: '/admin/users', icon: Users },
+    {
+        titleKey: 'messages.nav.premium_notes',
+        href: '/admin/notes',
+        icon: NotebookText,
+    },
     {
         titleKey: 'messages.nav.payments',
         href: '/admin/payments',

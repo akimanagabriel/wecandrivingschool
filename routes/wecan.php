@@ -3,6 +3,8 @@
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Admin\PricingPlanController;
 use App\Http\Controllers\Admin\QuestionController;
+use App\Http\Controllers\NoteController;
+use App\Http\Controllers\NotePaymentWebhookController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\StudentDashboardController;
@@ -28,7 +30,19 @@ Route::middleware(['auth', 'role:student|admin'])->group(function () {
 
     // public shareable link
 
+    // Premium notes. Each request is authorised inside the controller.
+    Route::prefix('student/notes')->name('student.notes.')->controller(NoteController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('{note}', 'show')->name('show');
+        Route::get('{note}/cover', 'cover')->name('cover');
+        Route::get('{note}/pages/{page}', 'page')->whereNumber('page')->name('page');
+        Route::post('{note}/purchase', 'purchase')->middleware('throttle:6,1')->name('purchase');
+    });
 });
+
+// Payment callback from ITEC, protected by a shared secret instead of a login.
+Route::post('webhooks/itec/payment', NotePaymentWebhookController::class)
+    ->middleware('throttle:60,1')->name('webhooks.itec.notes');
 
 // ── Admin routes ───────────────────────────────────────────────────────────────
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -51,6 +65,34 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('users/{user}/revoke-access', [Admin\UserController::class, 'revokeAccess'])->name('users.revoke-access');
     Route::post('users/{user}/assign-role', [Admin\UserController::class, 'assignRole'])->name('users.assign-role');
     Route::delete('users/{user}', [Admin\UserController::class, 'destroy'])->name('users.destroy');
+
+    // Premium notes
+    Route::prefix('notes')->name('notes.')->group(function () {
+        Route::post('uploads/{upload}/{page}', [Admin\NoteController::class, 'uploadPage'])
+            ->whereUuid('upload')->whereNumber('page')->name('upload-page');
+        Route::get('settings', [Admin\NoteController::class, 'settings'])->name('settings');
+        Route::put('settings', [Admin\NoteController::class, 'updateSettings'])->name('settings.update');
+
+        Route::get('purchases', [Admin\NotePurchaseController::class, 'index'])->name('purchases.all');
+        Route::post('purchases/{purchase}/confirm', [Admin\NotePurchaseController::class, 'confirm'])->name('purchases.confirm');
+        Route::post('purchases/{purchase}/fail', [Admin\NotePurchaseController::class, 'fail'])->name('purchases.fail');
+        Route::post('purchases/{purchase}/revoke', [Admin\NotePurchaseController::class, 'revoke'])->name('purchases.revoke');
+        Route::post('purchases/{purchase}/restore', [Admin\NotePurchaseController::class, 'restore'])->name('purchases.restore');
+
+        Route::get('/', [Admin\NoteController::class, 'index'])->name('index');
+        Route::get('create', [Admin\NoteController::class, 'create'])->name('create');
+        Route::post('/', [Admin\NoteController::class, 'store'])->name('store');
+        Route::get('{note}/edit', [Admin\NoteController::class, 'edit'])->name('edit');
+        // POST because the form uploads files.
+        Route::post('{note}', [Admin\NoteController::class, 'update'])->name('update');
+        Route::delete('{note}', [Admin\NoteController::class, 'destroy'])->name('destroy');
+        Route::post('{note}/toggle-publish', [Admin\NoteController::class, 'togglePublish'])->name('toggle-publish');
+        Route::get('{note}/purchases', [Admin\NotePurchaseController::class, 'index'])->name('purchases');
+    });
+
+    Route::post('users/{user}/notes-access', [Admin\NoteAccessController::class, 'grant'])->name('users.notes-access.grant');
+    Route::post('users/{user}/notes-access/revoke-all', [Admin\NoteAccessController::class, 'revokeAll'])->name('users.notes-access.revoke-all');
+    Route::post('users/{user}/notes-access/{grant}/revoke', [Admin\NoteAccessController::class, 'revoke'])->name('users.notes-access.revoke');
 
     // Payments
     Route::get('payments', [Admin\PaymentController::class, 'index'])->name('payments.index');

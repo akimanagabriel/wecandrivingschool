@@ -30,6 +30,13 @@ return [
 
     'disks' => [
 
+        // Premium notes: never served directly, only through authorised controllers.
+        'notes' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/notes'),
+            'throw' => true,
+        ],
+
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),

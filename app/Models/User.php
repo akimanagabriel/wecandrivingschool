@@ -57,6 +57,16 @@ class User extends Authenticatable implements HasLocalePreference
 
     // ─── Helpers ──────────────────────────────────────────────────────────────
 
+    public function notePurchases()
+    {
+        return $this->hasMany(NotePurchase::class);
+    }
+
+    public function noteAccessGrants()
+    {
+        return $this->hasMany(NoteAccessGrant::class);
+    }
+
     public function hasActiveAccess(): bool
     {
         if ($this->has_paid_access) {

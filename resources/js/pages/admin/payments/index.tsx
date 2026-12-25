@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Head, router } from '@inertiajs/react';
+import { Head, router, Link } from '@inertiajs/react';
 import {
     CreditCard,
     DollarSign,
@@ -33,6 +33,7 @@ type Totals = { total: number; thisMonth: number; pending: number };
 type Props = WeCanPageProps<{
     payments: PaginatedData<AdminPaymentRow>;
     totals: Totals;
+    noteTotals: { total: number; count: number };
     filters: { search?: string; status?: string; method?: string };
 }>;
 
@@ -127,7 +128,12 @@ const statsCards = (totals: Totals) => [
     },
 ];
 
-export default function PaymentsIndex({ payments, totals, filters }: Props) {
+export default function PaymentsIndex({
+    payments,
+    totals,
+    noteTotals,
+    filters,
+}: Props) {
     const { t, formatDate, locale } = useTranslation();
     const breadcrumbs: BreadcrumbItem[] = [
         { title: t('billing.admin'), href: '/admin' },
@@ -223,6 +229,27 @@ export default function PaymentsIndex({ payments, totals, filters }: Props) {
                         </Card>
                     ))}
                 </div>
+
+                <Card className="border-0 shadow-sm ring-1 ring-border/60">
+                    <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+                        <div>
+                            <p className="text-sm font-semibold">
+                                {t('notes_admin.payments_card.title')}:{' '}
+                                {noteTotals.total.toLocaleString()} RWF
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                                {t('notes_admin.payments_card.description', {
+                                    count: noteTotals.count,
+                                })}
+                            </p>
+                        </div>
+                        <Button asChild variant="outline" size="sm">
+                            <Link href="/admin/notes/purchases">
+                                {t('notes_admin.payments_card.view')}
+                            </Link>
+                        </Button>
+                    </CardContent>
+                </Card>
 
                 {/* Filters bar */}
                 <Card className="border-0 shadow-sm ring-1 ring-border/60">
