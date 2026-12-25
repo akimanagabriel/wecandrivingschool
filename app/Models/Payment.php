@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class Payment extends Model
 {
@@ -39,6 +40,39 @@ class Payment extends Model
     public function shownMethod(): string
     {
         return ($this->metadata['source'] ?? null) === 'admin_grant' ? 'admin_grant' : $this->payment_method;
+    }
+
+    /**
+     * Records that the money arrived and starts the access period.
+     * Safe to call any number of times; a refunded payment stays refunded.
+     */
+    public function markCompleted(string $via): void
+    {
+        DB::transaction(function () use ($via) {
+            $payment = static::query()->lockForUpdate()->findOrFail($this->id);
+
+            if (! in_array($payment->status, ['pending', 'failed'], true)) {
+                return;
+            }
+
+            $payment->update([
+                'status' => 'completed',
+                'paid_at' => now(),
+                'access_expires_at' => now()->addDays($payment->access_duration_days),
+                'metadata' => [...($payment->metadata ?? []), 'confirmed_via' => $via],
+            ]);
+
+            $payment->user()->update(['has_paid_access' => true]);
+        });
+
+        $this->refresh();
+    }
+
+    public function markFailed(array $details = []): void
+    {
+        if ($this->status === 'pending') {
+            $this->update(['status' => 'failed', 'metadata' => [...($this->metadata ?? []), ...$details]]);
+        }
     }
 
     public function isCompleted(): bool

@@ -19,23 +19,48 @@ class ItecPayment
     }
 
     /**
-     * Initiate a mobile money payment (cashin / collect).
+     * Ask the customer to approve a mobile money payment on their phone.
      *
-     * Success shape: { "status": 200, "data": { "amount": 10, "transID": "uuid" } }
-     * Failure shape: { "status": 400, "data": { "message": "Unauthorized" } }
+     * ITEC replies at once, normally with PENDING. Money has only been received
+     * when ITEC later calls our callback address with SUCCESSFUL.
+     *
+     * Success shape: { "status": 200, "data": { "transaction_id": "uuid", "status": "PENDING", "amount": 970 } }
+     * Failure shape: { "status": 400, "data": { "message": "Payment request failed" } }
+     *
+     * @param  string  $reference  A new UUID for every payment.
      */
-    public function pay(int $amount, string $phone): Response
+    public function pay(int $amount, string $phone, string $reference, string $message): Response
     {
         try {
-            return Http::timeout(60)->post("{$this->url}/api/pay", [
+            return Http::timeout(60)->asJson()->post("{$this->url}/api3/pay", [
+                'key' => $this->key,
                 'amount' => $amount,
                 'phone' => $phone,
-                'key' => $this->key,
+                'req_ref' => $reference,
+                'callback_url' => $this->callbackUrl($reference),
+                'message' => $message,
+                'note' => $message,
             ]);
         } catch (\Exception $e) {
             Log::error('ItecPayment::pay failed', ['phone' => $phone, 'amount' => $amount, 'error' => $e->getMessage()]);
             throw $e;
         }
+    }
+
+    /**
+     * ITEC does not sign its callbacks, so each payment gets its own secret
+     * address that only ITEC is told about.
+     */
+    public static function callbackToken(string $reference): string
+    {
+        return hash_hmac('sha256', 'itec-callback|'.$reference, (string) config('app.key'));
+    }
+
+    private function callbackUrl(string $reference): string
+    {
+        // Built from APP_URL, never from the request's Host header, which a visitor controls.
+        return rtrim((string) config('app.url'), '/')
+            .route('webhooks.itec.notes', ['token' => self::callbackToken($reference)], false);
     }
 
     /** Transfer money out (cashout / disbursement). */
@@ -53,18 +78,12 @@ class ItecPayment
         }
     }
 
-    /** Extract transaction ID from a successful response, or null. */
-    public function extractTransactionId(Response $response): ?string
+    /** True when ITEC took the request. This does not mean the customer has paid. */
+    public function accepted(Response $response): bool
     {
-        if (! $response->successful()) {
-            return null;
-        }
-        $body = $response->json();
-        if (isset($body['status']) && (int) $body['status'] === 200) {
-            return $body['data']['transID'] ?? $body['data']['ref'] ?? null;
-        }
-
-        return null;
+        return $response->successful()
+            && (int) $response->json('status') === 200
+            && in_array(strtoupper((string) $response->json('data.status')), ['PENDING', 'SUCCESSFUL'], true);
     }
 
     /** Extract human-readable error message from a failed response. */

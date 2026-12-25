@@ -37,25 +37,31 @@ A page is readable if it is within the free limit, or the user bought the note, 
 Notes (sidebar) > open a note > read the free pages > on a locked page press "Unlock Full Notes" > choose MTN or Airtel, enter the number > approve on the phone > the note unlocks when the payment is confirmed.
 
 ## Payment (ITEC)
-The app calls ITEC `/api/pay` and records a **pending** purchase. It unlocks only when:
-1. ITEC calls `POST /webhooks/itec/payment?secret=YOUR_SECRET` with `transID` and `status` (set `ITEC_WEBHOOK_SECRET` in `.env`; the secret may also be sent as the `X-Webhook-Secret` header), or
-2. an admin presses "Confirm payment" in Premium Notes > Purchases, after seeing the money in ITEC.
+Quiz plans and notes both use `POST https://pay.itecpay.rw/api3/pay`.
 
-Set `ITEC_CONFIRM_ON_ACCEPT=true` only if ITEC confirms in writing that a successful `/api/pay` reply means the money was received.
-Repeated callbacks do nothing extra.
+1. The payment is saved as **pending** with a new UUID (`req_ref`), then ITEC prompts the customer's phone.
+2. ITEC calls the `callback_url` sent with that payment (`/webhooks/itec/payment?token=...`). Only `SUCCESSFUL` unlocks access. Each payment has its own token, so you do not need to register the address with ITEC.
+3. The customer's waiting page updates by itself.
+
+`APP_URL` in the server's `.env` must be your exact live address, for example `https://www.wecandrivingschool.com`. Do not change `APP_KEY` while payments are pending.
+
+If a callback never arrives, check the money in ITEC, then: for a note, press "Confirm payment" in Premium Notes > Purchases; for a quiz plan, grant the student access from their profile.
+
+The callback reports the amount after ITEC's charge; it is written to the log, not compared with the price.
+`ITEC_WEBHOOK_SECRET` is optional and only used by a callback address saved in your ITEC account (`?secret=...`).
 
 ## Security
 - PDFs and page images are in `storage/app/private/notes`, with no public address. There is no download link.
 - Every page image request checks the logged-in user's permission.
-- The price is taken from the database. Admin routes require the admin role. Callbacks need the secret. Grants and revocations are written to the log.
+- The price is taken from the database. Admin routes require the admin role. Callbacks need the payment's secret token. Grants and revocations are written to the log.
 - Screenshots and screen recording cannot be prevented.
 
 ## Tests
-`php artisan test`: 81 passed. A 60-page PDF was also uploaded through the admin form in a browser. Pint, TypeScript, Prettier and the production build pass. ESLint: 0 errors.
+`php artisan test`: 85 passed. A 60-page PDF was also uploaded through the admin form in a browser. Pint, TypeScript, Prettier and the production build pass. ESLint: 0 errors.
 ITEC was faked in tests; no real payment has been made.
 
 ## Limitations
-- The ITEC callback format above is assumed; ITEC's documentation was not available.
+- ITEC's status check is not used yet; add it once that page of their guide is available.
 - The price of the default note (2,000 RWF) is a placeholder.
 - The original PDF is also stored only if it fits your PHP upload limit (at most 20 MB). Readers use the page images, so nothing else depends on it; keep your own copy.
 - Use a recent browser for uploading.
@@ -79,6 +85,7 @@ ITEC was faked in tests; no real payment has been made.
 - changed: app/Services/ItecPayment.php
 - new: app/Services/NoteAccess.php
 - new: app/Services/NoteDocument.php
+- changed: app/Services/ItecPayment.php, app/Models/Payment.php, app/Http/Controllers/PaymentController.php, resources/js/pages/student/payment-success.tsx, lang/*/student.php
 - changed: bootstrap/app.php
 - changed: config/filesystems.php
 - changed: config/localization.php

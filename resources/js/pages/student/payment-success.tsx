@@ -1,12 +1,15 @@
 import { Head, router } from '@inertiajs/react';
 import {
+    AlertCircle,
     ArrowRight,
     CheckCircle,
     Calendar,
+    Clock,
     CreditCard,
     Hash,
     Sparkles,
 } from 'lucide-react';
+import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import AuthLayout from '@/layouts/auth-layout';
@@ -36,10 +39,74 @@ export default function PaymentSuccess({ payment }: Props) {
     // Title-casing suits English only.
     const capitalizeClass = locale === 'en' ? 'capitalize' : '';
 
+    const state =
+        payment.status === 'completed'
+            ? 'done'
+            : payment.status === 'pending'
+              ? 'pending'
+              : 'failed';
+
+    // ITEC confirms a moment after the customer enters their PIN.
+    useEffect(() => {
+        if (state !== 'pending') {
+            return;
+        }
+
+        const timer = setInterval(
+            () => router.reload({ only: ['payment'] }),
+            5000,
+        );
+
+        return () => clearInterval(timer);
+    }, [state]);
+
+    const view = {
+        done: {
+            title: t('student.payment_success.title'),
+            description: t('student.payment_success.description'),
+            heading: t('student.payment_success.all_set'),
+            text: t('student.payment_success.active_text'),
+            pill: t('student.payment_success.active_pill'),
+            icon: CheckCircle,
+            glow: 'bg-emerald-400/20',
+            circle: 'from-emerald-400 to-emerald-600 shadow-emerald-500/30',
+            badge: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-400',
+            dot: 'bg-emerald-500',
+        },
+        pending: {
+            title: t('student.payment_success.pending_title'),
+            description: t('student.payment_success.pending_description'),
+            heading: t('student.payment_success.pending_heading'),
+            text: t('student.payment_success.confirming_text'),
+            pill: t('student.payment_success.confirming_pill'),
+            icon: Clock,
+            glow: 'bg-amber-400/20',
+            circle: 'from-amber-400 to-amber-600 shadow-amber-500/30',
+            badge: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-400',
+            dot: 'animate-pulse bg-amber-500',
+        },
+        failed: {
+            title: t('student.payment_success.failed_title'),
+            description: t('student.payment_success.failed_text'),
+            heading: t('student.payment_success.failed_title'),
+            text: t('student.payment_success.failed_text'),
+            pill: t('student.payment_success.failed_title'),
+            icon: AlertCircle,
+            glow: 'bg-red-400/20',
+            circle: 'from-red-400 to-red-600 shadow-red-500/30',
+            badge: 'border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950/50 dark:text-red-400',
+            dot: 'bg-red-500',
+        },
+    }[state];
+
     const details = [
         {
             icon: CreditCard,
-            label: t('student.payment_success.amount_paid'),
+            label: t(
+                state === 'done'
+                    ? 'student.payment_success.amount_paid'
+                    : 'student.payment_success.amount',
+            ),
             value: `${Number(payment.amount).toLocaleString()} ${payment.currency}`,
             highlight: true,
         },
@@ -73,45 +140,48 @@ export default function PaymentSuccess({ payment }: Props) {
     ];
 
     return (
-        <AuthLayout
-            title={t('student.payment_success.title')}
-            description={t('student.payment_success.description')}
-        >
-            <Head title={t('student.payment_success.head_title')} />
+        <AuthLayout title={view.title} description={view.description}>
+            <Head title={view.title} />
 
             <div className="flex flex-col gap-5">
-                {/* Success icon + heading */}
-                <div className="flex flex-col items-center pt-2 pb-1 text-center">
+                {/* Status icon + heading */}
+                <div
+                    className="flex flex-col items-center pt-2 pb-1 text-center"
+                    role="status"
+                >
                     <div className="relative mb-5">
                         {/* Outer glow ring */}
-                        <div className="absolute inset-0 scale-125 rounded-full bg-emerald-400/20 blur-md" />
-                        <div className="relative flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 shadow-lg shadow-emerald-500/30">
-                            <CheckCircle
+                        <div
+                            className={`absolute inset-0 scale-125 rounded-full blur-md ${view.glow}`}
+                        />
+                        <div
+                            className={`relative flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br shadow-lg ${view.circle}`}
+                        >
+                            <view.icon
                                 className="h-10 w-10 text-white drop-shadow"
                                 strokeWidth={2.5}
                             />
                         </div>
-                        {/* Sparkle accents */}
-                        <Sparkles className="absolute -top-1 -right-1 h-5 w-5 animate-pulse text-emerald-400" />
+                        {state === 'done' && (
+                            <Sparkles className="absolute -top-1 -right-1 h-5 w-5 animate-pulse text-emerald-400" />
+                        )}
                     </div>
 
                     <h2 className="text-2xl font-bold tracking-tight">
-                        {t('student.payment_success.all_set')}
+                        {view.heading}
                     </h2>
                     <p className="mt-1.5 max-w-xs text-sm text-muted-foreground">
-                        {payment.status === 'pending'
-                            ? t('student.payment_success.confirming_text')
-                            : t('student.payment_success.active_text')}
+                        {view.text}
                     </p>
 
                     {/* Status pill */}
                     <div
-                        className={`mt-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-400 ${capitalizeClass}`}
+                        className={`mt-3 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${view.badge} ${capitalizeClass}`}
                     >
-                        <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                        {payment.status === 'pending'
-                            ? t('student.payment_success.confirming_pill')
-                            : t('student.payment_success.active_pill')}
+                        <span
+                            className={`inline-block h-1.5 w-1.5 rounded-full ${view.dot}`}
+                        />
+                        {view.pill}
                     </div>
                 </div>
 

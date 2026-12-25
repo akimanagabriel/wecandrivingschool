@@ -6,6 +6,7 @@ use App\Models\Note;
 use App\Models\NoteAccessGrant;
 use App\Models\NotePurchase;
 use App\Models\User;
+use App\Services\ItecPayment;
 use Database\Seeders\DefaultNoteSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -65,7 +66,7 @@ class PremiumNotesTest extends TestCase
 
     private function fakeItec(): void
     {
-        Http::fake(['*' => Http::response(['status' => 200, 'data' => ['transID' => 'TX-1', 'amount' => 2000]])]);
+        Http::fake(['*' => Http::response(['status' => 200, 'data' => ['status' => 'PENDING', 'amount' => 970]])]);
     }
 
     private function buy(User $user, Note $note): NotePurchase
@@ -78,11 +79,15 @@ class PremiumNotesTest extends TestCase
         return NotePurchase::latest('id')->firstOrFail();
     }
 
-    private function itecSays(string $status, ?string $secret = 'topsecret')
+    private function itecSays(string $status, ?string $token = null)
     {
-        config(['notes.webhook_secret' => 'topsecret']);
+        $id = NotePurchase::latest('id')->firstOrFail()->transaction_id;
+        $token ??= ItecPayment::callbackToken($id);
 
-        return $this->postJson('/webhooks/itec/payment?secret='.$secret, ['transID' => 'TX-1', 'status' => $status]);
+        // ITEC reports the amount left after its charge, so it is below the price.
+        return $this->postJson('/webhooks/itec/payment?token='.$token, [
+            'transID' => $id, 'status' => $status, 'amount' => 970,
+        ]);
     }
 
     private function grant(User $student, array $data)
@@ -192,10 +197,14 @@ class PremiumNotesTest extends TestCase
         $this->assertReads($this->user(), $note, 5, 403);
     }
 
-    public function test_callbacks_are_refused_when_no_secret_is_configured(): void
+    public function test_a_callback_needs_the_secret_of_that_payment(): void
     {
         config(['notes.webhook_secret' => null]);
-        $this->postJson('/webhooks/itec/payment', ['transID' => 'TX-1', 'status' => 'successful'])->assertStatus(503);
+        $body = ['transID' => 'TX-1', 'status' => 'SUCCESSFUL'];
+
+        $this->postJson('/webhooks/itec/payment', $body)->assertForbidden();
+        $this->postJson('/webhooks/itec/payment?token='.ItecPayment::callbackToken('OTHER'), $body)->assertForbidden();
+        $this->postJson('/webhooks/itec/payment?secret=', $body)->assertForbidden();
     }
 
     public function test_buying_a_note_never_gives_quiz_access_and_quiz_access_never_opens_notes(): void

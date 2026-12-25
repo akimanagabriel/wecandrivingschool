@@ -126,6 +126,9 @@ class NoteController extends Controller
             return back()->withErrors(['payment' => __('notes.errors.already_pending')]);
         }
 
+        // Saved before calling ITEC, so its callback can always be matched.
+        $transactionId = (string) Str::uuid();
+
         // The price always comes from the database, never from the browser.
         $purchase = $user->notePurchases()->create([
             'note_id' => $note->id,
@@ -134,23 +137,12 @@ class NoteController extends Controller
             'payment_method' => $data['payment_method'],
             'status' => NotePurchase::PENDING,
             'reference' => 'WECAN-NOTE-'.strtoupper(Str::random(10)),
+            'transaction_id' => $transactionId,
             'metadata' => ['phone' => $data['phone']],
         ]);
 
         try {
-            $response = $itec->pay($purchase->amount, $data['phone']);
-            $transactionId = $itec->extractTransactionId($response);
-
-            if (! $transactionId) {
-                $purchase->markFailed(['itec_response' => $response->json()]);
-
-                return back()->withErrors(['payment' => $itec->extractErrorMessage($response)]);
-            }
-
-            $purchase->update([
-                'transaction_id' => $transactionId,
-                'metadata' => [...$purchase->metadata, 'itec_response' => $response->json()],
-            ]);
+            $response = $itec->pay($purchase->amount, $data['phone'], $transactionId, $purchase->reference);
         } catch (\Exception $e) {
             // The request may have reached ITEC, so keep it pending for checking.
             Log::error('Note purchase could not be completed', ['purchase_id' => $purchase->id, 'error' => $e->getMessage()]);
@@ -158,12 +150,15 @@ class NoteController extends Controller
             return back()->withErrors(['payment' => __('messages.errors.payment_processing')]);
         }
 
-        if (config('notes.confirm_on_accept')) {
-            $purchase->markCompleted('itec_accept');
+        if (! $itec->accepted($response)) {
+            $purchase->markFailed(['itec_response' => $response->json()]);
 
-            return to_route('student.notes.show', $note)->with('success', __('notes.payment.success'));
+            return back()->withErrors(['payment' => $itec->extractErrorMessage($response)]);
         }
 
+        $purchase->update(['metadata' => [...$purchase->metadata, 'itec_response' => $response->json()]]);
+
+        // The note unlocks only when ITEC confirms the money through the callback.
         return to_route('student.notes.show', $note)->with('success', __('notes.payment.waiting'));
     }
 }

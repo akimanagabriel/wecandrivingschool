@@ -5,10 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Payment;
 use App\Models\PricingPlan;
 use App\Services\ItecPayment;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -58,6 +58,8 @@ class PaymentController extends Controller
         abort_unless($plan->is_active, 422, __('messages.errors.plan_unavailable'));
 
         $reference = 'WECAN-'.strtoupper(Str::random(8));
+        // Saved before calling ITEC, so its callback can always be matched.
+        $transactionId = (string) Str::uuid();
 
         $payment = Payment::create([
             'user_id' => $request->user()->id,
@@ -66,6 +68,7 @@ class PaymentController extends Controller
             'payment_method' => $validated['payment_method'],
             'status' => 'pending',
             'reference' => $reference,
+            'transaction_id' => $transactionId,
             'access_duration_days' => $plan->duration_days,
             'metadata' => [
                 'phone' => $validated['phone'],
@@ -76,42 +79,25 @@ class PaymentController extends Controller
         ]);
 
         try {
-            $response = $itecPayment->pay($plan->amount, $validated['phone']);
-            $transId = $itecPayment->extractTransactionId($response);
-
-            if (! $transId) {
-                // ITEC returned a failure response (e.g. status 400 Unauthorized)
-                $errorMsg = $itecPayment->extractErrorMessage($response);
-
-                $payment->update([
-                    'status' => 'failed',
-                    'metadata' => array_merge($payment->metadata ?? [], [
-                        'itec_response' => $response->json(),
-                    ]),
-                ]);
-
-                return back()->withErrors(['payment' => $errorMsg]);
-            }
-
-            $payment->update([
-                'transaction_id' => $transId,
-                'metadata' => array_merge($payment->metadata ?? [], [
-                    'itec_response' => $response->json(),
-                ]),
-            ]);
-
-            // update payment status
-            $this->confirmPayment($payment, $transId);
-
+            $response = $itecPayment->pay((int) $plan->amount, $validated['phone'], $transactionId, $reference);
         } catch (\Exception $e) {
-            $payment->update([
-                'status' => 'failed',
-                'metadata' => array_merge($payment->metadata ?? [], ['error' => $e->getMessage()]),
-            ]);
+            // The prompt may have reached the phone, so the payment stays pending.
+            Log::error('Payment request got no answer', ['payment_id' => $payment->id, 'error' => $e->getMessage()]);
 
             return back()->withErrors(['payment' => __('messages.errors.payment_processing')]);
         }
 
+        if (! $itecPayment->accepted($response)) {
+            $payment->markFailed(['itec_response' => $response->json()]);
+
+            return back()->withErrors(['payment' => $itecPayment->extractErrorMessage($response)]);
+        }
+
+        $payment->update([
+            'metadata' => [...$payment->metadata, 'itec_response' => $response->json()],
+        ]);
+
+        // Access starts only when ITEC confirms the money through the callback.
         return redirect()->route('student.payment.success', $payment->id);
     }
 
@@ -130,52 +116,5 @@ class PaymentController extends Controller
                 'plan_name' => $payment->metadata['plan_name'] ?? null,
             ],
         ]);
-    }
-
-    /**
-     * Called by a webhook or background job once ITEC confirms payment.
-     * Mark as completed and activate user access.
-     */
-    public function webhook(Request $request): JsonResponse
-    {
-        $request->validate([
-            'transID' => 'required|string',
-            'status' => 'required|string',
-        ]);
-
-        $payment = Payment::where('transaction_id', $request->transID)->first();
-
-        if (! $payment) {
-            return response()->json(['message' => __('messages.errors.payment_not_found')], 404);
-        }
-
-        if ($payment->status === 'completed') {
-            return response()->json(['message' => 'Already processed']);
-        }
-
-        if (strtolower($request->status) === 'successful') {
-            $this->confirmPayment($payment, $request->transID);
-        } else {
-            $payment->update(['status' => 'failed']);
-        }
-
-        return response()->json(['message' => 'OK']);
-    }
-
-    /** Mark a payment as completed and grant user access. */
-    private function confirmPayment(Payment $payment, string $txId): void
-    {
-        if ($payment->status === 'completed') {
-            return;
-        }
-
-        $payment->update([
-            'status' => 'completed',
-            'transaction_id' => $txId,
-            'paid_at' => now(),
-            'access_expires_at' => now()->addDays($payment->access_duration_days),
-        ]);
-
-        $payment->user()->update(['has_paid_access' => true]);
     }
 }
