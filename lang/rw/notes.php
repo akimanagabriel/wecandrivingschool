@@ -32,6 +32,11 @@ return [
         ],
     ],
     'reader' => [
+        'full_screen' => 'Ecran yose',
+        'exit_full_screen' => 'Va kuri ecran yose',
+        'zoom_in' => 'Kuza',
+        'zoom_out' => 'Gabanya',
+        'rotate_hint' => 'Tambika telefoni yawe kugira ngo urupapuro rugaragare neza kurushaho.',
         'back' => 'Garuka ku masomo',
         'page_of' => 'Urupapuro :page kuri :total',
         'previous' => 'Ibanjirije',

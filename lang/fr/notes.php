@@ -32,6 +32,11 @@ return [
         ],
     ],
     'reader' => [
+        'full_screen' => 'Plein écran',
+        'exit_full_screen' => 'Quitter le plein écran',
+        'zoom_in' => 'Zoom avant',
+        'zoom_out' => 'Zoom arrière',
+        'rotate_hint' => 'Tournez votre téléphone à l\'horizontale pour agrandir la page.',
         'back' => 'Retour aux cours',
         'page_of' => 'Page :page sur :total',
         'previous' => 'Précédente',

@@ -32,6 +32,11 @@ return [
         ],
     ],
     'reader' => [
+        'full_screen' => 'Full screen',
+        'exit_full_screen' => 'Exit full screen',
+        'zoom_in' => 'Zoom in',
+        'zoom_out' => 'Zoom out',
+        'rotate_hint' => 'Turn your phone sideways for a larger page.',
         'back' => 'Back to notes',
         'page_of' => 'Page :page of :total',
         'previous' => 'Previous',

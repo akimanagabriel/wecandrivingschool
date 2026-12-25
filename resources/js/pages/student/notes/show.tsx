@@ -5,8 +5,12 @@ import {
     ChevronRight,
     Clock,
     Lock,
+    Maximize,
+    Minimize,
+    ZoomIn,
+    ZoomOut,
 } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import NoteAccessBadge from '@/components/note-access-badge';
 import NotePurchaseDialog from '@/components/note-purchase-dialog';
 import { Button } from '@/components/ui/button';
@@ -27,6 +31,64 @@ export default function NoteReader({ note, pending }: Props) {
     const [failed, setFailed] = useState<number | null>(null);
 
     // Only decides what to show: the server checks every page request itself.
+    const [full, setFull] = useState(false);
+    const [zoom, setZoom] = useState(1);
+    const stage = useRef<HTMLDivElement>(null);
+    const swipe = useRef<{ x: number; y: number } | null>(null);
+
+    // The reader covers the window everywhere; browsers that can also hide
+    // their own bars do so. The whole document goes full screen, not just the
+    // reader, so that the payment window can still appear over it.
+    const openFull = () => {
+        setFull(true);
+        document.documentElement.requestFullscreen?.().catch(() => {});
+    };
+    const closeFull = useCallback(() => {
+        setFull(false);
+        setZoom(1);
+
+        if (document.fullscreenElement) {
+            document.exitFullscreen().catch(() => {});
+        }
+    }, []);
+
+    useEffect(() => {
+        // Leaving the browser's full screen (Esc, back gesture) closes the reader.
+        const onChange = () => {
+            if (!document.fullscreenElement) {
+                setFull(false);
+                setZoom(1);
+            }
+        };
+        document.addEventListener('fullscreenchange', onChange);
+
+        return () => {
+            document.removeEventListener('fullscreenchange', onChange);
+
+            if (document.fullscreenElement) {
+                document.exitFullscreen().catch(() => {});
+            }
+        };
+    }, []);
+
+    useEffect(() => {
+        if (!full) {
+            return;
+        }
+
+        const before = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+
+        return () => {
+            document.body.style.overflow = before;
+        };
+    }, [full]);
+
+    // A new page starts from its top left corner.
+    useEffect(() => {
+        stage.current?.scrollTo(0, 0);
+    }, [page]);
+
     const isLocked = (n: number) => !note.access && n > note.free_pages;
     const locked = isLocked(page);
 
@@ -51,11 +113,15 @@ export default function NoteReader({ note, pending }: Props) {
             if (e.key === 'ArrowLeft') {
                 go(page - 1);
             }
+
+            if (e.key === 'Escape' && full) {
+                closeFull();
+            }
         };
         window.addEventListener('keydown', onKey);
 
         return () => window.removeEventListener('keydown', onKey);
-    }, [go, page]);
+    }, [go, page, full, closeFull]);
 
     // While a payment waits for confirmation, check for it now and then.
     useEffect(() => {
@@ -81,24 +147,27 @@ export default function NoteReader({ note, pending }: Props) {
             ]}
         >
             <Head title={note.title} />
-            <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 p-4 md:p-6">
-                <Button
-                    asChild
-                    variant="ghost"
-                    size="sm"
-                    className="self-start"
-                >
-                    <Link href="/student/notes">
-                        <ArrowLeft />
-                        {t('notes.reader.back')}
-                    </Link>
-                </Button>
-
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                        <h1 className="text-xl font-semibold">{note.title}</h1>
+            <div className="mx-auto flex w-full max-w-[100rem] flex-col gap-3 p-2 sm:p-4">
+                {/* One compact row leaves the height to the page itself. */}
+                <div className="flex items-center gap-2">
+                    <Button asChild variant="ghost" size="icon">
+                        <Link
+                            href="/student/notes"
+                            aria-label={t('notes.reader.back')}
+                            title={t('notes.reader.back')}
+                        >
+                            <ArrowLeft />
+                        </Link>
+                    </Button>
+                    <div className="min-w-0 flex-1">
+                        <h1 className="truncate text-lg font-semibold">
+                            {note.title}
+                        </h1>
                         {note.description && (
-                            <p className="text-sm text-muted-foreground">
+                            <p
+                                className="truncate text-xs text-muted-foreground"
+                                title={note.description}
+                            >
                                 {note.description}
                             </p>
                         )}
@@ -116,93 +185,212 @@ export default function NoteReader({ note, pending }: Props) {
                     </div>
                 )}
 
-                <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                    <span className="font-medium" aria-live="polite">
-                        {t('notes.reader.page_of', {
-                            page,
-                            total: note.total_pages,
-                        })}
-                    </span>
-                    {!note.access && note.locked_pages > 0 && (
-                        <span className="text-muted-foreground">
-                            {locked
-                                ? t('notes.reader.premium_page')
-                                : `${t('notes.reader.free_page')} · ${tc('notes.reader.free_remaining', freeLeft)}`}
-                        </span>
+                <div
+                    className={cn(
+                        'flex flex-col gap-2',
+                        full &&
+                            'fixed inset-0 z-40 bg-background px-2 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))]',
                     )}
-                </div>
-
-                <div className="overflow-hidden rounded-xl border bg-muted">
-                    {locked ? (
-                        <div className="flex min-h-72 flex-col items-center justify-center gap-4 bg-card p-6 text-center md:min-h-112">
-                            <div className="rounded-full bg-muted p-4">
-                                <Lock className="h-6 w-6" />
-                            </div>
-                            <h2 className="text-lg font-semibold">
-                                {t('notes.locked.title')}
-                            </h2>
-                            <p className="max-w-md text-sm text-muted-foreground">
-                                {tc('notes.locked.message', note.locked_pages)}
-                            </p>
-                            <p className="text-sm">
-                                <span className="font-medium">
+                >
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                        <div className="min-w-0">
+                            {full && (
+                                <p className="truncate font-semibold">
                                     {note.title}
-                                </span>
-                                <br />
-                                {t('notes.locked.price')}:{' '}
-                                <strong>
-                                    {note.price.toLocaleString()}{' '}
-                                    {note.currency}
-                                </strong>
-                                <br />
-                                <span className="text-muted-foreground">
-                                    MTN MoMo · Airtel Money
-                                </span>
-                            </p>
-                            {note.can_purchase ? (
-                                <NotePurchaseDialog note={note} />
-                            ) : (
-                                <p className="text-sm text-muted-foreground">
-                                    {t('notes.locked.unavailable')}
                                 </p>
                             )}
+                            <span className="font-medium" aria-live="polite">
+                                {t('notes.reader.page_of', {
+                                    page,
+                                    total: note.total_pages,
+                                })}
+                            </span>
+                            {!note.access && note.locked_pages > 0 && (
+                                <span className="text-muted-foreground">
+                                    {' · '}
+                                    {locked
+                                        ? t('notes.reader.premium_page')
+                                        : `${t('notes.reader.free_page')} · ${tc('notes.reader.free_remaining', freeLeft)}`}
+                                </span>
+                            )}
                         </div>
-                    ) : failed === page ? (
-                        <p className="p-10 text-center text-sm">
-                            {t('notes.reader.load_error')}
-                        </p>
-                    ) : (
-                        <img
-                            key={`${note.id}-${page}`}
-                            src={`/student/notes/${note.id}/pages/${page}`}
-                            alt={t('notes.reader.page_alt', {
-                                title: note.title,
-                                page,
-                            })}
-                            onError={() => setFailed(page)}
-                            draggable={false}
-                            onContextMenu={(e) => e.preventDefault()}
-                            className="mx-auto max-h-[80vh] min-h-40 w-full object-contain"
-                        />
-                    )}
-                </div>
+                        <div className="ml-auto flex items-center gap-1">
+                            {full && !locked && (
+                                <>
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        onClick={() =>
+                                            setZoom((z) => Math.max(1, z - 0.5))
+                                        }
+                                        disabled={zoom === 1}
+                                        aria-label={t('notes.reader.zoom_out')}
+                                        title={t('notes.reader.zoom_out')}
+                                    >
+                                        <ZoomOut />
+                                    </Button>
+                                    <span className="w-11 text-center text-xs tabular-nums">
+                                        {zoom * 100}%
+                                    </span>
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        onClick={() =>
+                                            setZoom((z) => Math.min(3, z + 0.5))
+                                        }
+                                        disabled={zoom === 3}
+                                        aria-label={t('notes.reader.zoom_in')}
+                                        title={t('notes.reader.zoom_in')}
+                                    >
+                                        <ZoomIn />
+                                    </Button>
+                                </>
+                            )}
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={full ? closeFull : openFull}
+                            >
+                                {full ? <Minimize /> : <Maximize />}
+                                {full
+                                    ? t('notes.reader.exit_full_screen')
+                                    : t('notes.reader.full_screen')}
+                            </Button>
+                        </div>
+                    </div>
 
-                <div className="flex items-center justify-between gap-2">
-                    <Button
-                        variant="outline"
-                        onClick={() => go(page - 1)}
-                        disabled={page === 1}
+                    <div
+                        ref={stage}
+                        className={cn(
+                            'rounded-xl border bg-muted',
+                            full
+                                ? 'min-h-0 flex-1 overflow-auto'
+                                : 'overflow-hidden',
+                        )}
+                        onTouchStart={(e) => {
+                            // Swiping turns the page, unless zoomed in to pan.
+                            swipe.current =
+                                zoom === 1 && e.touches.length === 1
+                                    ? {
+                                          x: e.touches[0].clientX,
+                                          y: e.touches[0].clientY,
+                                      }
+                                    : null;
+                        }}
+                        onTouchEnd={(e) => {
+                            if (!swipe.current) {
+                                return;
+                            }
+
+                            const x =
+                                e.changedTouches[0].clientX - swipe.current.x;
+                            const y =
+                                e.changedTouches[0].clientY - swipe.current.y;
+                            swipe.current = null;
+
+                            if (
+                                Math.abs(x) > 60 &&
+                                Math.abs(x) > Math.abs(y) * 1.5
+                            ) {
+                                go(page + (x < 0 ? 1 : -1));
+                            }
+                        }}
                     >
-                        <ChevronLeft />
-                        {t('notes.reader.previous')}
-                    </Button>
-                    <Button
-                        onClick={() => go(page + 1)}
-                        disabled={page === note.total_pages}
-                    >
-                        {t('notes.reader.next')}
-                        <ChevronRight />
-                    </Button>
+                        {locked ? (
+                            <div className="flex min-h-full flex-col items-center justify-center gap-4 bg-card p-6 text-center">
+                                <div className="rounded-full bg-muted p-4">
+                                    <Lock className="h-6 w-6" />
+                                </div>
+                                <h2 className="text-lg font-semibold">
+                                    {t('notes.locked.title')}
+                                </h2>
+                                <p className="max-w-md text-sm text-muted-foreground">
+                                    {tc(
+                                        'notes.locked.message',
+                                        note.locked_pages,
+                                    )}
+                                </p>
+                                <p className="text-sm">
+                                    <span className="font-medium">
+                                        {note.title}
+                                    </span>
+                                    <br />
+                                    {t('notes.locked.price')}:{' '}
+                                    <strong>
+                                        {note.price.toLocaleString()}{' '}
+                                        {note.currency}
+                                    </strong>
+                                    <br />
+                                    <span className="text-muted-foreground">
+                                        MTN MoMo · Airtel Money
+                                    </span>
+                                </p>
+                                {note.can_purchase ? (
+                                    <NotePurchaseDialog note={note} />
+                                ) : (
+                                    <p className="text-sm text-muted-foreground">
+                                        {t('notes.locked.unavailable')}
+                                    </p>
+                                )}
+                            </div>
+                        ) : failed === page ? (
+                            <p className="p-10 text-center text-sm">
+                                {t('notes.reader.load_error')}
+                            </p>
+                        ) : (
+                            <div
+                                className={cn(full && zoom === 1 && 'h-full')}
+                                style={
+                                    zoom > 1
+                                        ? { width: `${zoom * 100}%` }
+                                        : undefined
+                                }
+                            >
+                                <img
+                                    key={`${note.id}-${page}`}
+                                    src={`/student/notes/${note.id}/pages/${page}`}
+                                    alt={t('notes.reader.page_alt', {
+                                        title: note.title,
+                                        page,
+                                    })}
+                                    onError={() => setFailed(page)}
+                                    onClick={full ? undefined : openFull}
+                                    draggable={false}
+                                    onContextMenu={(e) => e.preventDefault()}
+                                    className={cn(
+                                        'mx-auto w-full object-contain select-none',
+                                        full
+                                            ? zoom === 1 && 'h-full'
+                                            : 'max-h-[calc(100dvh-15.5rem)] min-h-40 cursor-zoom-in',
+                                    )}
+                                />
+                            </div>
+                        )}
+                    </div>
+
+                    {full && !locked && (
+                        <p className="hidden text-center text-xs text-muted-foreground max-sm:portrait:block">
+                            {t('notes.reader.rotate_hint')}
+                        </p>
+                    )}
+
+                    <div className="flex items-center justify-between gap-2">
+                        <Button
+                            variant="outline"
+                            onClick={() => go(page - 1)}
+                            disabled={page === 1}
+                        >
+                            <ChevronLeft />
+                            {t('notes.reader.previous')}
+                        </Button>
+                        <Button
+                            onClick={() => go(page + 1)}
+                            disabled={page === note.total_pages}
+                        >
+                            {t('notes.reader.next')}
+                            <ChevronRight />
+                        </Button>
+                    </div>
                 </div>
 
                 <nav className="flex max-h-40 flex-wrap gap-1.5 overflow-y-auto">
