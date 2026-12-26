@@ -23,8 +23,8 @@ class UserController extends Controller
             ->whereDoesntHave('roles', function ($query) {
                 $query->where('name', 'admin');
             })
-            ->when($request->search, fn ($q) => $q->where('name', 'like', "%{$request->search}%")
-                ->orWhere('email', 'like', "%{$request->search}%"))
+            ->when($request->search, fn ($q) => $q->where(fn ($q) => $q->where('name', 'like', "%{$request->search}%")
+                ->orWhere('email', 'like', "%{$request->search}%")))
             ->when($request->role && $request->role !== 'all', fn ($q) => $q->role($request->role))
             ->latest()
             ->paginate(20)
@@ -109,16 +109,22 @@ class UserController extends Controller
     {
         abort_if($user->hasRole('admin'), 403);
 
-        $days = (int) $request->validate(['days' => 'required|integer|min:1|max:365'])['days'];
+        $validated = $request->validate([
+            'days' => 'required|integer|min:1|max:365',
+            // Money received outside the website, so that it counts in the totals.
+            'amount' => 'nullable|integer|min:0|max:10000000',
+        ]);
+        $days = (int) $validated['days'];
+        $amount = (int) ($validated['amount'] ?? 0);
 
-        DB::transaction(function () use ($request, $user, $days) {
+        DB::transaction(function () use ($request, $user, $days, $amount) {
             $latest = $user->payments()
                 ->where('status', 'completed')
                 ->where('access_expires_at', '>', now())
                 ->max('access_expires_at');
 
             $user->payments()->create([
-                'amount' => 0,
+                'amount' => $amount,
                 'currency' => 'RWF',
                 'payment_method' => 'cash',
                 'status' => 'completed',
@@ -126,9 +132,9 @@ class UserController extends Controller
                 'paid_at' => now(),
                 'access_expires_at' => ($latest ? Carbon::parse($latest) : now())->addDays($days),
                 'metadata' => [
-                    'source' => 'admin_grant',
+                    'source' => $amount > 0 ? 'admin_cash' : 'admin_grant',
                     'granted_by' => $request->user()->id,
-                    'plan_name' => __('billing.method.admin_grant'),
+                    'plan_name' => __($amount > 0 ? 'billing.method.cash' : 'billing.method.admin_grant'),
                 ],
             ]);
 
@@ -156,15 +162,26 @@ class UserController extends Controller
     public function assignRole(Request $request, User $user): RedirectResponse
     {
         $request->validate(['role' => 'required|exists:roles,name']);
+        // Keeps an admin from locking themselves (and possibly everyone) out.
+        abort_if($user->is($request->user()), 403, __('messages.errors.own_account'));
         $user->syncRoles([$request->role]);
 
         return back()->with('success', __('messages.success.role_updated'));
     }
 
+    /** Switches sign-in off or back on for a student. */
+    public function toggleActive(User $user): RedirectResponse
+    {
+        abort_if($user->hasRole('admin'), 403);
+        $user->update(['is_active' => ! $user->is_active]);
+
+        return back()->with('success', __('messages.success.user_access'));
+    }
+
     public function destroy(User $user): RedirectResponse
     {
         abort_if($user->hasRole('admin'), 403, __('messages.errors.cannot_delete_admin'));
-        $user->delete();
+        $user->closeAccount();
 
         return back()->with('success', __('messages.success.user_deleted'));
     }

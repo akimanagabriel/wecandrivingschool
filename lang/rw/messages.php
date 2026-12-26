@@ -87,6 +87,9 @@ return [
         'one_correct_answer' => 'Hagomba kuba igisubizo kimwe gusa cy\'ukuri.',
         'audio_type' => 'Ibisobanuro mu majwi bigomba kuba ari dosiye y\'amajwi (mp3, wav, ogg, m4a cyangwa webm).',
         'upload_failed' => 'Kohereza dosiye ntibyakunze. Ongera ugerageze.',
+        'too_many_payments' => 'Wasabye kwishyura inshuro nyinshi. Tegereza iminota mike wongere ugerageze.',
+        'address_limit' => 'Uyu munsi hatangiwe ibizamini by\'ubuntu byinshi kuri uyu muyoboro. Ongera ugerageze ejo cyangwa uhitemo uburyo bwo kwishyura.',
+        'own_account' => 'Ntushobora guhindura uruhare rwawe.',
     ],
     'success' => [
         'payment_refunded' => 'Ubwishyu bwasubijwe.',
@@ -105,5 +108,11 @@ return [
         'user_access' => 'Uburenganzira bw\'umukoresha bwahinduwe.',
         'role_updated' => 'Inshingano z\'umukoresha zahinduwe.',
         'user_deleted' => 'Umukoresha yasibwe.',
+        'question_kept' => 'Iki kibazo gifite ibisubizo byatanzwe mbere, bityo cyahagaritswe aho gusibwa.',
+        'payment_checked' => 'ITEC yabajijwe. Ubu iyi nyishyu ni: :status.',
+    ],
+    'rules' => [
+        'pass_mark' => 'Amanota yo gutsinda: :marks/:questions (:percent%)',
+        'password' => 'Nibura inyuguti :count.',
     ],
 ];

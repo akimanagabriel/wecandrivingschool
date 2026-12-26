@@ -28,7 +28,8 @@ class NotePurchase extends Model
 
     public function user()
     {
-        return $this->belongsTo(User::class);
+        // Includes closed accounts, whose money records are kept.
+        return $this->belongsTo(User::class)->withTrashed();
     }
 
     public function note()

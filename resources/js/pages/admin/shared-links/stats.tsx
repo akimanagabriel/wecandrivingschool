@@ -1,4 +1,5 @@
 // resources/js/pages/admin/shared-links/stats.tsx
+import { useExamRules } from '@/components/exam-rules';
 import { useTranslation } from '@/hooks/use-translation';
 import { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
@@ -68,6 +69,7 @@ export default function SharedLinksStats({
     pass_rate,
 }: Props) {
     const { t, formatDate } = useTranslation();
+    const { passScore } = useExamRules();
     const breadcrumbs: BreadcrumbItem[] = [
         { title: t('billing.admin'), href: '/admin' },
         { title: t('billing.links.breadcrumb'), href: '/admin/shared-links' },
@@ -84,13 +86,13 @@ export default function SharedLinksStats({
 
     const getScoreColor = (score: number | null) => {
         if (!score) return 'text-gray-400';
-        if (score >= 70) return 'text-green-600';
+        if (score >= passScore) return 'text-green-600';
         return 'text-red-600';
     };
 
     const getScoreBadge = (score: number | null) => {
         if (!score) return null;
-        if (score >= 70) {
+        if (score >= passScore) {
             return (
                 <Badge variant="default" className="bg-green-500">
                     {t('billing.stats.passed')}

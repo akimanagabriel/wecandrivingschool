@@ -72,7 +72,7 @@ return [
         'caution' => 'Itondere iki gikorwa, ntigishobora gusubirwamo.',
         'button' => 'Siba konti',
         'confirm_title' => 'Urifuza koko gusiba konti yawe?',
-        'confirm_description' => 'Konti yawe nimara gusibwa, ibiyirimo byose n\'amakuru yayo na byo bizasibwa burundu. Andika ijambo ry\'ibanga ryawe wemeze ko ushaka gusiba konti yawe burundu.',
+        'confirm_description' => 'Konti yawe nisibwa ntuzongera kwinjira, kandi uburenganzira bwawe buzahagarara. Amakuru y\'ubwishyu wakoze arabikwa. Andika ijambobanga ryawe wemeze.',
         'password' => 'Ijambo ry\'ibanga',
         'cancel' => 'Reka',
     ],

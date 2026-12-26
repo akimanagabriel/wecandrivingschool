@@ -23,6 +23,7 @@ export default function AccessDialog({ user, children }: Props) {
     const { t } = useTranslation();
     const [open, setOpen] = useState(false);
     const [days, setDays] = useState('7');
+    const [amount, setAmount] = useState('');
     const [busy, setBusy] = useState(false);
 
     const send = (url: string, data: Record<string, number> = {}) =>
@@ -35,7 +36,10 @@ export default function AccessDialog({ user, children }: Props) {
 
     const grant = (event: FormEvent) => {
         event.preventDefault();
-        send(`/admin/users/${user.id}/grant-access`, { days: Number(days) });
+        send(`/admin/users/${user.id}/grant-access`, {
+            days: Number(days),
+            amount: Number(amount || 0),
+        });
     };
 
     const revoke = async () => {
@@ -97,6 +101,22 @@ export default function AccessDialog({ user, children }: Props) {
                                 </Button>
                             ))}
                         </div>
+                    </div>
+                    <div className="grid gap-2">
+                        <Label htmlFor="access-amount">
+                            {t('admin.access.amount')}
+                        </Label>
+                        <Input
+                            id="access-amount"
+                            type="number"
+                            min={0}
+                            placeholder="0"
+                            value={amount}
+                            onChange={(e) => setAmount(e.target.value)}
+                        />
+                        <p className="text-xs text-muted-foreground">
+                            {t('admin.access.amount_help')}
+                        </p>
                     </div>
                     <div className="flex flex-wrap justify-end gap-2">
                         {user.has_access && (

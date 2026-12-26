@@ -21,7 +21,7 @@ class DashboardController extends Controller
         $totalAttempts = QuizAttempt::where('is_submitted', true)->count();
         $totalRevenue = Payment::where('status', 'completed')->sum('amount');
         $passRate = $totalAttempts > 0
-            ? round(QuizAttempt::where('is_submitted', true)->where('score', '>=', 70)->count() / $totalAttempts * 100, 1)
+            ? round(QuizAttempt::where('is_submitted', true)->where('score', '>=', config('wecan.pass_score'))->count() / $totalAttempts * 100, 1)
             : 0;
 
         // ── Monthly Revenue (Fixed) ──────────────────────────────────────────

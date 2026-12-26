@@ -18,7 +18,7 @@ Route::middleware(['auth', 'role:student|admin'])->group(function () {
 
     // Payments
     Route::get('student/payment', [PaymentController::class, 'index'])->name('student.payment');
-    Route::post('student/payment/momo', [PaymentController::class, 'initiateMomo'])->name('student.payment.momo');
+    Route::post('student/payment/momo', [PaymentController::class, 'initiateMomo'])->middleware('throttle:payment-request')->name('student.payment.momo');
     Route::get('student/payment/success/{payment}', [PaymentController::class, 'success'])->name('student.payment.success');
 
     // Quiz
@@ -36,7 +36,7 @@ Route::middleware(['auth', 'role:student|admin'])->group(function () {
         Route::get('{note}', 'show')->name('show');
         Route::get('{note}/cover', 'cover')->name('cover');
         Route::get('{note}/pages/{page}', 'page')->whereNumber('page')->name('page');
-        Route::post('{note}/purchase', 'purchase')->middleware('throttle:6,1')->name('purchase');
+        Route::post('{note}/purchase', 'purchase')->middleware('throttle:payment-request')->name('purchase');
     });
 });
 
@@ -63,6 +63,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('users/{user}', [Admin\UserController::class, 'show'])->name('users.show');
     Route::post('users/{user}/grant-access', [Admin\UserController::class, 'grantAccess'])->name('users.grant-access');
     Route::post('users/{user}/revoke-access', [Admin\UserController::class, 'revokeAccess'])->name('users.revoke-access');
+    Route::post('users/{user}/toggle-active', [Admin\UserController::class, 'toggleActive'])->name('users.toggle-active');
     Route::post('users/{user}/assign-role', [Admin\UserController::class, 'assignRole'])->name('users.assign-role');
     Route::delete('users/{user}', [Admin\UserController::class, 'destroy'])->name('users.destroy');
 
@@ -97,6 +98,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     // Payments
     Route::get('payments', [Admin\PaymentController::class, 'index'])->name('payments.index');
+    Route::post('payments/{payment}/check', [Admin\PaymentController::class, 'check'])->middleware('throttle:20,1')->name('payments.check');
     Route::post('payments/{payment}/refund', [Admin\PaymentController::class, 'refund'])->name('payments.refund');
     // payment report with filters
     Route::get('payments/report', [Admin\PaymentController::class, 'report'])->name('payments.report');

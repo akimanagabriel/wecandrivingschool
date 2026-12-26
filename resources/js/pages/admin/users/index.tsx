@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
+import { useExamRules } from '@/components/exam-rules';
 import { confirmDialog } from '@/components/confirm-dialog';
 import { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
@@ -33,6 +34,7 @@ type Props = WeCanPageProps<{
 
 export default function UsersIndex({ users, roles, filters }: Props) {
     const { t } = useTranslation();
+    const { passScore } = useExamRules();
     const breadcrumbs: BreadcrumbItem[] = [
         { title: t('admin.common.admin'), href: '/admin' },
         { title: t('admin.users.breadcrumb'), href: '/admin/users' },
@@ -162,7 +164,7 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                                             <td className="px-4 py-3">
                                                 <span
                                                     className={
-                                                        u.pass_rate >= 70
+                                                        u.pass_rate >= passScore
                                                             ? 'font-bold text-green-600'
                                                             : u.pass_rate > 0
                                                               ? 'text-yellow-600'

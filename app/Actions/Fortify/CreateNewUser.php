@@ -32,7 +32,7 @@ class CreateNewUser implements CreatesNewUsers
 
         $user->assignRole('student');
         $user->has_paid_access = false;
-        $user->is_active = false;
+        $user->is_active = true;
         $user->save();
 
         return $user;

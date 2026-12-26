@@ -87,6 +87,9 @@ return [
         'one_correct_answer' => 'Il faut exactement une bonne réponse.',
         'audio_type' => "L'explication audio doit être un fichier audio (mp3, wav, ogg, m4a ou webm).",
         'upload_failed' => "Impossible d'importer le fichier. Veuillez réessayer.",
+        'too_many_payments' => 'Trop de demandes de paiement. Patientez quelques minutes puis réessayez.',
+        'address_limit' => 'Trop d\'examens gratuits ont été lancés aujourd\'hui depuis ce réseau. Réessayez demain ou choisissez une formule.',
+        'own_account' => 'Vous ne pouvez pas modifier votre propre rôle.',
     ],
     'success' => [
         'payment_refunded' => 'Paiement remboursé.',
@@ -105,5 +108,11 @@ return [
         'user_access' => "Accès de l'utilisateur mis à jour.",
         'role_updated' => 'Rôle mis à jour.',
         'user_deleted' => 'Utilisateur supprimé.',
+        'question_kept' => 'Cette question a déjà des réponses : elle a été désactivée au lieu d\'être supprimée.',
+        'payment_checked' => 'ITEC interrogé. Ce paiement est maintenant : :status.',
+    ],
+    'rules' => [
+        'pass_mark' => 'Seuil de réussite : :marks/:questions (:percent %)',
+        'password' => 'Au moins :count caractères.',
     ],
 ];

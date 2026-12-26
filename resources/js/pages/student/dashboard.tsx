@@ -43,7 +43,7 @@ export default function StudentDashboard({
     recentAttempts,
     activeAttempt,
 }: Props) {
-    const { flash } = usePage<WeCanPageProps>().props;
+    const { flash, rules } = usePage<WeCanPageProps>().props;
     const { t, formatDate } = useTranslation();
 
     const breadcrumbs: BreadcrumbItem[] = [
@@ -74,7 +74,7 @@ export default function StudentDashboard({
         },
         {
             label: t('student.dashboard.pass_mark'),
-            value: '70%',
+            value: `${rules.passMarks}/${rules.questions} (${rules.passScore}%)`,
             icon: Target,
             color: 'text-purple-500',
         },

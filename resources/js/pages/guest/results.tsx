@@ -1,4 +1,5 @@
 // resources/js/pages/guest/results.tsx
+import { useExamRules } from '@/components/exam-rules';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { useTranslation } from '@/hooks/use-translation';
 import { useState } from 'react';
@@ -63,7 +64,7 @@ export default function GuestResults({ token, attempt, answers }: Props) {
     const total = attempt.total_questions;
     const scoreOutOf20 = correct;
     const scoreOutOf100 = attempt.score;
-    const passingScoreOutOf20 = 12;
+    const passingScoreOutOf20 = useExamRules().passMarks;
     const passingPercentage = Math.round((passingScoreOutOf20 / total) * 100);
 
     const handleTryAgain = () => {

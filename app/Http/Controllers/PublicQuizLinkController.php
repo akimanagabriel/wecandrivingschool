@@ -5,13 +5,13 @@
  *
  * This controller handles all public quiz functionality including:
  * - Single reusable link for all visitors
- * - 2 free attempts per IP address
- * - Tracking user attempts by IP
+ * - 2 free attempts per browser, with a daily limit per internet address
+ * - Tracking attempts by a visitor ID cookie
  * - Managing quiz sessions, answers, and results
  * - Displaying payment modal after max attempts
  *
- * Each IP can attempt the quiz twice before being prompted to upgrade.
- * Passing score is 12/20 (60%).
+ * Each visitor can attempt the quiz twice before being prompted to upgrade.
+ * The pass mark is set in config/wecan.php.
  */
 
 namespace App\Http\Controllers;
@@ -21,6 +21,7 @@ use App\Models\PublicQuizAttempt;
 use App\Models\PublicQuizLink;
 use App\Models\Question;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Request as RequestFacade;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
@@ -28,46 +29,55 @@ use Inertia\Inertia;
 
 class PublicQuizLinkController extends Controller
 {
-    // ─── Constants ────────────────────────────────────────────────────────────
-
-    /** Passing score required to pass the quiz (12/20 = 60%) */
-    const PASSING_SCORE = 60;
-
     /** Total number of questions per quiz */
     const TOTAL_QUESTIONS = 20;
 
-    // ─── IP Detection ────────────────────────────────────────────────────────
+    // ─── Visitor identity ────────────────────────────────────────────────────
 
     /**
-     * Get the real client IP address
-     * Checks various proxy headers to get the actual user IP
-     *
-     * @param  Request  $request  The HTTP request
-     * @return string The client's real IP address
+     * A random ID kept in the visitor's browser. Free tries are counted by it,
+     * because many different phones can share one internet address.
      */
-    private function getClientIp(Request $request): string
+    private function visitorId(Request $request): string
     {
-        $headers = [
-            'HTTP_CLIENT_IP',
-            'HTTP_X_FORWARDED_FOR',
-            'HTTP_X_FORWARDED',
-            'HTTP_X_CLUSTER_CLIENT_IP',
-            'HTTP_FORWARDED_FOR',
-            'HTTP_FORWARDED',
-            'REMOTE_ADDR',
-        ];
+        $id = $request->cookie('wecan_visitor') ?: Session::get('wecan_visitor');
 
-        foreach ($headers as $header) {
-            if ($request->server($header)) {
-                $ips = explode(',', $request->server($header));
-                $ip = trim($ips[0]);
-                if (filter_var($ip, FILTER_VALIDATE_IP)) {
-                    return $ip;
-                }
-            }
+        if (! is_string($id) || ! Str::isUuid($id)) {
+            $id = (string) Str::uuid();
         }
 
-        return $request->ip();
+        Session::put('wecan_visitor', $id);
+
+        if ($request->cookie('wecan_visitor') !== $id) {
+            Cookie::queue(Cookie::forever('wecan_visitor', $id));
+        }
+
+        return $id;
+    }
+
+    /** Stops one address from starting unlimited exams by clearing cookies. */
+    private function addressLimitReached(PublicQuizLink $link, string $ip): bool
+    {
+        return $link->attempts()
+            ->where('ip_address', $ip)
+            ->where('created_at', '>', now()->subDay())
+            ->count() >= config('wecan.free_trial_daily_limit_per_ip');
+    }
+
+    /** The attempt, only for the link it belongs to and the visitor who started it. */
+    private function ownAttempt(Request $request, string $token, int $attemptId): PublicQuizAttempt
+    {
+        $link = PublicQuizLink::where('token', $token)->firstOrFail();
+        $attempt = PublicQuizAttempt::findOrFail($attemptId);
+        $visitor = $this->visitorId($request);
+
+        $own = $attempt->visitor_id
+            ? hash_equals($attempt->visitor_id, $visitor)
+            : $attempt->session_id === Session::getId(); // started before visitor IDs
+
+        abort_unless($own && $attempt->public_quiz_link_id === $link->id, 403, __('messages.errors.unauthorized_quiz'));
+
+        return $attempt->setRelation('link', $link);
     }
 
     // ─── Link Management ─────────────────────────────────────────────────────
@@ -102,8 +112,9 @@ class PublicQuizLinkController extends Controller
 
     public function access(Request $request, string $token)
     {
-        $ip = $this->getClientIp($request);
-        $result = $this->validateLink($token, $ip);
+        $ip = (string) $request->ip();
+        $visitor = $this->visitorId($request);
+        $result = $this->validateLink($token, $ip, $visitor);
 
         if (! $result['valid']) {
             return Inertia::render('public/link-expired', [
@@ -133,7 +144,7 @@ class PublicQuizLinkController extends Controller
 
         if (isset($result['has_completed_attempts']) && $result['has_completed_attempts']) {
             try {
-                $attempt = $this->createFreshAttempt($result['link'], $ip, $result['user_name'] ?? 'User');
+                $attempt = $this->createFreshAttempt($result['link'], $ip, $visitor, $result['user_name'] ?? 'User');
                 $this->initializeQuiz($attempt);
 
                 return redirect()->route('public.quiz.take', [
@@ -161,7 +172,7 @@ class PublicQuizLinkController extends Controller
         return back()->with('error', __('messages.errors.unable_to_process'));
     }
 
-    private function validateLink(string $token, string $ip): array
+    private function validateLink(string $token, string $ip, string $visitor): array
     {
         $link = PublicQuizLink::where('token', $token)->first();
 
@@ -188,14 +199,14 @@ class PublicQuizLinkController extends Controller
                 'valid' => true,
                 'link' => $link,
                 'existing_attempt' => $incompleteAttempt,
-                'remaining_attempts' => $link->getRemainingAttemptsForIp($ip),
+                'remaining_attempts' => $link->getRemainingAttempts($visitor),
                 'user_name' => $incompleteAttempt->user_name,
-                'attempts_count' => $link->getCompletedAttemptsCount($ip),
+                'attempts_count' => $link->getCompletedAttemptsCount($visitor),
                 'max_attempts_per_ip' => $link->max_attempts_per_ip,
             ];
         }
 
-        $completedCount = $link->getCompletedAttemptsCount($ip);
+        $completedCount = $link->getCompletedAttemptsCount($visitor);
 
         if ($completedCount >= $link->max_attempts_per_ip) {
             return [
@@ -205,13 +216,13 @@ class PublicQuizLinkController extends Controller
                 'link' => $link,
                 'attempts_count' => $completedCount,
                 'max_attempts_per_ip' => $link->max_attempts_per_ip,
-                'existing_attempt' => $link->attempts()->where('ip_address', $ip)->latest()->first(),
+                'existing_attempt' => $link->attempts()->where('visitor_id', $visitor)->latest()->first(),
             ];
         }
 
         if ($completedCount > 0) {
             $lastAttempt = $link->attempts()
-                ->where('ip_address', $ip)
+                ->where('visitor_id', $visitor)
                 ->where('is_completed', true)
                 ->latest()
                 ->first();
@@ -222,10 +233,20 @@ class PublicQuizLinkController extends Controller
                 'has_completed_attempts' => true,
                 'user_name' => $lastAttempt?->user_name ?? 'User',
                 'user_email' => $lastAttempt?->user_email ?? null,
-                'remaining_attempts' => $link->getRemainingAttemptsForIp($ip),
+                'remaining_attempts' => $link->getRemainingAttempts($visitor),
                 'attempts_count' => $completedCount,
                 'max_attempts_per_ip' => $link->max_attempts_per_ip,
-                'remaining_ip_attempts' => $link->getRemainingAttemptsForIp($ip),
+                'remaining_ip_attempts' => $link->getRemainingAttempts($visitor),
+            ];
+        }
+
+        if ($this->addressLimitReached($link, $ip)) {
+            return [
+                'valid' => false,
+                'message' => __('messages.errors.address_limit'),
+                'code' => 'max_attempts_reached',
+                'link' => $link,
+                'max_attempts_per_ip' => $link->max_attempts_per_ip,
             ];
         }
 
@@ -241,24 +262,29 @@ class PublicQuizLinkController extends Controller
         ];
     }
 
-    private function createFreshAttempt(PublicQuizLink $link, string $ip, string $userName): PublicQuizAttempt
+    private function createFreshAttempt(PublicQuizLink $link, string $ip, string $visitor, string $userName): PublicQuizAttempt
     {
-        $existingAttempt = $link->getIncompleteAttempt($ip);
+        if ($this->addressLimitReached($link, $ip)) {
+            throw new \Exception(__('messages.errors.address_limit'));
+        }
+
+        $existingAttempt = $link->getIncompleteAttempt($visitor);
         if ($existingAttempt) {
             $existingAttempt->delete();
         }
 
         $lastAttempt = $link->attempts()
-            ->where('ip_address', $ip)
+            ->where('visitor_id', $visitor)
             ->where('is_completed', true)
             ->latest()
             ->first();
 
-        $completedCount = $link->getCompletedAttemptsCount($ip);
+        $completedCount = $link->getCompletedAttemptsCount($visitor);
 
         return PublicQuizAttempt::create([
             'public_quiz_link_id' => $link->id,
             'ip_address' => $ip,
+            'visitor_id' => $visitor,
             'session_id' => Session::getId(),
             'user_agent' => RequestFacade::userAgent(),
             'user_name' => $lastAttempt?->user_name ?? $userName,
@@ -280,14 +306,19 @@ class PublicQuizLinkController extends Controller
         ]);
 
         $link = PublicQuizLink::where('token', $token)->firstOrFail();
-        $ip = $this->getClientIp($request);
+        $ip = (string) $request->ip();
+        $visitor = $this->visitorId($request);
 
-        if (! $link->canIpAttempt($ip)) {
+        if (! $link->canAttempt($visitor)) {
             return back()->with('error', __('messages.errors.all_attempts_used', ['count' => $link->max_attempts_per_ip]));
         }
 
+        if (! $link->getIncompleteAttempt($visitor) && $this->addressLimitReached($link, $ip)) {
+            return back()->with('error', __('messages.errors.address_limit'));
+        }
+
         try {
-            $attempt = $this->createOrUpdateAttempt($link, $ip, $validated);
+            $attempt = $this->createOrUpdateAttempt($link, $ip, $visitor, $validated);
             if (empty($attempt->question_ids)) {
                 $this->initializeQuiz($attempt);
             }
@@ -307,9 +338,9 @@ class PublicQuizLinkController extends Controller
         }
     }
 
-    private function createOrUpdateAttempt(PublicQuizLink $link, string $ip, array $userData): PublicQuizAttempt
+    private function createOrUpdateAttempt(PublicQuizLink $link, string $ip, string $visitor, array $userData): PublicQuizAttempt
     {
-        $attempt = $link->getIncompleteAttempt($ip);
+        $attempt = $link->getIncompleteAttempt($visitor);
 
         if ($attempt) {
             $attempt->update([
@@ -320,11 +351,12 @@ class PublicQuizLinkController extends Controller
             return $attempt;
         }
 
-        $completedCount = $link->getCompletedAttemptsCount($ip);
+        $completedCount = $link->getCompletedAttemptsCount($visitor);
 
         return PublicQuizAttempt::create([
             'public_quiz_link_id' => $link->id,
             'ip_address' => $ip,
+            'visitor_id' => $visitor,
             'session_id' => Session::getId(),
             'user_agent' => RequestFacade::userAgent(),
             'user_name' => $userData['name'],
@@ -369,14 +401,9 @@ class PublicQuizLinkController extends Controller
 
     public function takeQuiz(Request $request, string $token, int $attemptId)
     {
-        $link = PublicQuizLink::where('token', $token)->firstOrFail();
-        $attempt = PublicQuizAttempt::findOrFail($attemptId);
-        $ip = $this->getClientIp($request);
-
-        // Verify ownership
-        if ($attempt->public_quiz_link_id !== $link->id || $attempt->ip_address !== $ip) {
-            abort(403, __('messages.errors.unauthorized_quiz'));
-        }
+        $attempt = $this->ownAttempt($request, $token, $attemptId);
+        $link = $attempt->link;
+        $visitor = $this->visitorId($request);
 
         if ($attempt->is_completed) {
             return redirect()->route('public.quiz.results', [
@@ -407,7 +434,7 @@ class PublicQuizLinkController extends Controller
         $questions = $this->getQuizQuestions($attempt);
 
         // ─── Get remaining attempts for this IP ──────────────────────────
-        $completedCount = $link->getCompletedAttemptsCount($ip);
+        $completedCount = $link->getCompletedAttemptsCount($visitor);
         $remainingIpAttempts = max(0, $link->max_attempts_per_ip - $completedCount);
 
         return Inertia::render('public/quiz', [
@@ -419,7 +446,7 @@ class PublicQuizLinkController extends Controller
                 'startedAt' => $attempt->started_at,
                 'attemptNumber' => $attempt->attempt_number,
                 'maxAttempts' => $link->max_attempts_per_ip,
-                'passingScore' => self::PASSING_SCORE,
+                'passingScore' => config('wecan.pass_score'),
                 'remainingSeconds' => $attempt->remainingSeconds(),
             ],
             'questions' => $questions,
@@ -467,12 +494,7 @@ class PublicQuizLinkController extends Controller
             'option_id' => 'required|integer',
         ]);
 
-        $attempt = PublicQuizAttempt::findOrFail($attemptId);
-        $ip = $this->getClientIp($request);
-
-        if ($attempt->ip_address !== $ip) {
-            return response()->json(['error' => __('messages.errors.unauthorized_short')], 403);
-        }
+        $attempt = $this->ownAttempt($request, $token, $attemptId);
 
         if ($attempt->is_completed) {
             return response()->json(['error' => __('messages.errors.quiz_completed')], 422);
@@ -480,6 +502,10 @@ class PublicQuizLinkController extends Controller
 
         if ($attempt->isExpired(graceSeconds: 15)) {
             return response()->json(['error' => __('messages.errors.quiz_expired')], 422);
+        }
+
+        if (! in_array((int) $validated['question_id'], $attempt->question_ids ?? [])) {
+            return response()->json(['error' => __('messages.errors.question_not_in_quiz')], 422);
         }
 
         $answers = $attempt->answers ?? [];
@@ -493,12 +519,7 @@ class PublicQuizLinkController extends Controller
 
     public function submitQuiz(Request $request, string $token, int $attemptId)
     {
-        $attempt = PublicQuizAttempt::findOrFail($attemptId);
-        $ip = $this->getClientIp($request);
-
-        if ($attempt->ip_address !== $ip) {
-            abort(403, __('messages.errors.unauthorized'));
-        }
+        $attempt = $this->ownAttempt($request, $token, $attemptId);
 
         if ($attempt->is_completed) {
             return redirect()->route('public.quiz.results', [
@@ -559,7 +580,7 @@ class PublicQuizLinkController extends Controller
 
         $total = $attempt->total_questions;
         $score = $total > 0 ? round(($correct / $total) * 100) : 0;
-        $isPassed = $score >= self::PASSING_SCORE;
+        $isPassed = $score >= config('wecan.pass_score');
 
         $attempt->update([
             'score' => $score,
@@ -576,16 +597,17 @@ class PublicQuizLinkController extends Controller
 
     public function results(Request $request, string $token, int $attemptId)
     {
-        $link = PublicQuizLink::where('token', $token)->firstOrFail();
-        $attempt = PublicQuizAttempt::findOrFail($attemptId);
-        $ip = $this->getClientIp($request);
+        $attempt = $this->ownAttempt($request, $token, $attemptId);
+        $link = $attempt->link;
+        $visitor = $this->visitorId($request);
 
-        if ($attempt->public_quiz_link_id !== $link->id || $attempt->ip_address !== $ip) {
-            abort(403, __('messages.errors.unauthorized'));
+        // Correct answers are shown only once the exam is over.
+        if (! $attempt->is_completed) {
+            return redirect()->route('public.quiz.take', ['token' => $token, 'attempt' => $attempt->id]);
         }
 
         $results = $this->getDetailedResults($attempt);
-        $completedAttempts = $link->getCompletedAttemptsByIp($ip);
+        $completedAttempts = $link->getCompletedAttempts($visitor);
         $completedCount = $completedAttempts->count();
         $remainingIpAttempts = max(0, $link->max_attempts_per_ip - $completedCount);
         $hasRemainingAttempts = $remainingIpAttempts > 0;
@@ -611,8 +633,7 @@ class PublicQuizLinkController extends Controller
                 'completed_at' => $attempt->completed_at,
                 'attempt_number' => $attempt->attempt_number,
                 'max_attempts' => $link->max_attempts_per_ip,
-                'passing_score' => self::PASSING_SCORE,
-                'passing_required' => '12 out of 20',
+                'passing_score' => config('wecan.pass_score'),
             ],
             'answers' => $results,
             'link' => [

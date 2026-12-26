@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\NotePurchase;
 use App\Models\Payment;
+use App\Services\ItecPayment;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,7 +39,7 @@ class PaymentController extends Controller
 
         $totals = [
             'total' => Payment::where('status', 'completed')->sum('amount'),
-            'thisMonth' => Payment::where('status', 'completed')->whereMonth('paid_at', now()->month)->sum('amount'),
+            'thisMonth' => Payment::where('status', 'completed')->whereBetween('paid_at', [now()->startOfMonth(), now()->endOfMonth()])->sum('amount'),
             'pending' => Payment::where('status', 'pending')->count(),
         ];
 
@@ -52,6 +53,16 @@ class PaymentController extends Controller
             ],
             'filters' => $request->only(['search', 'status', 'method']),
         ]);
+    }
+
+    /** Asks ITEC now about a payment that is still waiting. */
+    public function check(Payment $payment, ItecPayment $itec): RedirectResponse
+    {
+        $itec->settle($payment);
+
+        return back()->with('success', __('messages.success.payment_checked', [
+            'status' => __('admin.status.'.$payment->status),
+        ]));
     }
 
     public function refund(Payment $payment): RedirectResponse

@@ -18,10 +18,6 @@ class QuizController extends Controller
     {
         $user = $request->user();
 
-        if (Session::get('is_guest_user')) {
-            return redirect()->route('shared.quiz.start', ['token' => Session::get('shared_access_token')]);
-        }
-
         if (! $user->hasActiveAccess()) {
             return redirect()->route('student.payment')->with('error', __('messages.errors.purchase_required'));
         }

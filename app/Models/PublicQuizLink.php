@@ -4,7 +4,7 @@
  * Public Quiz Link Model
  *
  * Represents the single reusable public quiz link.
- * All visitors use the same link but are tracked by IP.
+ * All visitors use the same link but are tracked by a visitor ID cookie.
  */
 
 namespace App\Models;
@@ -70,59 +70,35 @@ class PublicQuizLink extends Model
         return true;
     }
 
-    public function getCompletedAttemptsByIp(string $ip)
+    public function getCompletedAttempts(string $visitor)
     {
         return $this->attempts()
-            ->where('ip_address', $ip)
+            ->where('visitor_id', $visitor)
             ->where('is_completed', true)
             ->get();
     }
 
-    public function getCompletedAttemptsCount(string $ip): int
+    public function getCompletedAttemptsCount(string $visitor): int
     {
-        return $this->getCompletedAttemptsByIp($ip)->count();
+        return $this->attempts()->where('visitor_id', $visitor)->where('is_completed', true)->count();
     }
 
-    public function canIpAttempt(string $ip): bool
+    public function canAttempt(string $visitor): bool
     {
-        return $this->getCompletedAttemptsCount($ip) < $this->max_attempts_per_ip;
+        return $this->getCompletedAttemptsCount($visitor) < $this->max_attempts_per_ip;
     }
 
-    public function getRemainingAttemptsForIp(string $ip): int
+    public function getRemainingAttempts(string $visitor): int
     {
-        return max(0, $this->max_attempts_per_ip - $this->getCompletedAttemptsCount($ip));
+        return max(0, $this->max_attempts_per_ip - $this->getCompletedAttemptsCount($visitor));
     }
 
-    public function getIncompleteAttempt(string $ip): ?PublicQuizAttempt
+    public function getIncompleteAttempt(string $visitor): ?PublicQuizAttempt
     {
         return $this->attempts()
-            ->where('ip_address', $ip)
+            ->where('visitor_id', $visitor)
             ->where('is_completed', false)
             ->first();
-    }
-
-    public function getOrCreateAttempt(string $ip): ?PublicQuizAttempt
-    {
-        // Check for existing incomplete attempt
-        $attempt = $this->getIncompleteAttempt($ip);
-        if ($attempt) {
-            return $attempt;
-        }
-
-        // Check if IP can create a new attempt
-        if (! $this->canIpAttempt($ip)) {
-            return null;
-        }
-
-        // Create new attempt
-        return PublicQuizAttempt::create([
-            'public_quiz_link_id' => $this->id,
-            'ip_address' => $ip,
-            'attempt_number' => $this->getCompletedAttemptsCount($ip) + 1,
-            'started_at' => now(),
-            'total_questions' => 20,
-            'is_completed' => false,
-        ]);
     }
 
     public static function getSingleLink(): self

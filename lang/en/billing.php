@@ -49,6 +49,7 @@ return [
         'showing' => 'Showing',
         'of' => 'of',
         'showing_suffix' => 'payments',
+        'check' => 'Check with ITEC',
     ],
     'plans' => [
         'title' => 'Pricing Plans',

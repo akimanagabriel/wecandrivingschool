@@ -1,3 +1,4 @@
+import { PassMark } from '@/components/exam-rules';
 import { useTranslation } from '@/hooks/use-translation';
 import { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
@@ -153,6 +154,7 @@ export default function Results({ attempt, answers }: Props) {
                                         ? t('student.results.passed_message')
                                         : t('student.results.failed_message')}
                                 </p>
+                                <PassMark />
                             </div>
 
                             <div className="mx-auto mt-10 grid max-w-sm grid-cols-3 gap-4">

@@ -73,4 +73,5 @@ return [
         'tagline' => 'La confiance dès le premier jour.',
         'terms' => 'En continuant, vous acceptez nos Conditions et notre Politique de confidentialité',
     ],
+    'disabled' => 'Ce compte a été désactivé. Veuillez nous contacter.',
 ];

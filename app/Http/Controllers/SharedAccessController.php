@@ -53,6 +53,20 @@ class SharedAccessController extends Controller
             ]);
         }
 
+        // Opening the link paid for one exam. Each further one takes another use.
+        $sessions = SharedAccessSession::where('session_id', $guestSessionId)
+            ->where('shared_access_link_id', $link->id);
+        $lastAttemptId = (clone $sessions)->whereNotNull('quiz_attempt_id')->latest('id')->value('quiz_attempt_id');
+
+        if ($lastAttemptId) {
+            if (! $link->isValid()) {
+                return redirect()->route('shared.quiz.results', ['token' => $token, 'attempt' => $lastAttemptId])
+                    ->with('error', __('messages.errors.link_exhausted'));
+            }
+
+            $link->incrementUsage();
+        }
+
         $questionIds = Question::where('is_active', true)
             ->inRandomOrder()
             ->limit(20)
@@ -76,11 +90,21 @@ class SharedAccessController extends Controller
             'guest_session_id' => $guestSessionId,
         ]);
 
-        SharedAccessSession::where('session_id', $guestSessionId)
+        // One row per exam, so each shows in the link's statistics.
+        $row = SharedAccessSession::where('session_id', $guestSessionId)
             ->where('shared_access_link_id', $link->id)
             ->whereNull('quiz_attempt_id')
-            ->latest()
-            ->update(['quiz_attempt_id' => $attempt->id]);
+            ->latest('id')
+            ->first()
+            ?? new SharedAccessSession([
+                'shared_access_link_id' => $link->id,
+                'session_id' => $guestSessionId,
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'accessed_at' => now(),
+            ]);
+        $row->quiz_attempt_id = $attempt->id;
+        $row->save();
 
         return redirect()->route('shared.quiz.take', [
             'token' => $token,
@@ -238,6 +262,11 @@ class SharedAccessController extends Controller
 
         $this->ensureOwnGuestAttempt($attempt);
 
+        // Correct answers are shown only once the exam is over.
+        if (! $attempt->is_submitted) {
+            return redirect()->route('shared.quiz.take', ['token' => $token, 'attempt' => $attempt->id]);
+        }
+
         $answers = Answer::with(['question.options', 'question.category', 'selectedOption'])
             ->where('quiz_attempt_id', $attempt->id)
             ->get()
@@ -327,12 +356,6 @@ class SharedAccessController extends Controller
 
             $total = $attempt->total_questions;
             $score = $total > 0 ? (int) round(($correct / $total) * 100) : 0;
-
-            if ($attempt->is_guest_attempt) {
-                SharedAccessLink::whereHas('sessions', function ($query) use ($attempt) {
-                    $query->where('quiz_attempt_id', $attempt->id);
-                })->increment('used_count');
-            }
 
             $attempt->update([
                 'is_submitted' => true,

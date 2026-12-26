@@ -27,6 +27,25 @@ use Inertia\Response;
 
 class QuestionController extends Controller
 {
+    /** Detected file type => extension it is stored with. */
+    private const EXTENSIONS = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/gif' => 'gif',
+        'image/bmp' => 'bmp',
+        'image/x-ms-bmp' => 'bmp',
+        'image/webp' => 'webp',
+        'audio/mpeg' => 'mp3',
+        'audio/mp3' => 'mp3',
+        'audio/wav' => 'wav',
+        'audio/x-wav' => 'wav',
+        'audio/ogg' => 'ogg',
+        'audio/mp4' => 'm4a',
+        'audio/x-m4a' => 'm4a',
+        'audio/webm' => 'webm',
+        'video/webm' => 'webm',
+    ];
+
     /**
      * Display a listing of questions.
      */
@@ -287,6 +306,13 @@ class QuestionController extends Controller
      */
     public function destroy(Question $question): RedirectResponse
     {
+        // Deleting would also remove students' past answers, so switch it off instead.
+        if ($question->answers()->exists()) {
+            $question->update(['is_active' => false]);
+
+            return back()->with('success', __('messages.success.question_kept'));
+        }
+
         // Delete associated images
         $this->deleteFile($question->image_path);
         $this->deleteFile($question->explanation_audio_path);
@@ -369,7 +395,12 @@ class QuestionController extends Controller
      */
     private function storeFile($file, string $directory): string
     {
-        $filename = Str::uuid().'.'.$file->getClientOriginalExtension();
+        // The extension follows from the file's contents, never from the name
+        // it was sent with, so nothing can be saved as a script.
+        $extension = self::EXTENSIONS[strtolower($file->getMimeType() ?? '')] ?? null;
+        abort_if($extension === null, 422, __('messages.errors.upload_failed'));
+
+        $filename = Str::uuid().'.'.$extension;
         $path = $file->storeAs($directory, $filename, 'public');
 
         if (! $path) {

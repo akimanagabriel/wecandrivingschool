@@ -133,7 +133,7 @@ class QuizAttempt extends Model
 
     public function isPassed(): bool
     {
-        return $this->score !== null && $this->score >= 70;
+        return $this->score !== null && $this->score >= config('wecan.pass_score');
     }
 
     public function remainingSeconds(): int

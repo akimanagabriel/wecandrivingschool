@@ -1,3 +1,4 @@
+import { PasswordRule } from '@/components/exam-rules';
 import { Transition } from '@headlessui/react';
 import { Form, Head } from '@inertiajs/react';
 import { ShieldCheck } from 'lucide-react';
@@ -129,6 +130,8 @@ export default function Security({
                                             'settings.security.new_password',
                                         )}
                                     />
+
+                                    <PasswordRule />
 
                                     <InputError message={errors.password} />
                                 </div>

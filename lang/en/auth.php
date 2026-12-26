@@ -73,4 +73,5 @@ return [
         'tagline' => 'Confidence since day one.',
         'terms' => 'By continuing, you agree to our Terms & Privacy Policy',
     ],
+    'disabled' => 'This account has been switched off. Please contact us.',
 ];

@@ -1,3 +1,4 @@
+import { confirmDialog } from '@/components/confirm-dialog';
 import { Head, router } from '@inertiajs/react';
 import { ArrowLeft, CheckCircle, XCircle } from 'lucide-react';
 import AccessDialog from '@/components/access-dialog';
@@ -77,6 +78,30 @@ export default function UserShow({
         { title: user.name, href: '#' },
     ];
 
+    const toggleActive = async () => {
+        if (
+            user.is_active &&
+            !(await confirmDialog({
+                title: t('admin.dialogs.disable_title', { name: user.name }),
+                message: t('admin.dialogs.disable_message'),
+                points: [
+                    t('admin.dialogs.disable_p1'),
+                    t('admin.dialogs.disable_p2'),
+                ],
+                action: t('admin.user_show.disable'),
+                danger: true,
+            }))
+        ) {
+            return;
+        }
+
+        router.post(
+            `/admin/users/${user.id}/toggle-active`,
+            {},
+            { preserveScroll: true },
+        );
+    };
+
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head
@@ -118,6 +143,11 @@ export default function UserShow({
                                         : (user.roles[0] ??
                                           t('admin.roles.none'))}
                                 </Badge>
+                                {!user.is_active && (
+                                    <Badge variant="destructive">
+                                        {t('admin.user_show.disabled')}
+                                    </Badge>
+                                )}
                                 <Badge
                                     variant={
                                         user.has_access ? 'default' : 'outline'
@@ -177,6 +207,19 @@ export default function UserShow({
                                 </Button>
                             </AccessDialog>
                         </div>
+
+                        {!user.roles.includes('admin') && (
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                className="mt-2 w-full"
+                                onClick={toggleActive}
+                            >
+                                {user.is_active
+                                    ? t('admin.user_show.disable')
+                                    : t('admin.user_show.enable')}
+                            </Button>
+                        )}
                     </CardContent>
                 </Card>
 

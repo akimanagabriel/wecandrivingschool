@@ -49,6 +49,7 @@ return [
         'showing' => 'Affichage de',
         'of' => 'sur',
         'showing_suffix' => 'paiements',
+        'check' => 'Vérifier auprès d\'ITEC',
     ],
     'plans' => [
         'title' => 'Formules et tarifs',

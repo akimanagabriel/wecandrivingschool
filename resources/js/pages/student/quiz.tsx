@@ -1,3 +1,4 @@
+import { PassMark } from '@/components/exam-rules';
 import axios from 'axios';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { useTranslation } from '@/hooks/use-translation';
@@ -280,6 +281,7 @@ export default function Quiz({ attempt, questions, savedAnswers }: Props) {
                                         total: attempt.totalQuestions,
                                     })}
                                 </span>
+                                <PassMark />
                                 <span className="text-xs text-muted-foreground md:hidden">
                                     {t('student.quiz.completed', {
                                         count: answered,

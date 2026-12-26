@@ -4,14 +4,16 @@ namespace App\Models;
 
 use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements HasLocalePreference
 {
-    use HasFactory, HasRoles, Notifiable, TwoFactorAuthenticatable;
+    use HasFactory, HasRoles, Notifiable, SoftDeletes, TwoFactorAuthenticatable;
 
     protected $fillable = [
         'name',
@@ -67,13 +69,9 @@ class User extends Authenticatable implements HasLocalePreference
         return $this->hasMany(NoteAccessGrant::class);
     }
 
+    /** Access comes from a completed payment or admin grant that has not ended. */
     public function hasActiveAccess(): bool
     {
-        if ($this->has_paid_access) {
-            return true;
-        }
-
-        // Check if there's a valid completed payment that hasn't expired
         return $this->payments()
             ->where('status', 'completed')
             ->where(function ($query) {
@@ -81,6 +79,25 @@ class User extends Authenticatable implements HasLocalePreference
                     ->orWhere('access_expires_at', '>', now());
             })
             ->exists();
+    }
+
+    /**
+     * Removes the account. If money is involved it is only closed: it can no
+     * longer sign in, but payments and purchases stay on record.
+     */
+    public function closeAccount(): void
+    {
+        if (! $this->payments()->exists() && ! $this->notePurchases()->exists()) {
+            $this->forceDelete();
+
+            return;
+        }
+
+        DB::transaction(function () {
+            // Frees the address so the person can register again.
+            $this->forceFill(['email' => "closed-{$this->id}-{$this->email}", 'is_active' => false])->save();
+            $this->delete();
+        });
     }
 
     public function latestAttempt()
@@ -96,7 +113,7 @@ class User extends Authenticatable implements HasLocalePreference
         }
         $passed = $this->quizAttempts()
             ->where('is_submitted', true)
-            ->where('score', '>=', 70)
+            ->where('score', '>=', config('wecan.pass_score'))
             ->count();
 
         return round(($passed / $submitted) * 100, 1);

@@ -1,3 +1,4 @@
+import { PasswordRule } from '@/components/exam-rules';
 import { Form, Head } from '@inertiajs/react';
 import { useTranslation } from '@/hooks/use-translation';
 import InputError from '@/components/input-error';
@@ -61,6 +62,7 @@ export default function ResetPassword({ token, email }: Props) {
                                 autoFocus
                                 placeholder={t('auth.fields.password')}
                             />
+                            <PasswordRule />
                             <InputError message={errors.password} />
                         </div>
 

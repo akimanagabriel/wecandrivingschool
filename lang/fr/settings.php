@@ -72,7 +72,7 @@ return [
         'caution' => 'Soyez prudent, cette action est irréversible.',
         'button' => 'Supprimer le compte',
         'confirm_title' => 'Voulez-vous vraiment supprimer votre compte ?',
-        'confirm_description' => 'Une fois votre compte supprimé, toutes ses données seront définitivement effacées. Saisissez votre mot de passe pour confirmer la suppression définitive.',
+        'confirm_description' => 'Une fois votre compte supprimé, vous ne pourrez plus vous connecter et votre accès prendra fin. Les traces de vos paiements sont conservées. Saisissez votre mot de passe pour confirmer.',
         'password' => 'Mot de passe',
         'cancel' => 'Annuler',
     ],

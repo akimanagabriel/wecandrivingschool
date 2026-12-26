@@ -1,4 +1,5 @@
 // resources/js/pages/guest/quiz.tsx (shared-link quiz)
+import { PassMark } from '@/components/exam-rules';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { useTranslation } from '@/hooks/use-translation';
 import { useCallback, useEffect, useRef, useState, memo } from 'react';
@@ -307,6 +308,7 @@ export default function PublicQuiz({
                                         total: totalQuestions,
                                     })}
                                 </span>
+                                <PassMark />
                                 <span className="text-xs text-muted-foreground md:hidden">
                                     {t('guest.quiz.completed', {
                                         count: answeredCount,

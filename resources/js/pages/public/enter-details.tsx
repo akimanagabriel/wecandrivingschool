@@ -1,4 +1,5 @@
 // resources/js/pages/public/enter-details.tsx
+import { PassMark } from '@/components/exam-rules';
 import { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
 import {
@@ -8,8 +9,6 @@ import {
     Shield,
     Users,
     Award,
-    Lock,
-    CheckCircle,
     AlertCircle,
     Sparkles,
     GraduationCap,
@@ -115,6 +114,7 @@ export default function EnterDetails({ token, link }: Props) {
                                       remainingAttempts,
                                   )}
                         </CardDescription>
+                        <PassMark />
                     </CardHeader>
 
                     <CardContent className="space-y-5">
@@ -128,7 +128,8 @@ export default function EnterDetails({ token, link }: Props) {
                                     </span>
                                 </div>
                                 <span className="text-sm font-medium text-foreground">
-                                    {link.name || t('public.common.practice_quiz')}
+                                    {link.name ||
+                                        t('public.common.practice_quiz')}
                                 </span>
                             </div>
 

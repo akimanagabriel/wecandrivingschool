@@ -87,6 +87,9 @@ return [
         'one_correct_answer' => 'Exactly one correct answer is required.',
         'audio_type' => 'The audio explanation must be an audio file (mp3, wav, ogg, m4a, or webm).',
         'upload_failed' => 'Failed to upload file. Please try again.',
+        'too_many_payments' => 'Too many payment requests. Please wait a few minutes and try again.',
+        'address_limit' => 'Too many free exams were started from this network today. Please try again tomorrow or choose a plan.',
+        'own_account' => 'You cannot change your own role.',
     ],
     'success' => [
         'payment_refunded' => 'Payment refunded.',
@@ -105,5 +108,11 @@ return [
         'user_access' => 'User access updated.',
         'role_updated' => 'Role updated.',
         'user_deleted' => 'User deleted.',
+        'question_kept' => 'This question has past answers, so it was switched off instead of deleted.',
+        'payment_checked' => 'ITEC checked. This payment is now: :status.',
+    ],
+    'rules' => [
+        'pass_mark' => 'Pass mark: :marks/:questions (:percent%)',
+        'password' => 'At least :count characters.',
     ],
 ];

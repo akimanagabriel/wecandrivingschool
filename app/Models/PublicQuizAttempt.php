@@ -15,6 +15,7 @@ class PublicQuizAttempt extends Model
     protected $fillable = [
         'public_quiz_link_id',
         'ip_address',
+        'visitor_id',
         'session_id',
         'user_agent',
         'user_name',

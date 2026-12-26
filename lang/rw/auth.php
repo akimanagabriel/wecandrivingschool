@@ -73,4 +73,5 @@ return [
         'tagline' => 'Icyizere kuva ku munsi wa mbere.',
         'terms' => 'Nukomeza, uraba wemeye Amategeko n\'amabwiriza na Politiki y\'ibanga byacu',
     ],
+    'disabled' => 'Iyi konti yahagaritswe. Twandikire.',
 ];

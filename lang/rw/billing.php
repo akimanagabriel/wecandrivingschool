@@ -49,6 +49,7 @@ return [
         'showing' => 'Herekanwa ubwishyu',
         'of' => 'kuri',
         'showing_suffix' => '',
+        'check' => 'Baza ITEC',
     ],
     'plans' => [
         'title' => 'Amapaki y\'ibiciro',

@@ -35,6 +35,13 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
             ],
+            // Exam and account rules, so pages can tell people what they are.
+            'rules' => [
+                'passScore' => (int) config('wecan.pass_score'),
+                'passMarks' => (int) ceil(20 * config('wecan.pass_score') / 100),
+                'questions' => 20,
+                'passwordMin' => (int) config('wecan.password_min'),
+            ],
             // ── Localization ────────────────────────────────────────────────
             'locale' => fn () => app()->getLocale(),
             'fallbackLocale' => config('app.fallback_locale'),

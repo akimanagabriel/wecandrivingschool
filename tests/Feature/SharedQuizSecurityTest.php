@@ -51,6 +51,7 @@ class SharedQuizSecurityTest extends TestCase
         $link = $this->link();
         $sessionId = Str::random(40);
         $attempt = $this->attempt($sessionId);
+        $attempt->update(['is_submitted' => true, 'score' => 0]);
 
         $this->withCookie(config('session.cookie'), $sessionId)
             ->get("/shared/quiz/{$link->token}/results/{$attempt->id}")

@@ -1,19 +1,15 @@
 // resources/js/pages/public/results.tsx
+import { useExamRules } from '@/components/exam-rules';
 import { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import {
     CheckCircle,
     XCircle,
     Lock,
-    ArrowLeft,
-    RefreshCw,
     Award,
     Target,
-    BarChart3,
     Trophy,
     Star,
-    ChevronDown,
-    ChevronUp,
     Home,
     RotateCcw,
     CreditCard,
@@ -21,11 +17,6 @@ import {
     GraduationCap,
     LayoutDashboard,
     FileText,
-    TrendingUp,
-    TrendingDown,
-    Zap,
-    Clock,
-    Users,
 } from 'lucide-react';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { Button } from '@/components/ui/button';
@@ -46,7 +37,7 @@ import {
     DialogTitle,
     DialogClose,
 } from '@/components/ui/dialog';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { useTranslation } from '@/hooks/use-translation';
@@ -113,7 +104,6 @@ export default function PublicResults({
     token,
     attempt,
     answers,
-    link,
     plans,
     showUpgradeModal,
     remainingIpAttempts,
@@ -134,9 +124,8 @@ export default function PublicResults({
     const correct = attempt.correct_answers;
     const incorrect = attempt.incorrect_answers;
     const total = attempt.total_questions;
-    const scoreOutOf20 = correct;
     const scoreOutOf100 = attempt.score;
-    const passingScoreOutOf20 = 12;
+    const passingScoreOutOf20 = useExamRules().passMarks;
     const passingPercentage = Math.round((passingScoreOutOf20 / total) * 100);
 
     const handleTryAgain = () => {
@@ -175,7 +164,7 @@ export default function PublicResults({
                             <div>
                                 <h1 className="text-2xl font-bold text-foreground">
                                     {t('public.results.title')}
-                            </h1>
+                                </h1>
                                 <div className="mt-1 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
                                     <span className="font-medium text-foreground">
                                         {attempt.user_name}
@@ -186,28 +175,28 @@ export default function PublicResults({
                                     </span>
                                     <span>
                                         {formatDate(
-                                        attempt.completed_at,
-                                        'datetime',
-                                    )}
+                                            attempt.completed_at,
+                                            'datetime',
+                                        )}
                                     </span>
                                 </div>
                             </div>
                             <div className="flex flex-wrap items-center gap-3">
-                            <Badge
-                                variant="outline"
-                                className="text-sm font-medium"
-                            >
+                                <Badge
+                                    variant="outline"
+                                    className="text-sm font-medium"
+                                >
                                     {t('public.results.attempts_remaining', {
-                                    count: remainingIpAttempts,
-                                })}
+                                        count: remainingIpAttempts,
+                                    })}
                                 </Badge>
                                 {hasRemainingAttempts ? (
                                     <Badge className="text-sm font-medium">
                                         <CheckCircle className="mr-1 h-3 w-3" />
                                         {t('public.results.attempts_left_of', {
-                                        count: remainingIpAttempts,
-                                        max: maxAttemptsPerIp,
-                                    })}
+                                            count: remainingIpAttempts,
+                                            max: maxAttemptsPerIp,
+                                        })}
                                     </Badge>
                                 ) : (
                                     <Badge
@@ -216,9 +205,9 @@ export default function PublicResults({
                                     >
                                         <XCircle className="mr-1 h-3 w-3" />
                                         {t('public.results.no_attempts')}
-                                </Badge>
-                            )}
-                            <LanguageSwitcher />
+                                    </Badge>
+                                )}
+                                <LanguageSwitcher />
                             </div>
                         </div>
 
@@ -237,14 +226,14 @@ export default function PublicResults({
                                 >
                                     <LayoutDashboard className="h-4 w-4" />
                                     {t('public.results.tab_overview')}
-                            </TabsTrigger>
+                                </TabsTrigger>
                                 <TabsTrigger
                                     value="review"
                                     className="flex items-center gap-2"
                                 >
                                     <FileText className="h-4 w-4" />
                                     {t('public.results.tab_review')}
-                            </TabsTrigger>
+                                </TabsTrigger>
                             </TabsList>
                         </Tabs>
                     </div>
@@ -292,24 +281,24 @@ export default function PublicResults({
                                                 {correct}
                                             </p>
                                             <p className="text-sm text-muted-foreground">
-                                            {t('public.results.correct')}
-                                        </p>
+                                                {t('public.results.correct')}
+                                            </p>
                                         </div>
                                         <div className="rounded-lg bg-red-50 p-4 text-center dark:bg-red-950/20">
                                             <p className="text-2xl font-bold text-red-600 dark:text-red-400">
                                                 {incorrect}
                                             </p>
                                             <p className="text-sm text-muted-foreground">
-                                            {t('public.results.incorrect')}
-                                        </p>
+                                                {t('public.results.incorrect')}
+                                            </p>
                                         </div>
                                         <div className="rounded-lg bg-gray-50 p-4 text-center dark:bg-gray-800/50">
                                             <p className="text-2xl font-bold text-foreground">
                                                 {total}
                                             </p>
                                             <p className="text-sm text-muted-foreground">
-                                            {t('public.results.total')}
-                                        </p>
+                                                {t('public.results.total')}
+                                            </p>
                                         </div>
                                     </div>
 
@@ -330,8 +319,10 @@ export default function PublicResults({
                                             >
                                                 <div className="flex flex-col items-center">
                                                     <span className="text-[10px] text-muted-foreground">
-                                                    {t('public.results.pass')}
-                                                </span>
+                                                        {t(
+                                                            'public.results.pass',
+                                                        )}
+                                                    </span>
                                                     <span className="text-[10px] font-bold text-primary">
                                                         {passingScoreOutOf20}/
                                                         {total} (
@@ -346,9 +337,12 @@ export default function PublicResults({
                                     <div className="mt-6 grid grid-cols-2 gap-4 rounded-lg bg-muted/50 p-4">
                                         <div className="text-center">
                                             <p className="text-sm text-muted-foreground">
-                                                {t('public.results.score_out_of', {
-                                            total,
-                                        })}
+                                                {t(
+                                                    'public.results.score_out_of',
+                                                    {
+                                                        total,
+                                                    },
+                                                )}
                                             </p>
                                             <p
                                                 className={cn(
@@ -361,15 +355,20 @@ export default function PublicResults({
                                                 {correct} / {total}
                                             </p>
                                             <p className="text-xs text-muted-foreground">
-                                                {t('public.results.passing_marks', {
-                                            score: passingScoreOutOf20,
-                                            total,
-                                        })}
+                                                {t(
+                                                    'public.results.passing_marks',
+                                                    {
+                                                        score: passingScoreOutOf20,
+                                                        total,
+                                                    },
+                                                )}
                                             </p>
                                         </div>
                                         <div className="text-center">
                                             <p className="text-sm text-muted-foreground">
-                                                {t('public.results.score_out_of_100')}
+                                                {t(
+                                                    'public.results.score_out_of_100',
+                                                )}
                                             </p>
                                             <p
                                                 className={cn(
@@ -382,9 +381,13 @@ export default function PublicResults({
                                                 {scoreOutOf100}%
                                             </p>
                                             <p className="text-xs text-muted-foreground">
-                                                {t('public.results.passing_percentage', {
-                                            percentage: passingPercentage,
-                                        })}
+                                                {t(
+                                                    'public.results.passing_percentage',
+                                                    {
+                                                        percentage:
+                                                            passingPercentage,
+                                                    },
+                                                )}
                                             </p>
                                         </div>
                                     </div>
@@ -401,19 +404,25 @@ export default function PublicResults({
                                         {passed ? (
                                             <>
                                                 <CheckCircle className="mr-2 inline h-4 w-4" />
-                                                {t('public.results.message_passed', {
-                                                correct,
-                                                total,
-                                            })}
+                                                {t(
+                                                    'public.results.message_passed',
+                                                    {
+                                                        correct,
+                                                        total,
+                                                    },
+                                                )}
                                             </>
                                         ) : (
                                             <>
                                                 <XCircle className="mr-2 inline h-4 w-4" />
-                                                {t('public.results.message_failed', {
-                                                correct,
-                                                total,
-                                                needed: passingScoreOutOf20,
-                                            })}
+                                                {t(
+                                                    'public.results.message_failed',
+                                                    {
+                                                        correct,
+                                                        total,
+                                                        needed: passingScoreOutOf20,
+                                                    },
+                                                )}
                                             </>
                                         )}
                                     </div>
@@ -427,7 +436,7 @@ export default function PublicResults({
                                         <CardTitle className="flex items-center gap-2 text-base">
                                             <GraduationCap className="h-4 w-4" />
                                             {t('public.results.history')}
-                                    </CardTitle>
+                                        </CardTitle>
                                     </CardHeader>
                                     <CardContent>
                                         <div className="flex flex-wrap gap-2">
@@ -443,9 +452,13 @@ export default function PublicResults({
                                                                 : 'border-red-500 text-red-600',
                                                         )}
                                                     >
-                                                        {t('public.results.attempt_number', {
-                                                    number: index + 1,
-                                                })}{' '}
+                                                        {t(
+                                                            'public.results.attempt_number',
+                                                            {
+                                                                number:
+                                                                    index + 1,
+                                                            },
+                                                        )}{' '}
                                                         {history.correct}/
                                                         {history.total} (
                                                         {history.score}%){' '}
@@ -466,13 +479,14 @@ export default function PublicResults({
                             <div className="flex items-center justify-between">
                                 <h3 className="text-lg font-semibold text-foreground">
                                     {t('public.results.detailed_review')}
-                            </h3>
+                                </h3>
                                 <Badge variant="outline">
                                     {t('public.results.correct_of', {
-                                    correct: answers.filter((a) => a.is_correct)
-                                        .length,
-                                    total: answers.length,
-                                })}
+                                        correct: answers.filter(
+                                            (a) => a.is_correct,
+                                        ).length,
+                                        total: answers.length,
+                                    })}
                                 </Badge>
                             </div>
 
@@ -492,10 +506,15 @@ export default function PublicResults({
                                                 <div className="flex items-start justify-between">
                                                     <div>
                                                         <CardTitle className="text-sm font-medium">
-                                                            {t('public.results.question_number', {
-                                                            number: index + 1,
-                                                        })}
-                                                    </CardTitle>
+                                                            {t(
+                                                                'public.results.question_number',
+                                                                {
+                                                                    number:
+                                                                        index +
+                                                                        1,
+                                                                },
+                                                            )}
+                                                        </CardTitle>
                                                         <CardDescription className="text-xs">
                                                             {answer.category}
                                                         </CardDescription>
@@ -515,8 +534,12 @@ export default function PublicResults({
                                                             <XCircle className="mr-1 h-3 w-3" />
                                                         )}
                                                         {answer.is_correct
-                                                            ? t('public.results.correct')
-                                                    : t('public.results.incorrect')}
+                                                            ? t(
+                                                                  'public.results.correct',
+                                                              )
+                                                            : t(
+                                                                  'public.results.incorrect',
+                                                              )}
                                                     </Badge>
                                                 </div>
                                             </CardHeader>
@@ -529,8 +552,8 @@ export default function PublicResults({
                                                     <img
                                                         src={answer.image_path}
                                                         alt={t(
-                                                    'public.results.question_image_alt',
-                                                )}
+                                                            'public.results.question_image_alt',
+                                                        )}
                                                         className="max-h-32 rounded-lg object-contain"
                                                         onError={(e) => {
                                                             (
@@ -596,8 +619,10 @@ export default function PublicResults({
                                                 {answer.explanation && (
                                                     <div className="mt-2 rounded-lg bg-blue-50 p-3 text-sm text-blue-700 dark:bg-blue-950/20 dark:text-blue-400">
                                                         <p className="font-medium">
-                                                            {t('public.results.explanation')}
-                                                </p>
+                                                            {t(
+                                                                'public.results.explanation',
+                                                            )}
+                                                        </p>
                                                         <p>
                                                             {answer.explanation}
                                                         </p>
@@ -653,8 +678,8 @@ export default function PublicResults({
                                     </h4>
                                     <p className="text-sm text-muted-foreground">
                                         {t('public.results.upgrade_text', {
-                                        count: maxAttemptsPerIp,
-                                    })}
+                                            count: maxAttemptsPerIp,
+                                        })}
                                     </p>
                                 </div>
                                 <Button
@@ -663,8 +688,8 @@ export default function PublicResults({
                                 >
                                     <Lock className="h-4 w-4" />
                                     {t('public.results.get_access')}
-                            </Button>
-                        </CardContent>
+                                </Button>
+                            </CardContent>
                         </Card>
                     )}
                 </div>
@@ -720,20 +745,26 @@ export default function PublicResults({
                                                     {isFeatured ? (
                                                         <>
                                                             <Star className="mr-1 h-2.5 w-2.5 fill-current" />
-                                                            {t('public.plans.best_value')}
+                                                            {t(
+                                                                'public.plans.best_value',
+                                                            )}
                                                         </>
                                                     ) : plan.badge_label ===
                                                       'Most Popular' ? (
                                                         <>
                                                             <Trophy className="mr-1 h-2.5 w-2.5" />
-                                                                {t('public.plans.popular')}
-                                                            </>
+                                                            {t(
+                                                                'public.plans.popular',
+                                                            )}
+                                                        </>
                                                     ) : plan.badge_label ===
                                                       'Includes Practical' ? (
                                                         <>
                                                             <Target className="mr-1 h-2.5 w-2.5" />
-                                                                {t('public.plans.practical')}
-                                                            </>
+                                                            {t(
+                                                                'public.plans.practical',
+                                                            )}
+                                                        </>
                                                     ) : (
                                                         plan.badge_label
                                                     )}
@@ -795,7 +826,9 @@ export default function PublicResults({
                                                         +
                                                         {plan.features.length -
                                                             2}{' '}
-                                                        {t('public.plans.more_features')}
+                                                        {t(
+                                                            'public.plans.more_features',
+                                                        )}
                                                     </li>
                                                 )}
                                             </ul>
@@ -827,7 +860,9 @@ export default function PublicResults({
                                                 <CreditCard className="h-3.5 w-3.5" />
                                                 {isPractical
                                                     ? t('public.plans.book_now')
-                                                    : t('public.plans.get_started')}
+                                                    : t(
+                                                          'public.plans.get_started',
+                                                      )}
                                             </Button>
                                         </div>
                                     </Card>

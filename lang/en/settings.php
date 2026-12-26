@@ -72,7 +72,7 @@ return [
         'caution' => 'Please proceed with caution, this cannot be undone.',
         'button' => 'Delete account',
         'confirm_title' => 'Are you sure you want to delete your account?',
-        'confirm_description' => 'Once your account is deleted, all of its resources and data will also be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.',
+        'confirm_description' => 'Once your account is deleted you can no longer sign in, and your access ends. Records of payments you made are kept. Please enter your password to confirm.',
         'password' => 'Password',
         'cancel' => 'Cancel',
     ],

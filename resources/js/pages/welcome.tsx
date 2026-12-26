@@ -1,4 +1,5 @@
 // resources/js/Pages/welcome.tsx
+import { useExamRules } from '@/components/exam-rules';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { useState, useEffect, useRef } from 'react';
 import {
@@ -174,6 +175,8 @@ export default function Welcome({
         };
     }, [isPaused]);
 
+    const rules = useExamRules();
+
     // ── Stats ──
     const stats = [
         { value: '400+', label: t('welcome.stats.questions'), icon: FileText },
@@ -183,7 +186,11 @@ export default function Welcome({
             icon: Clock,
         },
         { value: '5', label: t('welcome.stats.categories'), icon: BookOpen },
-        { value: '70%', label: t('welcome.stats.pass_mark'), icon: Award },
+        {
+            value: `${rules.passMarks}/${rules.questions}`,
+            label: `${t('welcome.stats.pass_mark')} (${rules.passScore}%)`,
+            icon: Award,
+        },
     ];
 
     const features = [

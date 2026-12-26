@@ -2,6 +2,13 @@
 import type { PageProps as InertiaPageProps } from '@inertiajs/core';
 import type { Auth } from './auth';
 
+export type ExamRules = {
+    passScore: number;
+    passMarks: number;
+    questions: number;
+    passwordMin: number;
+};
+
 export type WeCanPageProps<
     T extends Record<string, unknown> = Record<string, unknown>,
 > = T &
@@ -11,6 +18,7 @@ export type WeCanPageProps<
         userRoles: string[];
         userPermissions: string[];
         hasAccess: boolean;
+        rules: ExamRules;
         flash: { success?: string; error?: string };
         sidebarOpen: boolean;
     };

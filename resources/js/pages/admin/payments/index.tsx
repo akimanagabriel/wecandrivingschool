@@ -522,6 +522,26 @@ export default function PaymentsIndex({
 
                                                 {/* Actions */}
                                                 <td className="px-4 py-3 text-right">
+                                                    {p.status === 'pending' && (
+                                                        <Button
+                                                            variant="outline"
+                                                            size="sm"
+                                                            className="h-7 px-2 text-xs"
+                                                            onClick={() =>
+                                                                router.post(
+                                                                    `/admin/payments/${p.id}/check`,
+                                                                    {},
+                                                                    {
+                                                                        preserveScroll: true,
+                                                                    },
+                                                                )
+                                                            }
+                                                        >
+                                                            {t(
+                                                                'billing.payments.check',
+                                                            )}
+                                                        </Button>
+                                                    )}
                                                     {p.status ===
                                                         'completed' && (
                                                         <Button

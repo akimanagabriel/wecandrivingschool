@@ -1,4 +1,5 @@
 // resources/js/pages/public/quiz.tsx
+import { PassMark } from '@/components/exam-rules';
 import { useCallback, useEffect, useRef, useState, memo } from 'react';
 import { Head, router } from '@inertiajs/react';
 import { toast } from 'sonner';
@@ -284,7 +285,9 @@ export default function PublicQuiz({
     if (!current) {
         return (
             <div className="flex min-h-screen items-center justify-center">
-                <p className="text-muted-foreground">{t('public.quiz.loading')}</p>
+                <p className="text-muted-foreground">
+                    {t('public.quiz.loading')}
+                </p>
             </div>
         );
     }
@@ -311,6 +314,7 @@ export default function PublicQuiz({
                                         total: totalQuestions,
                                     })}
                                 </span>
+                                <PassMark />
                                 <span className="text-xs text-muted-foreground md:hidden">
                                     {t('public.quiz.completed_count', {
                                         count: answered,
@@ -549,7 +553,9 @@ export default function PublicQuiz({
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-2">
                                             <span className="inline-block h-3 w-3 rounded-full bg-primary" />
-                                            <span>{t('public.quiz.answered')}</span>
+                                            <span>
+                                                {t('public.quiz.answered')}
+                                            </span>
                                         </div>
                                         <span className="font-semibold">
                                             {answered}
@@ -558,7 +564,9 @@ export default function PublicQuiz({
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-2">
                                             <span className="inline-block h-3 w-3 rounded-full border border-muted-foreground/20 bg-muted" />
-                                            <span>{t('public.quiz.unanswered')}</span>
+                                            <span>
+                                                {t('public.quiz.unanswered')}
+                                            </span>
                                         </div>
                                         <span className="font-semibold">
                                             {totalQuestions - answered}
@@ -656,22 +664,25 @@ export default function PublicQuiz({
                                         <strong className="text-foreground">
                                             {answered}
                                         </strong>{' '}
-                                    {t('public.quiz.confirm_of')}{' '}
+                                        {t('public.quiz.confirm_of')}{' '}
                                         <strong className="text-foreground">
                                             {totalQuestions}
                                         </strong>{' '}
-                                    {t('public.quiz.confirm_suffix')}
+                                        {t('public.quiz.confirm_suffix')}
                                     </p>
                                     {answered < totalQuestions && (
                                         <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-3 dark:border-yellow-900/50 dark:bg-yellow-900/20">
                                             <p className="flex items-start gap-2 text-sm font-medium text-yellow-800 dark:text-yellow-400">
                                                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                                                 <span>
-                                                    {t('public.quiz.confirm_warning', {
-                                                    count:
-                                                        totalQuestions -
-                                                        answered,
-                                                })}
+                                                    {t(
+                                                        'public.quiz.confirm_warning',
+                                                        {
+                                                            count:
+                                                                totalQuestions -
+                                                                answered,
+                                                        },
+                                                    )}
                                                 </span>
                                             </p>
                                         </div>
@@ -684,8 +695,8 @@ export default function PublicQuiz({
                                         className="flex-1 font-semibold"
                                         onClick={() => setShowConfirm(false)}
                                     >
-                                    {t('public.quiz.cancel')}
-                                </Button>
+                                        {t('public.quiz.cancel')}
+                                    </Button>
                                     <Button
                                         className="flex-1 font-semibold"
                                         onClick={() => {
@@ -695,8 +706,8 @@ export default function PublicQuiz({
                                         disabled={submitting}
                                     >
                                         {submitting
-                                        ? t('public.quiz.submitting')
-                                        : t('public.quiz.submit')}
+                                            ? t('public.quiz.submitting')
+                                            : t('public.quiz.submit')}
                                     </Button>
                                 </div>
                             </CardContent>
