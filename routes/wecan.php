@@ -74,6 +74,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::put('settings', [Admin\NoteController::class, 'updateSettings'])->name('settings.update');
 
         Route::get('purchases', [Admin\NotePurchaseController::class, 'index'])->name('purchases.all');
+        Route::post('purchases/{purchase}/check', [Admin\NotePurchaseController::class, 'check'])->name('purchases.check');
         Route::post('purchases/{purchase}/confirm', [Admin\NotePurchaseController::class, 'confirm'])->name('purchases.confirm');
         Route::post('purchases/{purchase}/fail', [Admin\NotePurchaseController::class, 'fail'])->name('purchases.fail');
         Route::post('purchases/{purchase}/revoke', [Admin\NotePurchaseController::class, 'revoke'])->name('purchases.revoke');

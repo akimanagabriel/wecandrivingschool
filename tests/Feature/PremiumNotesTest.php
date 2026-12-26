@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\ItecPayment;
 use Database\Seeders\DefaultNoteSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Factory;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -289,7 +290,7 @@ class PremiumNotesTest extends TestCase
         $purchase = $this->buy($student, $note);
         $admin = $this->user('admin');
 
-        $this->actingAs($admin)->post("/admin/notes/purchases/{$purchase->id}/confirm")->assertSessionHasNoErrors();
+        $this->actingAs($admin)->post("/admin/notes/purchases/{$purchase->id}/confirm", ['checked' => true, 'amount' => $purchase->amount])->assertSessionHasNoErrors();
         $this->actingAs($admin)->post("/admin/users/{$student->id}/notes-access/revoke-all");
         $this->assertReads($student, $note, 5);
 
@@ -354,6 +355,35 @@ class PremiumNotesTest extends TestCase
         $note = Note::firstOrFail();
         $this->assertSame(60, $note->total_pages);
         $this->assertReads($this->user(), $note, 4);
+    }
+
+    public function test_confirming_by_hand_needs_the_checks_and_is_refused_if_itec_says_no(): void
+    {
+        $reply = ['status' => 200, 'data' => ['status' => 'PENDING']];
+        Http::swap(new Factory);
+        Http::fake(function () use (&$reply) {
+            return Http::response($reply);
+        });
+        $admin = $this->user('admin');
+        $student = $this->user();
+        $this->buy($student, $this->note());
+        $purchase = NotePurchase::firstOrFail();
+        $url = "/admin/notes/purchases/{$purchase->id}";
+        $good = ['checked' => true, 'amount' => $purchase->amount];
+
+        $this->actingAs($admin)->post("{$url}/confirm")->assertSessionHasErrors(['checked', 'amount']);
+        $this->actingAs($admin)->post("{$url}/confirm", [...$good, 'amount' => 1])->assertSessionHasErrors('amount');
+        $this->actingAs($admin)->postJson("{$url}/check")->assertExactJson(['status' => 'PENDING']);
+        $this->actingAs($student)->postJson("{$url}/check")->assertForbidden();
+
+        foreach ([['status' => 200, 'data' => ['status' => 'FAILED']], ['status' => 400, 'data' => ['message' => 'No transaction found']]] as $reply) {
+            $this->actingAs($admin)->post("{$url}/confirm", $good)->assertSessionHasErrors('amount');
+        }
+        $this->assertSame('pending', $purchase->refresh()->status);
+
+        $reply = ['status' => 200, 'data' => ['status' => 'PENDING']];
+        $this->actingAs($admin)->post("{$url}/confirm", $good)->assertSessionHasNoErrors();
+        $this->assertSame('completed', $purchase->refresh()->status);
     }
 
     public function test_a_purchased_note_cannot_be_deleted(): void

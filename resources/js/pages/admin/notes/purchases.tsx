@@ -1,6 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useState, type FormEvent } from 'react';
 import Heading from '@/components/heading';
+import PurchaseConfirmDialog from '@/components/purchase-confirm-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -17,6 +18,7 @@ type Row = {
     amount: number;
     currency: string;
     payment_method: 'mtn_momo' | 'airtel_money';
+    phone: string | null;
     reference: string;
     transaction_id: string | null;
     status: 'pending' | 'completed' | 'failed';
@@ -52,6 +54,7 @@ export default function NotePurchases({
         method: String(filters.method ?? ''),
         status: String(filters.status ?? ''),
     });
+    const [confirming, setConfirming] = useState<Row | null>(null);
     const set = (key: keyof typeof values, value: string) =>
         setValues((v) => ({ ...v, [key]: value }));
 
@@ -229,15 +232,7 @@ export default function NotePurchases({
                                         <Button
                                             size="sm"
                                             variant="outline"
-                                            onClick={() =>
-                                                act(
-                                                    p,
-                                                    'confirm',
-                                                    t(
-                                                        'notes_admin.purchases.confirm_ask',
-                                                    ),
-                                                )
-                                            }
+                                            onClick={() => setConfirming(p)}
                                         >
                                             {t('notes_admin.purchases.confirm')}
                                         </Button>
@@ -307,6 +302,13 @@ export default function NotePurchases({
                         </Button>
                     ))}
                 </div>
+                {confirming && (
+                    <PurchaseConfirmDialog
+                        key={confirming.id}
+                        purchase={confirming}
+                        onClose={() => setConfirming(null)}
+                    />
+                )}
             </div>
         </AppLayout>
     );

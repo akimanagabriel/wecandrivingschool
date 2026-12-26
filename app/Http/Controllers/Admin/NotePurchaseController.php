@@ -5,9 +5,13 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Note;
 use App\Models\NotePurchase;
+use App\Services\ItecPayment;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -45,6 +49,7 @@ class NotePurchaseController extends Controller
                     'amount' => $p->amount,
                     'currency' => $p->currency,
                     'payment_method' => $p->payment_method,
+                    'phone' => $p->metadata['phone'] ?? null,
                     'reference' => $p->reference,
                     'transaction_id' => $p->transaction_id,
                     'status' => $p->status,
@@ -56,10 +61,31 @@ class NotePurchaseController extends Controller
         ]);
     }
 
+    /** What ITEC reports for a purchase. Only reads; changes nothing. */
+    public function check(NotePurchase $purchase, ItecPayment $itec): JsonResponse
+    {
+        return response()->json([
+            'status' => $purchase->transaction_id ? $itec->status($purchase->transaction_id) : null,
+        ]);
+    }
+
     /** For payments the admin has checked in the ITEC account. */
-    public function confirm(Request $request, NotePurchase $purchase): RedirectResponse
+    public function confirm(Request $request, NotePurchase $purchase, ItecPayment $itec): RedirectResponse
     {
         abort_if($purchase->status === NotePurchase::COMPLETED, 422);
+
+        // The same checks as the dialog, so they cannot be skipped.
+        $request->validate([
+            'checked' => 'accepted',
+            'amount' => ['required', 'integer', Rule::in([$purchase->amount])],
+        ]);
+        $status = $purchase->transaction_id ? $itec->status($purchase->transaction_id) : null;
+
+        // ITEC: a declined payment can also be reported as not found.
+        if (in_array($status, ['FAILED', 'NOT_FOUND'], true)) {
+            throw ValidationException::withMessages(['amount' => __('notes_admin.errors.itec_refused')]);
+        }
+
         $purchase->markCompleted('admin:'.$request->user()->id);
         $this->log($request, $purchase, 'confirmed');
 

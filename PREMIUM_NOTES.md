@@ -45,7 +45,7 @@ Quiz plans and notes both use `POST https://pay.itecpay.rw/api3/pay`.
 
 `APP_URL` in the server's `.env` must be your exact live address, for example `https://www.wecandrivingschool.com`. Do not change `APP_KEY` while payments are pending.
 
-If a callback never arrives, check the money in ITEC, then: for a note, press "Confirm payment" in Premium Notes > Purchases; for a quiz plan, grant the student access from their profile.
+If a callback never arrives, check the money in ITEC, then: for a note, press "Confirm payment" in Premium Notes > Purchases (three checking steps; refused if ITEC reports the payment as failed or not found); for a quiz plan, grant the student access from their profile.
 
 The callback reports the amount after ITEC's charge; it is written to the log, not compared with the price.
 `ITEC_WEBHOOK_SECRET` is optional and only used by a callback address saved in your ITEC account (`?secret=...`).
@@ -57,7 +57,7 @@ The callback reports the amount after ITEC's charge; it is written to the log, n
 - Screenshots and screen recording cannot be prevented.
 
 ## Tests
-`php artisan test`: 87 passed. A 60-page PDF was also uploaded through the admin form in a browser. Pint, TypeScript, Prettier and the production build pass. ESLint: 0 errors.
+`php artisan test`: 88 passed. A 60-page PDF was also uploaded through the admin form in a browser. Pint, TypeScript, Prettier and the production build pass. ESLint: 0 errors.
 ITEC was faked in tests; no real payment has been made.
 
 ## Limitations
