@@ -27,6 +27,7 @@ return [
         'mobile_sidebar' => 'Yerekana ibice by\'urubuga kuri telefoni.',
     ],
     'common' => [
+        'cancel' => 'Hagarika',
         'close' => 'Funga',
         'loading' => 'Tegereza gato',
         'more' => 'Ibindi',

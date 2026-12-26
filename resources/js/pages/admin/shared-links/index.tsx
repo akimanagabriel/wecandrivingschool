@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 // resources/js/pages/admin/shared-links/index.tsx
+import { confirmDialog } from '@/components/confirm-dialog';
 import { useTranslation } from '@/hooks/use-translation';
 import { Head, router } from '@inertiajs/react';
 import {
@@ -117,8 +118,20 @@ export default function SharedLinksIndex({ links, filters }: Props) {
         });
     };
 
-    const handleDelete = (id: number, name: string) => {
-        if (confirm(t('billing.links.delete_confirm', { name }))) {
+    const handleDelete = async (id: number, name: string) => {
+        if (
+            await confirmDialog({
+                title: t('admin.dialogs.delete_link_title', { name }),
+                message: t('admin.dialogs.delete_link_message', { name }),
+                points: [
+                    t('admin.dialogs.delete_link_p1'),
+                    t('admin.dialogs.delete_link_p2'),
+                    t('admin.dialogs.delete_link_p3'),
+                ],
+                action: t('admin.dialogs.delete_link_action'),
+                danger: true,
+            })
+        ) {
             router.delete(`/admin/shared-links/${id}`, {
                 onSuccess: () =>
                     toast.success(t('billing.links.deleted_toast')),
@@ -141,8 +154,20 @@ export default function SharedLinksIndex({ links, filters }: Props) {
         );
     };
 
-    const handleRegenerateToken = (id: number, name: string) => {
-        if (confirm(t('billing.links.regenerate_confirm', { name }))) {
+    const handleRegenerateToken = async (id: number, name: string) => {
+        if (
+            await confirmDialog({
+                title: t('admin.dialogs.new_link_title', { name }),
+                message: t('admin.dialogs.new_link_message', { name }),
+                points: [
+                    t('admin.dialogs.new_link_p1'),
+                    t('admin.dialogs.new_link_p2'),
+                    t('admin.dialogs.new_link_p3'),
+                ],
+                action: t('admin.dialogs.new_link_action'),
+                danger: true,
+            })
+        ) {
             router.post(
                 `/admin/shared-links/${id}/regenerate-token`,
                 {},

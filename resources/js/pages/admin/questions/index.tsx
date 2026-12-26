@@ -1,4 +1,5 @@
 // resources/js/pages/admin/questions/index.tsx
+import { confirmDialog } from '@/components/confirm-dialog';
 import { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import { Pencil, Plus, Search, Trash2, ImageIcon } from 'lucide-react';
@@ -62,8 +63,20 @@ export default function QuestionsIndex({
             { preserveState: true },
         );
 
-    const destroy = (id: number) => {
-        if (confirm(t('admin.questions.confirm_delete'))) {
+    const destroy = async (id: number) => {
+        if (
+            await confirmDialog({
+                title: t('admin.dialogs.delete_question_title'),
+                message: t('admin.dialogs.delete_question_message'),
+                points: [
+                    t('admin.dialogs.delete_question_p1'),
+                    t('admin.dialogs.delete_question_p2'),
+                    t('admin.dialogs.delete_question_p3'),
+                ],
+                action: t('admin.dialogs.delete_question_action'),
+                danger: true,
+            })
+        ) {
             router.delete(`/admin/questions/${id}`);
         }
     };

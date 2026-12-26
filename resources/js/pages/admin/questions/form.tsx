@@ -1,3 +1,4 @@
+import { confirmDialog } from '@/components/confirm-dialog';
 import { useCallback, useRef, useState, useEffect } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
 import {
@@ -217,7 +218,13 @@ export default function QuestionForm({ question, categories }: Props) {
                 1000,
             );
         } catch {
-            alert(t('admin.question_form.mic_denied'));
+            void confirmDialog({
+                title: t('admin.dialogs.mic_title'),
+                message: t('admin.question_form.mic_denied'),
+                points: [t('admin.dialogs.mic_p1'), t('admin.dialogs.mic_p2')],
+                action: t('admin.dialogs.mic_action'),
+                notice: true,
+            });
         }
     }, [setData, t]);
 

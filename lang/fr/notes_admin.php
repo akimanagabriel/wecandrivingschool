@@ -42,7 +42,6 @@ return [
         'unpublish' => 'Dépublier',
         'delete' => 'Supprimer',
     ],
-    'confirm_delete' => 'Supprimer « :title » ? Son fichier sera définitivement supprimé.',
     'empty' => 'Aucun cours pour le moment.',
     'dropzone' => [
         'pdf_title' => 'Glissez-déposez votre PDF ici',
@@ -149,7 +148,6 @@ return [
         'confirm' => 'Confirmer le paiement',
         'fail' => 'Marquer comme échoué',
         'revoke' => 'Retirer l\'accès',
-        'revoke_ask' => 'Retirer l\'accès de cet élève ? Le paiement est conservé et n\'est pas remboursé.',
         'restore' => 'Rétablir l\'accès',
         'empty' => 'Aucun achat trouvé.',
         'previous' => 'Précédent',
@@ -187,9 +185,7 @@ return [
         'no_expiry' => 'Sans expiration',
         'by' => 'Par :name',
         'revoke' => 'Retirer',
-        'revoke_ask' => 'Retirer cet accès ?',
         'revoke_all' => 'Retirer tous les accès',
-        'revoke_all_ask' => 'Retirer tous les accès accordés à :name ? Les cours achetés ne sont pas concernés.',
         'state' => [
             'active' => 'Actif',
             'expired' => 'Expiré',

@@ -1,3 +1,4 @@
+import { confirmDialog } from '@/components/confirm-dialog';
 import { useTranslation } from '@/hooks/use-translation';
 import { useState } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
@@ -238,8 +239,24 @@ export default function PricingPlansIndex({ plans }: Props) {
         }
     };
 
-    const deletePlan = (plan: PricingPlan) => {
-        if (confirm(t('billing.plans.delete_confirm', { name: plan.name }))) {
+    const deletePlan = async (plan: PricingPlan) => {
+        if (
+            await confirmDialog({
+                title: t('admin.dialogs.delete_plan_title', {
+                    name: plan.name,
+                }),
+                message: t('admin.dialogs.delete_plan_message', {
+                    name: plan.name,
+                }),
+                points: [
+                    t('admin.dialogs.delete_plan_p1'),
+                    t('admin.dialogs.delete_plan_p2'),
+                    t('admin.dialogs.delete_plan_p3'),
+                ],
+                action: t('admin.dialogs.delete_plan_action'),
+                danger: true,
+            })
+        ) {
             router.delete(`/admin/pricing-plans/${plan.id}`);
         }
     };

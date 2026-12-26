@@ -27,6 +27,7 @@ return [
         'mobile_sidebar' => 'Affiche la barre latérale sur mobile.',
     ],
     'common' => [
+        'cancel' => 'Annuler',
         'close' => 'Fermer',
         'loading' => 'Chargement',
         'more' => 'Plus',

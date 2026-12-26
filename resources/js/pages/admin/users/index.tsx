@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
+import { confirmDialog } from '@/components/confirm-dialog';
 import { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
 import { Eye, Search, Trash2 } from 'lucide-react';
@@ -41,8 +42,20 @@ export default function UsersIndex({ users, roles, filters }: Props) {
 
     const apply = () =>
         router.get('/admin/users', { search, role }, { preserveState: true });
-    const destroy = (id: number) => {
-        if (confirm(t('admin.users.confirm_delete'))) {
+    const destroy = async (id: number, name: string) => {
+        if (
+            await confirmDialog({
+                title: t('admin.dialogs.delete_user_title', { name }),
+                message: t('admin.dialogs.delete_user_message', { name }),
+                points: [
+                    t('admin.dialogs.delete_user_p1'),
+                    t('admin.dialogs.delete_user_p2'),
+                    t('admin.dialogs.delete_user_p3'),
+                ],
+                action: t('admin.dialogs.delete_user_action'),
+                danger: true,
+            })
+        ) {
             router.delete(`/admin/users/${id}`);
         }
     };
@@ -178,7 +191,10 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                                                         size="icon"
                                                         className="h-7 w-7 text-destructive hover:text-destructive"
                                                         onClick={() =>
-                                                            destroy(u.id)
+                                                            destroy(
+                                                                u.id,
+                                                                u.name,
+                                                            )
                                                         }
                                                     >
                                                         <Trash2 className="h-3.5 w-3.5" />

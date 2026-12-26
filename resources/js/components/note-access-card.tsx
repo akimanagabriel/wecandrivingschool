@@ -1,3 +1,5 @@
+import { confirmDialog } from '@/components/confirm-dialog';
+import type { ConfirmOptions } from '@/components/confirm-dialog';
 import { router, useForm } from '@inertiajs/react';
 import { useState, type FormEvent } from 'react';
 import InputError from '@/components/input-error';
@@ -82,8 +84,8 @@ export default function NoteAccessCard({
         });
     };
 
-    const revoke = (url: string, question: string) => {
-        if (confirm(question)) {
+    const revoke = async (url: string, options: ConfirmOptions) => {
+        if (await confirmDialog(options)) {
             router.post(url, {}, { preserveScroll: true });
         }
     };
@@ -278,12 +280,24 @@ export default function NoteAccessCard({
                             size="sm"
                             variant="destructive"
                             onClick={() =>
-                                revoke(
-                                    `${base}/revoke-all`,
-                                    t('notes_admin.access.revoke_all_ask', {
+                                revoke(`${base}/revoke-all`, {
+                                    title: t('admin.dialogs.revoke_all_title', {
                                         name: user.name,
                                     }),
-                                )
+                                    message: t(
+                                        'admin.dialogs.revoke_all_message',
+                                        { name: user.name },
+                                    ),
+                                    points: [
+                                        t('admin.dialogs.revoke_all_p1'),
+                                        t('admin.dialogs.revoke_all_p2'),
+                                        t('admin.dialogs.revoke_all_p3'),
+                                    ],
+                                    action: t(
+                                        'admin.dialogs.revoke_all_action',
+                                    ),
+                                    danger: true,
+                                })
                             }
                         >
                             {t('notes_admin.access.revoke_all')}
@@ -352,9 +366,26 @@ export default function NoteAccessCard({
                                             onClick={() =>
                                                 revoke(
                                                     `${base}/${g.id}/revoke`,
-                                                    t(
-                                                        'notes_admin.access.revoke_ask',
-                                                    ),
+                                                    {
+                                                        title: t(
+                                                            'admin.dialogs.revoke_grant_title',
+                                                        ),
+                                                        message: t(
+                                                            'admin.dialogs.revoke_grant_message',
+                                                        ),
+                                                        points: [
+                                                            t(
+                                                                'admin.dialogs.revoke_grant_p1',
+                                                            ),
+                                                            t(
+                                                                'admin.dialogs.revoke_grant_p2',
+                                                            ),
+                                                        ],
+                                                        action: t(
+                                                            'admin.dialogs.revoke_grant_action',
+                                                        ),
+                                                        danger: true,
+                                                    },
                                                 )
                                             }
                                         >
@@ -408,9 +439,31 @@ export default function NoteAccessCard({
                                             onClick={() =>
                                                 revoke(
                                                     `/admin/notes/purchases/${p.id}/revoke`,
-                                                    t(
-                                                        'notes_admin.purchases.revoke_ask',
-                                                    ),
+                                                    {
+                                                        title: t(
+                                                            'admin.dialogs.remove_purchase_title',
+                                                            { name: user.name },
+                                                        ),
+                                                        message: t(
+                                                            'admin.dialogs.remove_purchase_message',
+                                                            { name: user.name },
+                                                        ),
+                                                        points: [
+                                                            t(
+                                                                'admin.dialogs.remove_purchase_p1',
+                                                            ),
+                                                            t(
+                                                                'admin.dialogs.remove_purchase_p2',
+                                                            ),
+                                                            t(
+                                                                'admin.dialogs.remove_purchase_p3',
+                                                            ),
+                                                        ],
+                                                        action: t(
+                                                            'admin.dialogs.remove_purchase_action',
+                                                        ),
+                                                        danger: true,
+                                                    },
                                                 )
                                             }
                                         >

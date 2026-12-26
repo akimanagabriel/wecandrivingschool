@@ -1,3 +1,4 @@
+import { confirmDialog } from '@/components/confirm-dialog';
 import { Head, Link, router } from '@inertiajs/react';
 import { Eye, Pencil, Plus, Settings, Trash2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
@@ -351,15 +352,38 @@ export default function AdminNotes({
                                                     title={t(
                                                         'notes_admin.actions.delete',
                                                     )}
-                                                    onClick={() => {
+                                                    onClick={async () => {
                                                         if (
-                                                            confirm(
-                                                                t(
-                                                                    'notes_admin.confirm_delete',
-                                                                    {
-                                                                        title: n.title,
-                                                                    },
-                                                                ),
+                                                            await confirmDialog(
+                                                                {
+                                                                    title: t(
+                                                                        'admin.dialogs.delete_note_title',
+                                                                        {
+                                                                            title: n.title,
+                                                                        },
+                                                                    ),
+                                                                    message: t(
+                                                                        'admin.dialogs.delete_note_message',
+                                                                        {
+                                                                            title: n.title,
+                                                                        },
+                                                                    ),
+                                                                    points: [
+                                                                        t(
+                                                                            'admin.dialogs.delete_note_p1',
+                                                                        ),
+                                                                        t(
+                                                                            'admin.dialogs.delete_note_p2',
+                                                                        ),
+                                                                        t(
+                                                                            'admin.dialogs.delete_note_p3',
+                                                                        ),
+                                                                    ],
+                                                                    action: t(
+                                                                        'admin.dialogs.delete_note_action',
+                                                                    ),
+                                                                    danger: true,
+                                                                },
                                                             )
                                                         ) {
                                                             router.delete(

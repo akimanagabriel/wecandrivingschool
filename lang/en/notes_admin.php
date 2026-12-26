@@ -42,7 +42,6 @@ return [
         'unpublish' => 'Unpublish',
         'delete' => 'Delete',
     ],
-    'confirm_delete' => 'Delete ":title"? Its file is removed for good.',
     'empty' => 'No notes yet.',
     'dropzone' => [
         'pdf_title' => 'Drag and drop your PDF here',
@@ -149,7 +148,6 @@ return [
         'confirm' => 'Confirm payment',
         'fail' => 'Mark failed',
         'revoke' => 'Remove access',
-        'revoke_ask' => 'Remove this student\'s access to the note? The payment is kept and not refunded.',
         'restore' => 'Restore access',
         'empty' => 'No purchases found.',
         'previous' => 'Previous',
@@ -187,9 +185,7 @@ return [
         'no_expiry' => 'No expiry',
         'by' => 'By :name',
         'revoke' => 'Revoke',
-        'revoke_ask' => 'Revoke this access?',
         'revoke_all' => 'Revoke all grants',
-        'revoke_all_ask' => 'Revoke every notes grant for :name? Purchased notes are not affected.',
         'state' => [
             'active' => 'Active',
             'expired' => 'Expired',

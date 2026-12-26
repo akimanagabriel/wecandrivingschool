@@ -42,7 +42,6 @@ return [
         'unpublish' => 'Hagarika gutangaza',
         'delete' => 'Siba',
     ],
-    'confirm_delete' => 'Gusiba ":title"? Dosiye yaryo irasibwa burundu.',
     'empty' => 'Nta masomo arahari.',
     'dropzone' => [
         'pdf_title' => 'Kurura PDF yawe uyishyire hano',
@@ -149,7 +148,6 @@ return [
         'confirm' => 'Emeza ubwishyu',
         'fail' => 'Byanze',
         'revoke' => 'Kuraho uburenganzira',
-        'revoke_ask' => 'Gukuraho uburenganzira bw\'uyu munyeshuri? Ubwishyu burabikwa kandi ntibusubizwa.',
         'restore' => 'Subizaho uburenganzira',
         'empty' => 'Nta byaguzwe bibonetse.',
         'previous' => 'Ibanjirije',
@@ -187,9 +185,7 @@ return [
         'no_expiry' => 'Ntiburangira',
         'by' => 'Na :name',
         'revoke' => 'Kuraho',
-        'revoke_ask' => 'Gukuraho ubu burenganzira?',
         'revoke_all' => 'Kuraho uburenganzira bwose',
-        'revoke_all_ask' => 'Gukuraho uburenganzira bwose bwa :name? Ibyo yaguze ntibihinduka.',
         'state' => [
             'active' => 'Burakora',
             'expired' => 'Bwarangiye',

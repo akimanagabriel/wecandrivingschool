@@ -1,3 +1,4 @@
+import { confirmDialog } from '@/components/confirm-dialog';
 import { router } from '@inertiajs/react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
@@ -37,8 +38,22 @@ export default function AccessDialog({ user, children }: Props) {
         send(`/admin/users/${user.id}/grant-access`, { days: Number(days) });
     };
 
-    const revoke = () => {
-        if (confirm(t('admin.access.confirm_revoke', { name: user.name }))) {
+    const revoke = async () => {
+        if (
+            await confirmDialog({
+                title: t('admin.dialogs.end_access_title', { name: user.name }),
+                message: t('admin.dialogs.end_access_message', {
+                    name: user.name,
+                }),
+                points: [
+                    t('admin.dialogs.end_access_p1'),
+                    t('admin.dialogs.end_access_p2'),
+                    t('admin.dialogs.end_access_p3'),
+                ],
+                action: t('admin.dialogs.end_access_action'),
+                danger: true,
+            })
+        ) {
             send(`/admin/users/${user.id}/revoke-access`);
         }
     };

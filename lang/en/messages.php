@@ -27,6 +27,7 @@ return [
         'mobile_sidebar' => 'Displays the mobile sidebar.',
     ],
     'common' => [
+        'cancel' => 'Cancel',
         'close' => 'Close',
         'loading' => 'Loading',
         'more' => 'More',

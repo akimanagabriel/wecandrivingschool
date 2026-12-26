@@ -1,3 +1,4 @@
+import { confirmDialog } from '@/components/confirm-dialog';
 import { Head, Link, router } from '@inertiajs/react';
 import { useState, type FormEvent } from 'react';
 import Heading from '@/components/heading';
@@ -67,13 +68,30 @@ export default function NotePurchases({
         );
     };
 
-    const act = (row: Row, action: string, question?: string) => {
-        if (!question || confirm(question)) {
-            router.post(
-                `/admin/notes/purchases/${row.id}/${action}`,
-                {},
-                { preserveScroll: true },
-            );
+    const act = (row: Row, action: string) =>
+        router.post(
+            `/admin/notes/purchases/${row.id}/${action}`,
+            {},
+            { preserveScroll: true },
+        );
+
+    const revoke = async (row: Row) => {
+        const name = { name: row.user_name };
+
+        if (
+            await confirmDialog({
+                title: t('admin.dialogs.remove_purchase_title', name),
+                message: t('admin.dialogs.remove_purchase_message', name),
+                points: [
+                    t('admin.dialogs.remove_purchase_p1'),
+                    t('admin.dialogs.remove_purchase_p2'),
+                    t('admin.dialogs.remove_purchase_p3'),
+                ],
+                action: t('admin.dialogs.remove_purchase_action'),
+                danger: true,
+            })
+        ) {
+            act(row, 'revoke');
         }
     };
 
@@ -263,15 +281,7 @@ export default function NotePurchases({
                                             <Button
                                                 size="sm"
                                                 variant="ghost"
-                                                onClick={() =>
-                                                    act(
-                                                        p,
-                                                        'revoke',
-                                                        t(
-                                                            'notes_admin.purchases.revoke_ask',
-                                                        ),
-                                                    )
-                                                }
+                                                onClick={() => revoke(p)}
                                             >
                                                 {t(
                                                     'notes_admin.purchases.revoke',
