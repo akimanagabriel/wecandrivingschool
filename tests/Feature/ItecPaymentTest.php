@@ -132,4 +132,30 @@ class ItecPaymentTest extends TestCase
         $this->assertSame('completed', $payment->refresh()->status);
         $this->assertTrue($student->fresh()->hasActiveAccess());
     }
+
+    public function test_a_declined_payment_fails_and_is_never_unlocked(): void
+    {
+        $reply = [['status' => 200, 'data' => ['status' => 'PENDING']], 200];
+        Http::fake(function () use (&$reply) {
+            return Http::response(...$reply);
+        });
+        $student = $this->student();
+        $payment = $this->start($student);
+        $page = "/student/payment/success/{$payment->id}";
+        $reply = [['status' => 400, 'data' => ['message' => 'No transaction found']], 400];
+
+        // Straight after the request it may only be that ITEC is not ready.
+        $this->actingAs($student)->get($page)->assertOk();
+        $this->assertSame('pending', $payment->refresh()->status);
+
+        $this->travel(6)->minutes();
+        $this->actingAs($student)->get($page)->assertOk();
+        $this->assertSame('failed', $payment->refresh()->status);
+        $this->assertFalse($student->fresh()->hasActiveAccess());
+
+        // A real success reported afterwards is still honoured.
+        $reply = [['status' => 200, 'data' => ['status' => 'SUCCESSFUL']], 200];
+        $this->itecCalls($payment, 'SUCCESSFUL')->assertOk();
+        $this->assertSame('completed', $payment->refresh()->status);
+    }
 }

@@ -57,11 +57,11 @@ The callback reports the amount after ITEC's charge; it is written to the log, n
 - Screenshots and screen recording cannot be prevented.
 
 ## Tests
-`php artisan test`: 86 passed. A 60-page PDF was also uploaded through the admin form in a browser. Pint, TypeScript, Prettier and the production build pass. ESLint: 0 errors.
+`php artisan test`: 87 passed. A 60-page PDF was also uploaded through the admin form in a browser. Pint, TypeScript, Prettier and the production build pass. ESLint: 0 errors.
 ITEC was faked in tests; no real payment has been made.
 
 ## Limitations
-- The reply format of ITEC's status check was not documented. Only a clear `SUCCESSFUL` or `FAILED` is acted on; anything else is written to the log.
+- Status check replies: `SUCCESSFUL` unlocks, `FAILED` fails, `PENDING` waits. `No transaction found` (which a declined MTN payment can return) never unlocks, and fails the payment once it is 5 minutes old. Other replies are logged.
 - The price of the default note (2,000 RWF) is a placeholder.
 - The original PDF is also stored only if it fits your PHP upload limit (at most 20 MB). Readers use the page images, so nothing else depends on it; keep your own copy.
 - Use a recent browser for uploading.

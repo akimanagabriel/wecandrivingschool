@@ -84,7 +84,7 @@ class ItecPayment
     /**
      * Asks ITEC what happened to a payment.
      *
-     * @return 'SUCCESSFUL'|'FAILED'|'PENDING'|null null when ITEC gave no clear answer
+     * @return 'SUCCESSFUL'|'FAILED'|'PENDING'|'NOT_FOUND'|null null when ITEC gave no clear answer
      */
     public function status(string $reference): ?string
     {
@@ -98,6 +98,11 @@ class ItecPayment
             Log::warning('ITEC status check failed', ['transaction_id' => $reference, 'error' => $e->getMessage()]);
 
             return null;
+        }
+
+        // ITEC's answer for an unknown payment, which a declined MTN one can also be.
+        if (strcasecmp((string) $response->json('data.message'), 'No transaction found') === 0) {
+            return 'NOT_FOUND';
         }
 
         $status = $response->json('data.status') ?? $response->json('status');
@@ -132,6 +137,11 @@ class ItecPayment
         match ($this->status($reference)) {
             'SUCCESSFUL' => $payment->markCompleted('itec_status_check'),
             'FAILED' => $payment->markFailed(['checked_status' => 'FAILED']),
+            // Too early it may only mean ITEC has not recorded the payment yet.
+            // If money does arrive later, the callback still completes it.
+            'NOT_FOUND' => $payment->created_at->lte(now()->subMinutes(5))
+                ? $payment->markFailed(['checked_status' => 'NOT_FOUND'])
+                : null,
             default => null,
         };
     }
