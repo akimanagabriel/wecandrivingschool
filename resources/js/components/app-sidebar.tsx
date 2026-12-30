@@ -18,6 +18,7 @@ import {
     Sidebar,
     SidebarContent,
     SidebarFooter,
+    SidebarGroup,
     SidebarHeader,
     SidebarMenu,
     SidebarMenuButton,
@@ -111,15 +112,24 @@ export function AppSidebar() {
             <SidebarContent>
                 {/* Take Quiz shortcut for students */}
                 {!isAdmin && (
-                    <div className="px-3 pt-3">
-                        <button
-                            onClick={() => router.post('/quiz/start')}
-                            className="flex w-full items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-                        >
-                            <BookOpen className="h-4 w-4 shrink-0" />
-                            {t('messages.nav.start_quiz')}
-                        </button>
-                    </div>
+                    <SidebarGroup className="px-2 pt-3 pb-0">
+                        <SidebarMenu>
+                            <SidebarMenuItem>
+                                <SidebarMenuButton
+                                    tooltip={{
+                                        children: t('messages.nav.start_quiz'),
+                                    }}
+                                    onClick={() => router.post('/quiz/start')}
+                                    className="h-10 cursor-pointer bg-primary font-semibold text-primary-foreground group-data-[collapsible=icon]:justify-center hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/80 active:text-primary-foreground"
+                                >
+                                    <BookOpen />
+                                    <span className="group-data-[collapsible=icon]:hidden">
+                                        {t('messages.nav.start_quiz')}
+                                    </span>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                        </SidebarMenu>
+                    </SidebarGroup>
                 )}
                 <NavMain items={mainNavItems} />
             </SidebarContent>
