@@ -264,3 +264,10 @@
     --radius-3xl: calc(var(--radius) * 2.2);
     --radius-4xl: calc(var(--radius) * 2.6);
 }
+
+/* The navy brand colour disappears on the dark background, so exam screens
+   use a brighter blue there. */
+.dark .exam-screen {
+    --primary: oklch(0.55 0.19 262);
+    --ring: oklch(0.7 0.16 262);
+}

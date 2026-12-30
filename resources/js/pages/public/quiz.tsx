@@ -12,6 +12,7 @@ import {
     Clock,
     LayoutGrid,
     X,
+    CircleCheck,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { LanguageSwitcher } from '@/components/language-switcher';
@@ -297,7 +298,7 @@ export default function PublicQuiz({
     return (
         <>
             <Head title={t('public.quiz.page_title')} />
-            <div className="flex min-h-screen flex-col bg-background md:bg-muted/20">
+            <div className="exam-screen flex min-h-screen flex-col bg-background md:bg-muted/20">
                 <header className="sticky top-0 z-40 border-b bg-background/95 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/60">
                     <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
                         <div className="flex items-center gap-3">
@@ -416,6 +417,7 @@ export default function PublicQuiz({
 
                                         return (
                                             <button
+                                                aria-pressed={selected}
                                                 key={opt.id}
                                                 onClick={() =>
                                                     selectAnswer(
@@ -426,7 +428,7 @@ export default function PublicQuiz({
                                                 className={cn(
                                                     'group relative flex w-full items-center gap-4 rounded-xl border-2 px-5 py-4 text-left text-[15px] font-medium transition-all duration-200 ease-in-out',
                                                     selected
-                                                        ? 'scale-[1.01] border-primary bg-primary/5 text-primary shadow-sm'
+                                                        ? 'scale-[1.01] border-primary bg-primary text-primary-foreground shadow-md ring-2 ring-primary ring-offset-2 ring-offset-background'
                                                         : 'border-muted bg-background hover:border-primary/40 hover:bg-muted/30 active:scale-[0.99]',
                                                     !hasText &&
                                                         hasImage &&
@@ -437,7 +439,7 @@ export default function PublicQuiz({
                                                     className={cn(
                                                         'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-sm font-bold transition-colors duration-200',
                                                         selected
-                                                            ? 'border-primary bg-primary text-primary-foreground'
+                                                            ? 'border-primary-foreground bg-primary-foreground text-primary'
                                                             : 'border-muted-foreground/30 text-muted-foreground group-hover:border-primary/40 group-hover:text-primary',
                                                         !hasText && 'sr-only',
                                                     )}
@@ -493,6 +495,12 @@ export default function PublicQuiz({
                                                         </div>
                                                     )}
                                                 </div>
+                                                {selected && (
+                                                    <CircleCheck
+                                                        aria-hidden
+                                                        className="size-6 shrink-0"
+                                                    />
+                                                )}
                                             </button>
                                         );
                                     })}

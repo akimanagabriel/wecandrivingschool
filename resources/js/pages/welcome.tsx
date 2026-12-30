@@ -418,23 +418,23 @@ export default function Welcome({
             <div className="min-h-screen bg-white font-sans text-[#1B2A4A]">
                 {/* ── NAV ── */}
                 <nav className="sticky top-0 z-50 border-b border-[#1B2A4A]/10 bg-white/95 backdrop-blur-sm">
-                    <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3">
-                        <div className="flex items-center gap-3">
+                    <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3 sm:px-6">
+                        <div className="flex items-center gap-1.5 sm:gap-3">
                             <img
                                 src="/app-logo.jpeg"
                                 alt="WeCanDrivingSchool"
-                                className="h-12 w-12 rounded-full object-cover shadow"
+                                className="h-9 w-9 shrink-0 rounded-full object-cover shadow sm:h-12 sm:w-12"
                                 onError={(e) => {
                                     (
                                         e.target as HTMLImageElement
                                     ).style.display = 'none';
                                 }}
                             />
-                            <div>
+                            <div className="whitespace-nowrap max-[359px]:hidden">
                                 <p className="text-sm leading-tight font-bold tracking-tight text-[#1B2A4A]">
                                     We Can
                                 </p>
-                                <p className="text-xs leading-tight font-semibold tracking-wide text-[#F5C518]">
+                                <p className="text-[10px] leading-tight font-semibold text-[#F5C518] sm:text-xs sm:tracking-wide">
                                     DRIVING SCHOOL
                                 </p>
                             </div>
@@ -453,11 +453,11 @@ export default function Welcome({
                             ))}
                         </div>
 
-                        <div className="flex items-center gap-3">
-                            <LanguageSwitcher className="hidden md:inline-flex" />
+                        <div className="flex shrink-0 items-center gap-1 sm:gap-3">
+                            <LanguageSwitcher className="px-1.5 text-[#1B2A4A] max-sm:gap-1 sm:px-3 max-[429px]:[&>svg:first-child]:hidden" />
                             {auth?.user ? (
                                 <Link href={dashboard()}>
-                                    <button className="gold-gradient rounded-lg px-5 py-2 text-sm font-semibold text-[#1B2A4A] shadow transition hover:opacity-90">
+                                    <button className="gold-gradient rounded-lg px-3 py-2 text-xs font-semibold whitespace-nowrap text-[#1B2A4A] shadow transition hover:opacity-90 sm:px-5 sm:text-sm">
                                         {t('welcome.nav.dashboard')}
                                     </button>
                                 </Link>
@@ -473,7 +473,7 @@ export default function Welcome({
                                     </Link>
                                     {canRegister && (
                                         <Link href={register()}>
-                                            <button className="gold-gradient rounded-lg px-5 py-2 text-sm font-semibold text-[#1B2A4A] shadow-md transition hover:opacity-90">
+                                            <button className="gold-gradient rounded-lg px-3 py-2 text-xs font-semibold whitespace-nowrap text-[#1B2A4A] shadow-md transition hover:opacity-90 sm:px-5 sm:text-sm">
                                                 {t('welcome.nav.get_started')}
                                             </button>
                                         </Link>
@@ -485,7 +485,7 @@ export default function Welcome({
                                 onClick={() =>
                                     setMobileMenuOpen(!mobileMenuOpen)
                                 }
-                                className="ml-2 rounded-lg p-2 text-[#1B2A4A] hover:bg-[#1B2A4A]/5 lg:hidden"
+                                className="rounded-lg p-2 text-[#1B2A4A] hover:bg-[#1B2A4A]/5 sm:ml-2 lg:hidden"
                                 aria-label={t('welcome.nav.toggle_menu')}
                             >
                                 {mobileMenuOpen ? (
@@ -521,7 +521,6 @@ export default function Welcome({
                                         </Link>
                                     </>
                                 )}
-                                <LanguageSwitcher className="self-start" />
                             </div>
                         </div>
                     )}
