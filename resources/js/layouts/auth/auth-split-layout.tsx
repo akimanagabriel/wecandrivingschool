@@ -23,7 +23,7 @@ export default function AuthSplitLayout({
                     href={home()}
                     className="relative z-10 flex items-center gap-2 text-lg font-semibold motion-safe:animate-in motion-safe:duration-700 motion-safe:fade-in"
                 >
-                    <AppLogoIcon className="size-8 rounded-2xl fill-white" />
+                    <AppLogoIcon className="h-10 w-auto" />
                     {name}
                 </Link>
 

@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\SharedAccessLink;
 use App\Models\SharedAccessSession;
+use App\Support\Seo;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
@@ -16,6 +17,12 @@ class HandleSharedAccess
 
         if (! $token) {
             return $next($request);
+        }
+
+        // Sharing a link makes WhatsApp and others fetch it for the preview.
+        // That must not use up one of the link's places.
+        if (preg_match(config('seo.preview_bots'), (string) $request->userAgent())) {
+            return response()->view('link-preview', ['seo' => Seo::for($request)]);
         }
 
         // Use the Laravel session ID to track guest access, without relying on a separate guest cookie.

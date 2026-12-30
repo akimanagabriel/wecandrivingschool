@@ -31,10 +31,13 @@
         }
     </style>
 
-    <title inertia>{{ config('app.name', 'Laravel') }}</title>
+    @php($seo = \App\Support\Seo::for(request()))
+    <title inertia>{{ $seo['title'] }}</title>
+    @include('partials.seo')
 
-
-
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#171717" media="(prefers-color-scheme: dark)">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
@@ -50,6 +53,13 @@
 
 <body class="font-sans antialiased">
     @inertia
+    @if ($seo['indexable'])
+        <noscript>
+            <h1>{{ $seo['title'] }}</h1>
+            <p>{{ $seo['description'] }}</p>
+            <p><a href="/">{{ config('seo.name') }}</a> · <a href="/contact">{{ __('welcome.contact_page.title') }}</a></p>
+        </noscript>
+    @endif
 </body>
 
 </html>

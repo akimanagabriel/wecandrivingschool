@@ -23,6 +23,9 @@ class LocaleController extends Controller
 
         app()->setLocale($locale);
 
-        return back(303);
+        // Without this, a "?lang=" left in the address would undo the new choice.
+        $previous = preg_replace(['/([?&])lang=[^&#]*&?/', '/[?&](?=#|$)/'], ['$1', ''], url()->previous());
+
+        return redirect()->to($previous, 303);
     }
 }

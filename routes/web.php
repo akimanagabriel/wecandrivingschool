@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\SearchEngineController;
 use App\Http\Controllers\WelcomeController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -10,6 +11,10 @@ Route::get('/', [WelcomeController::class, 'index'])->name('home');
 
 // public contact page
 Route::inertia('contact', 'contact')->name('contact');
+
+// for search engines
+Route::get('sitemap.xml', [SearchEngineController::class, 'sitemap'])->name('sitemap');
+Route::get('robots.txt', [SearchEngineController::class, 'robots'])->name('robots');
 
 // language switching (guests and authenticated users)
 Route::post('locale', [LocaleController::class, 'update'])->middleware('throttle:30,1')->name('locale.update');

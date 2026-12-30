@@ -2,7 +2,7 @@
 
 return [
     'meta' => [
-        'title' => 'WeCanDrivingSchool — Urubuga rwa mbere mu Rwanda rwo kwiga amategeko y\'umuhanda',
+        'title' => 'We Can Driving School — Imyitozo y\'amategeko y\'umuhanda',
     ],
     'nav' => [
         'features' => 'Ibyiza byacu',

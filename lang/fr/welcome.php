@@ -2,7 +2,7 @@
 
 return [
     'meta' => [
-        'title' => 'WeCanDrivingSchool — La plateforme n° 1 du code de la route au Rwanda',
+        'title' => 'We Can Driving School — Code de la route au Rwanda',
     ],
     'nav' => [
         'features' => 'Atouts',

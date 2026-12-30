@@ -421,9 +421,9 @@ export default function Welcome({
                     <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3 sm:px-6">
                         <div className="flex items-center gap-1.5 sm:gap-3">
                             <img
-                                src="/app-logo.jpeg"
+                                src="/logo.png"
                                 alt="WeCanDrivingSchool"
-                                className="h-9 w-9 shrink-0 rounded-full object-cover shadow sm:h-12 sm:w-12"
+                                className="h-8 w-auto shrink-0 sm:h-12"
                                 onError={(e) => {
                                     (
                                         e.target as HTMLImageElement
@@ -1191,9 +1191,9 @@ export default function Welcome({
                             <div>
                                 <div className="mb-4 flex items-center gap-3">
                                     <img
-                                        src="/app-logo.jpeg"
+                                        src="/logo.png"
                                         alt="WeCanDrivingSchool"
-                                        className="h-14 w-14 rounded-full object-cover shadow"
+                                        className="h-14 w-auto"
                                         onError={(e) => {
                                             (
                                                 e.target as HTMLImageElement

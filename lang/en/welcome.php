@@ -2,7 +2,7 @@
 
 return [
     'meta' => [
-        'title' => 'WeCanDrivingSchool — Rwanda\'s #1 Driving Theory Platform',
+        'title' => 'We Can Driving School — Rwanda Driving Theory Practice Tests',
     ],
     'nav' => [
         'features' => 'Features',

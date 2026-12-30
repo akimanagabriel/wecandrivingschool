@@ -41,7 +41,9 @@ export default function Contact() {
 
     return (
         <>
-            <Head title={t('welcome.contact_page.title')} />
+            <Head
+                title={`${t('welcome.contact_page.title')} - We Can Driving School`}
+            />
             <div className="flex min-h-screen flex-col bg-[#1B2A4A] text-white">
                 <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-6 py-4">
                     <Link
@@ -57,9 +59,9 @@ export default function Contact() {
                 <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-6 py-12">
                     <div className="mb-10 text-center">
                         <img
-                            src="/app-logo.jpeg"
+                            src="/logo.png"
                             alt="WeCanDrivingSchool"
-                            className="mx-auto mb-4 h-16 w-16 rounded-full object-cover shadow"
+                            className="mx-auto mb-4 h-20 w-auto"
                         />
                         <h1 className="mb-3 text-3xl font-bold tracking-tight">
                             {t('welcome.contact_page.title')}

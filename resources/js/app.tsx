@@ -17,7 +17,16 @@ function ToasterWrapper() {
 }
 
 createInertiaApp({
-    title: (title) => (title ? `${title} - ${appName}` : appName),
+    title: (title) => {
+        if (!title) {
+            return appName;
+        }
+
+        // Titles that already name the school are not given it twice.
+        return title.includes('We Can Driving School')
+            ? title
+            : `${title} - ${appName}`;
+    },
     resolve: (name) =>
         resolvePageComponent(
             `./pages/${name}.tsx`,

@@ -98,8 +98,9 @@ export function AppSidebar() {
                                 className="flex"
                             >
                                 <img
-                                    className="rounded-2xl object-cover"
-                                    src="/app-logo.jpeg"
+                                    className="h-full w-full object-contain"
+                                    src="/logo.png"
+                                    alt="We Can Driving School"
                                 />
                             </Link>
                         </SidebarMenuButton>

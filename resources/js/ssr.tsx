@@ -10,7 +10,12 @@ createServer((page) =>
     createInertiaApp({
         page,
         render: ReactDOMServer.renderToString,
-        title: (title) => (title ? `${title} - ${appName}` : appName),
+        title: (title) =>
+            !title
+                ? appName
+                : title.includes('We Can Driving School')
+                  ? title
+                  : `${title} - ${appName}`,
         resolve: (name) =>
             resolvePageComponent(
                 `./pages/${name}.tsx`,
