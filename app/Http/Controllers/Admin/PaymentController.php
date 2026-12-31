@@ -41,6 +41,7 @@ class PaymentController extends Controller
                 'phone' => $p->metadata['phone'] ?? null,
                 'payment_method' => $p->shownMethod(),
                 'status' => $p->status,
+                'is_free' => $p->isFree(),
                 'transaction_id' => $p->transaction_id,
                 'created_at' => $p->created_at,
                 'paid_at' => $p->paid_at,
@@ -56,7 +57,8 @@ class PaymentController extends Controller
 
         // Counts for the status tabs follow every filter except the status.
         $counts = $this->filtered(['status' => null] + $filters)
-            ->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+            ->withoutFree()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+        $counts->put('free', $this->filtered(['status' => null] + $filters)->free()->count());
 
         return Inertia::render('admin/payments/index', [
             'payments' => $payments,
@@ -77,7 +79,7 @@ class PaymentController extends Controller
     {
         $valid = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
-            'status' => ['nullable', 'in:pending,completed,failed,refunded'],
+            'status' => ['nullable', 'in:pending,completed,failed,refunded,free'],
             'method' => ['nullable', 'string', 'max:30'],
             'from' => ['nullable', 'date_format:Y-m-d'],
             'to' => ['nullable', 'date_format:Y-m-d'],
@@ -92,7 +94,12 @@ class PaymentController extends Controller
         $day = fn (string $date) => Carbon::createFromFormat('Y-m-d', $date, config('wecan.slip_timezone'));
 
         return Payment::query()
-            ->when($filters['status'], fn ($q, $status) => $q->where('status', $status))
+            // "free" is not stored as a status: it is kept out of "completed" here.
+            ->when($filters['status'], fn ($q, $status) => match ($status) {
+                'free' => $q->free(),
+                'completed' => $q->where('status', 'completed')->withoutFree(),
+                default => $q->where('status', $status),
+            })
             ->when($filters['method'], fn ($q, $method) => $q->where('payment_method', $method))
             ->when($filters['from'], fn ($q, $from) => $q->where('created_at', '>=', $day($from)->startOfDay()->utc()))
             ->when($filters['to'], fn ($q, $to) => $q->where('created_at', '<=', $day($to)->endOfDay()->utc()))
@@ -135,9 +142,10 @@ class PaymentController extends Controller
         $filters = $this->filters($request);
         $zone = config('wecan.slip_timezone');
 
-        $count = $this->filtered($filters)->count();
+        // A financial report: free access brings no money, so it is left out.
+        $count = $this->filtered($filters)->withoutFree()->count();
 
-        $byStatus = $this->filtered($filters)
+        $byStatus = $this->filtered($filters)->withoutFree()
             ->selectRaw('status, count(*) as total, sum(amount) as amount')
             ->groupBy('status')->get()->keyBy('status');
 
@@ -146,7 +154,7 @@ class PaymentController extends Controller
             ->selectRaw('payment_method, count(*) as total, sum(amount) as amount')
             ->groupBy('payment_method')->orderByDesc('amount')->get();
 
-        $payments = $this->filtered($filters)->with('user')->latest()->limit(self::REPORT_LIMIT)->get();
+        $payments = $this->filtered($filters)->withoutFree()->with('user')->latest()->limit(self::REPORT_LIMIT)->get();
 
         // The font cache must exist before the PDF can use our own font.
         File::ensureDirectoryExists(storage_path('fonts'));

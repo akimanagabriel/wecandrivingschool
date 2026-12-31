@@ -7,6 +7,7 @@ return [
         'pending' => 'Biracyategerejwe',
         'failed' => 'Byanze',
         'refunded' => 'Byasubijwe',
+        'free' => 'Uburenganzira bw\'ubuntu',
     ],
     'method' => [
         'mtn_momo' => 'MTN MoMo',
@@ -229,6 +230,7 @@ return [
             'pending' => 'Biracyategerejwe',
             'failed' => 'Byanze',
             'refunded' => 'Byasubijwe',
+            'free' => 'Uburenganzira bw\'ubuntu',
         ],
         'methods' => [
             'mtn_momo' => 'MTN MoMo',

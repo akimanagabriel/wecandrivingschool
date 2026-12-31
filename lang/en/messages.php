@@ -26,6 +26,10 @@ return [
         'sidebar' => 'Sidebar',
         'mobile_sidebar' => 'Displays the mobile sidebar.',
     ],
+    'logout' => [
+        'title' => 'Log out?',
+        'message' => 'You will need your email and password to sign in again.',
+    ],
     'common' => [
         'download_slip' => 'Download slip',
         'cancel' => 'Cancel',

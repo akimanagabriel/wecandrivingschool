@@ -7,6 +7,7 @@ return [
         'pending' => 'Pending',
         'failed' => 'Failed',
         'refunded' => 'Refunded',
+        'free' => 'Free access',
     ],
     'method' => [
         'mtn_momo' => 'Mtn Momo',
@@ -229,6 +230,7 @@ return [
             'pending' => 'Pending',
             'failed' => 'Failed',
             'refunded' => 'Refunded',
+            'free' => 'Free access',
         ],
         'methods' => [
             'mtn_momo' => 'Mtn momo',

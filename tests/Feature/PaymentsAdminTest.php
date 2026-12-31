@@ -38,6 +38,22 @@ class PaymentsAdminTest extends TestCase
                 ->where('filteredRevenue', 2500));
     }
 
+    public function test_free_access_is_kept_out_of_completed(): void
+    {
+        Payment::create(['user_id' => User::factory()->create()->id, 'amount' => 0, 'payment_method' => 'cash', 'status' => 'completed', 'metadata' => ['source' => 'admin_grant', 'granted_by' => $this->admin->id]]);
+
+        $this->actingAs($this->admin)->get('/admin/payments?status=completed')
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('payments.data', 2)
+                ->where('statusCounts.completed', 2)
+                ->where('statusCounts.free', 1));
+
+        $this->get('/admin/payments?status=free')
+            ->assertInertia(fn (Assert $page) => $page->has('payments.data', 1)->where('payments.data.0.is_free', true));
+
+        $this->get('/admin/payments/report?status=free')->assertOk()->assertHeader('content-type', 'application/pdf');
+    }
+
     public function test_the_report_is_a_pdf_in_the_site_font(): void
     {
         $response = $this->actingAs($this->admin)->get('/admin/payments/report?from=2026-03-01')

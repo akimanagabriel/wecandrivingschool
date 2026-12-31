@@ -26,6 +26,10 @@ return [
         'sidebar' => 'Umwanya w\'iruhande',
         'mobile_sidebar' => 'Yerekana ibice by\'urubuga kuri telefoni.',
     ],
+    'logout' => [
+        'title' => 'Gusohoka?',
+        'message' => 'Uzakenera imeyili n\'ijambo ry\'ibanga kugira ngo wongere winjire.',
+    ],
     'common' => [
         'download_slip' => 'Manura inyemezabwishyu',
         'cancel' => 'Hagarika',

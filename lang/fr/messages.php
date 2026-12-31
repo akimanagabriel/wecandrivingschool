@@ -26,6 +26,10 @@ return [
         'sidebar' => 'Barre latérale',
         'mobile_sidebar' => 'Affiche la barre latérale sur mobile.',
     ],
+    'logout' => [
+        'title' => 'Se déconnecter ?',
+        'message' => 'Il vous faudra votre e-mail et votre mot de passe pour vous reconnecter.',
+    ],
     'common' => [
         'download_slip' => 'Télécharger le reçu',
         'cancel' => 'Annuler',

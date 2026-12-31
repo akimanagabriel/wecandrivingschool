@@ -80,6 +80,15 @@ const statusConfig = {
         bg: 'bg-red-50 dark:bg-red-950/40',
         border: 'border-red-200 dark:border-red-800',
     },
+    free: {
+        label: 'billing.status.free' as TranslationKey,
+        variant: 'outline' as const,
+        icon: CheckCircle,
+        dot: 'bg-blue-500',
+        text: 'text-blue-700 dark:text-blue-400',
+        bg: 'bg-blue-50 dark:bg-blue-950/40',
+        border: 'border-blue-200 dark:border-blue-800',
+    },
     refunded: {
         label: 'billing.status.refunded' as TranslationKey,
         variant: 'outline' as const,
@@ -106,7 +115,13 @@ const methodOptions: [string, TranslationKey][] = [
     ['cash', 'billing.method_option.cash'],
 ];
 
-const statuses = ['completed', 'pending', 'failed', 'refunded'] as const;
+const statuses = [
+    'completed',
+    'pending',
+    'failed',
+    'refunded',
+    'free',
+] as const;
 
 const columns: (TranslationKey | '')[] = [
     'billing.payments.student',
@@ -324,7 +339,7 @@ export default function PaymentsIndex({
                     {p.currency}
                 </span>
             </p>
-            {p.plan_name && (
+            {p.plan_name && !p.is_free && (
                 <p className="text-xs text-muted-foreground">{p.plan_name}</p>
             )}
         </div>
@@ -340,12 +355,19 @@ export default function PaymentsIndex({
                         title={t('billing.payments.title')}
                         description={t('billing.payments.description')}
                     />
-                    <Button asChild>
-                        <a href={exportUrl()} target="_blank" rel="noreferrer">
-                            <FileText />
-                            {t('billing.payments.export_pdf')}
-                        </a>
-                    </Button>
+                    {/* Free access has no money to report */}
+                    {filters.status !== 'free' && (
+                        <Button asChild>
+                            <a
+                                href={exportUrl()}
+                                target="_blank"
+                                rel="noreferrer"
+                            >
+                                <FileText />
+                                {t('billing.payments.export_pdf')}
+                            </a>
+                        </Button>
+                    )}
                 </div>
 
                 {/* Stats row */}
@@ -561,12 +583,14 @@ export default function PaymentsIndex({
                                 <li key={p.id} className="space-y-3 p-4">
                                     <div className="flex items-start justify-between gap-3">
                                         {student(p)}
-                                        {badge(p.status)}
+                                        {badge(p.is_free ? 'free' : p.status)}
                                     </div>
                                     <div className="flex items-end justify-between gap-3">
                                         {amount(p)}
                                         <p className="text-right text-xs text-muted-foreground">
-                                            {methodLabel(p.payment_method)}
+                                            {p.is_free
+                                                ? '—'
+                                                : methodLabel(p.payment_method)}
                                             <br />
                                             {formatDate(
                                                 p.paid_at ?? p.created_at,
@@ -606,12 +630,18 @@ export default function PaymentsIndex({
                                                     {amount(p)}
                                                 </td>
                                                 <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
-                                                    {methodLabel(
-                                                        p.payment_method,
-                                                    )}
+                                                    {p.is_free
+                                                        ? '—'
+                                                        : methodLabel(
+                                                              p.payment_method,
+                                                          )}
                                                 </td>
                                                 <td className="px-4 py-3">
-                                                    {badge(p.status)}
+                                                    {badge(
+                                                        p.is_free
+                                                            ? 'free'
+                                                            : p.status,
+                                                    )}
                                                 </td>
                                                 <td className="px-4 py-3">
                                                     {p.transaction_id ? (

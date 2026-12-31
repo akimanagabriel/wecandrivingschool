@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -35,6 +36,24 @@ class Payment extends Model
     {
         // Includes closed accounts, whose money records are kept.
         return $this->belongsTo(User::class)->withTrashed();
+    }
+
+    /** Access an admin gave for nothing. Reported apart from completed sales. */
+    public function scopeFree(Builder $query): Builder
+    {
+        return $query->where('status', 'completed')->where('metadata->source', 'admin_grant');
+    }
+
+    public function scopeWithoutFree(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $q) => $q->where('status', '!=', 'completed')
+            ->orWhereNull('metadata->source')
+            ->orWhere('metadata->source', '!=', 'admin_grant'));
+    }
+
+    public function isFree(): bool
+    {
+        return $this->status === 'completed' && ($this->metadata['source'] ?? null) === 'admin_grant';
     }
 
     /** Free access given by an admin is stored as a zero "cash" payment. */

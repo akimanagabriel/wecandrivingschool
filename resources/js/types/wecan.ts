@@ -168,6 +168,7 @@ export type AdminPaymentRow = {
     paid_at: string | null;
     expires_at: string | null;
     slip_url: string | null;
+    is_free: boolean;
 };
 
 export interface PricingPlan {
