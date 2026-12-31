@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\QuestionController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\NotePaymentWebhookController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\PaymentSlipController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\StudentDashboardController;
 use Illuminate\Support\Facades\Route;
@@ -20,6 +21,10 @@ Route::middleware(['auth', 'role:student|admin'])->group(function () {
     Route::get('student/payment', [PaymentController::class, 'index'])->name('student.payment');
     Route::post('student/payment/momo', [PaymentController::class, 'initiateMomo'])->middleware('throttle:payment-request')->name('student.payment.momo');
     Route::get('student/payment/success/{payment}', [PaymentController::class, 'success'])->name('student.payment.success');
+
+    // Proof of payment (owner or admin only, checked in the controller)
+    Route::get('student/slips/{type}/{id}', [PaymentSlipController::class, 'download'])
+        ->where(['type' => '[qn]', 'id' => '[0-9]+'])->middleware('throttle:20,1')->name('student.slips.download');
 
     // Quiz
     Route::post('quiz/start', [QuizController::class, 'start'])->name('quiz.start')->middleware('paid.access');
@@ -39,6 +44,10 @@ Route::middleware(['auth', 'role:student|admin'])->group(function () {
         Route::post('{note}/purchase', 'purchase')->middleware('throttle:payment-request')->name('purchase');
     });
 });
+
+// Opened by scanning the QR code on a payment slip.
+Route::get('verify/{code}', [PaymentSlipController::class, 'verify'])
+    ->middleware('throttle:60,1')->name('slips.verify');
 
 // Payment callback from ITEC, protected by a shared secret instead of a login.
 Route::post('webhooks/itec/payment', NotePaymentWebhookController::class)

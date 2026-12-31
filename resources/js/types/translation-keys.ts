@@ -547,6 +547,7 @@ export type TranslationKey =
     | 'messages.common.breadcrumb'
     | 'messages.common.cancel'
     | 'messages.common.close'
+    | 'messages.common.download_slip'
     | 'messages.common.hide_password'
     | 'messages.common.loading'
     | 'messages.common.more'

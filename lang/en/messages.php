@@ -27,6 +27,7 @@ return [
         'mobile_sidebar' => 'Displays the mobile sidebar.',
     ],
     'common' => [
+        'download_slip' => 'Download slip',
         'cancel' => 'Cancel',
         'close' => 'Close',
         'loading' => 'Loading',

@@ -17,6 +17,7 @@ import {
 import { useState, useEffect } from 'react';
 import { Head, useForm, usePage } from '@inertiajs/react';
 import Heading from '@/components/heading';
+import SlipDownload from '@/components/slip-download';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -486,12 +487,19 @@ export default function Payment({ hasAccess, plans, payments }: Props) {
                                                 </p>
                                             </div>
                                         </div>
-                                        <Badge
-                                            variant={cfg.variant}
-                                            className="shrink-0 capitalize"
-                                        >
-                                            {t(cfg.labelKey)}
-                                        </Badge>
+                                        <div className="flex shrink-0 flex-col items-end gap-2 sm:flex-row sm:items-center">
+                                            <Badge
+                                                variant={cfg.variant}
+                                                className="capitalize"
+                                            >
+                                                {t(cfg.labelKey)}
+                                            </Badge>
+                                            {p.slip_url && (
+                                                <SlipDownload
+                                                    href={p.slip_url}
+                                                />
+                                            )}
+                                        </div>
                                     </div>
                                 );
                             })}

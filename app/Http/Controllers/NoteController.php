@@ -6,6 +6,7 @@ use App\Models\Note;
 use App\Models\NotePurchase;
 use App\Services\ItecPayment;
 use App\Services\NoteAccess;
+use App\Support\PaymentSlip;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -51,6 +52,7 @@ class NoteController extends Controller
                 'currency' => $p->currency,
                 'status' => $p->revoked_at ? 'revoked' : $p->status,
                 'date' => $p->paid_at ?? $p->created_at,
+                'slip_url' => PaymentSlip::downloadUrl($p),
             ]),
         ]);
     }

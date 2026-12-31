@@ -1,6 +1,9 @@
 <?php
 
 return [
+
+    // Times on payment slips are shown in this zone; they are stored in UTC.
+    'slip_timezone' => 'Africa/Kigali',
     'access_price' => env('WECAN_ACCESS_PRICE', 5000),
     'access_price_usd' => env('WECAN_ACCESS_PRICE_USD', 5),
     'quiz_questions' => (int) env('QUIZ_QUESTION_COUNT', 20),

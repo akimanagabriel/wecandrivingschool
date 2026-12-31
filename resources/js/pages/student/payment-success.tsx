@@ -10,6 +10,7 @@ import {
     Sparkles,
 } from 'lucide-react';
 import { useEffect } from 'react';
+import SlipDownload from '@/components/slip-download';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/use-translation';
 import AuthLayout from '@/layouts/auth-layout';
@@ -24,6 +25,7 @@ type Props = WeCanPageProps<{
         status: string;
         expires_at: string | null;
         transaction_id?: string | null;
+        slip_url: string | null;
     };
 }>;
 
@@ -222,6 +224,13 @@ export default function PaymentSuccess({ payment }: Props) {
                         ))}
                     </div>
                 </div>
+
+                {payment.slip_url && (
+                    <SlipDownload
+                        href={payment.slip_url}
+                        className="h-12 w-full text-base"
+                    />
+                )}
 
                 {/* CTA */}
                 <Button

@@ -99,6 +99,7 @@ export type PaymentRecord = {
     paid_at: string | null;
     expires_at: string | null;
     created_at: string;
+    slip_url?: string | null;
 };
 
 // ── Admin ────────────────────────────────────────────────────────────────────

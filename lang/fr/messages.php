@@ -27,6 +27,7 @@ return [
         'mobile_sidebar' => 'Affiche la barre latérale sur mobile.',
     ],
     'common' => [
+        'download_slip' => 'Télécharger le reçu',
         'cancel' => 'Annuler',
         'close' => 'Fermer',
         'loading' => 'Chargement',

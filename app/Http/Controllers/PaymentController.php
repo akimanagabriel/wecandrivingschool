@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Payment;
 use App\Models\PricingPlan;
 use App\Services\ItecPayment;
+use App\Support\PaymentSlip;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -45,6 +46,7 @@ class PaymentController extends Controller
                 'status' => $p->status,
                 'paid_at' => $p->paid_at,
                 'expires_at' => $p->access_expires_at,
+                'slip_url' => PaymentSlip::downloadUrl($p),
             ]),
         ]);
     }
@@ -121,6 +123,7 @@ class PaymentController extends Controller
                 'expires_at' => $payment->access_expires_at,
                 'transaction_id' => $payment->transaction_id,
                 'plan_name' => $payment->metadata['plan_name'] ?? null,
+                'slip_url' => PaymentSlip::downloadUrl($payment),
             ],
         ]);
     }

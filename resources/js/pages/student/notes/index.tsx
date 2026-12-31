@@ -3,6 +3,7 @@ import { BookOpen, Lock, Star } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import Heading from '@/components/heading';
 import NoteAccessBadge from '@/components/note-access-badge';
+import SlipDownload from '@/components/slip-download';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -17,6 +18,7 @@ type Purchase = {
     note_id: number;
     note_title: string;
     amount: number;
+    slip_url: string | null;
     currency: string;
     status: 'pending' | 'completed' | 'failed' | 'revoked';
     date: string;
@@ -216,17 +218,22 @@ export default function NotesIndex({
                                             {p.currency} · {formatDate(p.date)}
                                         </p>
                                     </div>
-                                    <Badge
-                                        variant={
-                                            p.status === 'completed'
-                                                ? 'success'
-                                                : p.status === 'pending'
-                                                  ? 'secondary'
-                                                  : 'destructive'
-                                        }
-                                    >
-                                        {t(statusLabels[p.status])}
-                                    </Badge>
+                                    <div className="flex items-center gap-2">
+                                        <Badge
+                                            variant={
+                                                p.status === 'completed'
+                                                    ? 'success'
+                                                    : p.status === 'pending'
+                                                      ? 'secondary'
+                                                      : 'destructive'
+                                            }
+                                        >
+                                            {t(statusLabels[p.status])}
+                                        </Badge>
+                                        {p.slip_url && (
+                                            <SlipDownload href={p.slip_url} />
+                                        )}
+                                    </div>
                                 </div>
                             ))}
                         </CardContent>
