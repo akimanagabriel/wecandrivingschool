@@ -1,198 +1,147 @@
-{{-- resources/views/admin/payments-report.blade.php --}}
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
-
 <head>
-    <meta charset="UTF-8">
-    <title>{{ __('billing.report.document_title') }}</title>
+<meta charset="UTF-8">
+<title>{{ __('billing.report.document_title') }}</title>
+<style>
+    @font-face { font-family: Outfit; font-weight: 400; src: url("{{ resource_path('fonts/Outfit-Regular.ttf') }}") format("truetype"); }
+    @font-face { font-family: Outfit; font-weight: 700; src: url("{{ resource_path('fonts/Outfit-Bold.ttf') }}") format("truetype"); }
 
-    <style>
-        @page {
-            size: A4;
-            margin: 1.2cm;
-        }
+    @page { margin: 34pt 32pt 46pt; }
+    body { margin: 0; font-family: Outfit, sans-serif; font-size: 9pt; color: #1f2937; line-height: 1.15; }
+    table { width: 100%; border-collapse: collapse; }
+    .muted { color: #6b7280; font-size: 7.5pt; }
+    .right { text-align: right; }
+    b, th, .strong { font-weight: 700; }
 
-        body {
-            font-family: DejaVu Sans, Arial, sans-serif;
-            font-size: 9px;
-            color: #000;
-        }
+    .header td { vertical-align: middle; }
+    .header h1 { margin: 0; font-size: 19pt; color: #1b2a4a; }
+    .band { height: 3pt; background: #1b2a4a; margin-top: 10pt; }
+    .band span { display: block; width: 90pt; height: 3pt; background: #f5c518; }
 
-        h1 {
-            font-size: 14px;
-            margin-bottom: 2px;
-        }
+    .cards { margin: 12pt -4pt 0; width: 102%; border-collapse: separate; border-spacing: 4pt 0; }
+    .cards td { width: 25%; padding: 9pt 10pt; background: #f4f6fa; border-top: 2pt solid #1b2a4a; }
+    .cards .value { font-size: 14pt; font-weight: 700; margin: 3pt 0 2pt; color: #1b2a4a; }
+    .label { color: #6b7280; font-size: 7.5pt; text-transform: uppercase; }
 
-        .muted {
-            color: #666;
-            font-size: 8px;
-        }
+    h2 { font-size: 11pt; color: #1b2a4a; margin: 16pt 0 6pt; }
+    .list th { background: #1b2a4a; color: #ffffff; text-align: left; font-size: 8pt; padding: 6pt 7pt; }
+    .list td { padding: 5pt 7pt; border-bottom: 0.6pt solid #e5e7eb; vertical-align: top; }
+    .list th.right { text-align: right; }
+    .list tr.alt td { background: #f9fafb; }
+    .list tr.sum td { background: #fdf6da; border-bottom: 1pt solid #f5c518; font-weight: 700; }
+    thead { display: table-header-group; }
+    tr { page-break-inside: avoid; }
 
-        .header {
-            margin-bottom: 10px;
-            border-bottom: 1px solid #000;
-            padding-bottom: 5px;
-        }
+    .badge { font-size: 7.5pt; font-weight: 700; }
+    .completed { color: #067647; } .pending { color: #b54708; } .failed { color: #b42318; } .refunded { color: #475467; }
 
-        .summary {
-            margin: 10px 0;
-            font-size: 9px;
-        }
-
-        .summary span {
-            margin-right: 15px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        th {
-            text-align: left;
-            border-bottom: 1px solid #000;
-            padding: 4px;
-            font-weight: 600;
-        }
-
-        td {
-            padding: 4px;
-            border-bottom: 1px solid #ddd;
-        }
-
-        .text-right {
-            text-align: right;
-        }
-
-        .text-center {
-            text-align: center;
-        }
-
-        .status {
-            text-transform: capitalize;
-        }
-
-        .footer {
-            position: fixed;
-            bottom: -5px;
-            left: 0;
-            right: 0;
-            text-align: center;
-            font-size: 8px;
-            border-top: 1px solid #000;
-            padding-top: 5px;
-        }
-    </style>
+    .footer { position: fixed; left: 0; right: 90pt; bottom: -26pt; font-size: 8pt; color: #6b7280; border-top: 0.6pt solid #e5e7eb; padding-top: 5pt; }
+</style>
 </head>
-
 <body>
+@php
+    $money = fn ($value) => number_format((float) $value).' RWF';
+    $statusOf = fn ($name) => $byStatus->get($name);
+    $method = fn ($key) => \Illuminate\Support\Facades\Lang::has('billing.report.methods.'.$key)
+        ? __('billing.report.methods.'.$key)
+        : ucfirst(str_replace('_', ' ', $key));
+    $revenue = (float) ($statusOf('completed')->amount ?? 0);
+    $settled = ($statusOf('completed')->total ?? 0) + ($statusOf('failed')->total ?? 0);
+    $rate = $settled ? round(($statusOf('completed')->total ?? 0) / $settled * 100) : 0;
+    $period = $filters['from'] || $filters['to']
+        ? ($filters['from'] ?? '…').' – '.($filters['to'] ?? now($zone)->format('Y-m-d'))
+        : __('billing.report.all_time');
+@endphp
 
-    <!-- Header -->
-    <div class="header">
-        <h1>WecanDriving School · {{ __('billing.report.document_title') }}</h1>
-        <div class="muted">
-            {{ __('billing.report.generated') }} {{ now()->format('Y-m-d H:i') }} |
-            {{ __('billing.report.records') }} {{ count($payments) }}
-        </div>
-    </div>
+<div class="footer">{{ config('seo.name') }} · {{ config('seo.phone') }} · www.wecandrivingschool.com · {{ __('billing.report.footer') }}</div>
 
-    <!-- Summary -->
-    <div class="summary">
-        <span><strong>{{ __('billing.report.total_revenue') }}</strong> {{ number_format($totals['completed'] ?? 0, 0) }} RWF</span>
-        <span><strong>{{ __('billing.report.failed') }}</strong> {{ number_format($totals['failed'] ?? 0, 0) }} RWF</span>
-        <span>
-            <strong>{{ __('billing.report.success_rate') }}</strong>
-            @php
-                $total = ($totals['completed'] ?? 0) + ($totals['failed'] ?? 0);
-                $rate = $total > 0 ? round(($totals['completed'] ?? 0) / $total * 100, 1) : 0;
-            @endphp
-            {{ $rate }}%
-        </span>
-    </div>
+<table class="header">
+    <tr>
+        <td style="width:92pt"><img src="{{ $logo }}" style="width:80pt"></td>
+        <td>
+            <h1>{{ __('billing.report.document_title') }}</h1>
+            <div class="muted">{{ config('seo.name') }} · {{ __('billing.report.scope') }}</div>
+        </td>
+        <td class="right muted">
+            {{ __('billing.report.period') }} <b>{{ $period }}</b><br>
+            @if ($filters['status']) {{ __('billing.report.status') }}: <b>{{ __('billing.report.statuses.'.$filters['status']) }}</b><br> @endif
+            @if ($filters['method']) {{ __('billing.report.method') }}: <b>{{ $method($filters['method']) }}</b><br> @endif
+            @if ($filters['search']) {{ __('billing.report.search') }} <b>{{ $filters['search'] }}</b><br> @endif
+            {{ __('billing.report.generated') }} {{ now($zone)->format('Y-m-d H:i') }}<br>
+            {{ __('billing.report.prepared_by') }} {{ $preparedBy }}
+        </td>
+    </tr>
+</table>
+<div class="band"><span></span></div>
 
-    <!-- Table -->
-    <table>
-        <thead>
-            <tr>
-                <th width="5%">{{ __('billing.report.number') }}</th>
-                <th width="25%">{{ __('billing.report.client') }}</th>
-                <th width="20%">{{ __('billing.report.plan') }}</th>
-                <th width="15%" class="text-right">{{ __('billing.report.amount') }}</th>
-                <th width="15%">{{ __('billing.report.method') }}</th>
-                <th width="10%">{{ __('billing.report.status') }}</th>
-                <th width="10%">{{ __('billing.report.date') }}</th>
-            </tr>
-        </thead>
+<table class="cards">
+    <tr>
+        <td>
+            <div class="label">{{ __('billing.report.total_revenue') }}</div>
+            <div class="value">{{ $money($revenue) }}</div>
+            <div class="muted">{{ __('billing.report.count', ['count' => $statusOf('completed')->total ?? 0]) }}</div>
+        </td>
+        @foreach (['pending', 'failed', 'refunded'] as $name)
+            <td>
+                <div class="label">{{ __('billing.report.statuses.'.$name) }}</div>
+                <div class="value">{{ $money($statusOf($name)->amount ?? 0) }}</div>
+                <div class="muted">{{ __('billing.report.count', ['count' => $statusOf($name)->total ?? 0]) }}</div>
+            </td>
+        @endforeach
+    </tr>
+</table>
+<div class="muted" style="margin-top:6pt">{{ __('billing.report.success_rate') }} <b>{{ $rate }}%</b> · {{ __('billing.report.records') }} <b>{{ $count }}</b></div>
 
+@if ($byMethod->isNotEmpty())
+    <h2>{{ __('billing.report.by_method') }}</h2>
+    <table class="list" style="width:60%">
+        <thead><tr><th>{{ __('billing.report.method') }}</th><th class="right">{{ __('billing.report.payments') }}</th><th class="right">{{ __('billing.report.amount') }}</th></tr></thead>
         <tbody>
-            @forelse($payments as $p)
-                <tr>
-                    <td class="text-center">{{ $loop->index + 1}}</td>
-
-                    <td>
-                        {{ $p['user_name'] }}<br>
-                        <span class="muted">{{ $p['user_email'] }}</span>
-                    </td>
-
-                    <td>
-                        {{ $p['plan_name'] ?? __('billing.report.unknown_plan') }}
-                    </td>
-
-                    <td class="text-right">
-                        {{ number_format($p['amount'], 0) }} {{ $p['currency'] }}
-                    </td>
-
-                    <td>
-                        {{ Lang::has('billing.report.methods.'.$p['payment_method']) ? __('billing.report.methods.'.$p['payment_method']) : ucfirst(str_replace('_', ' ', $p['payment_method'])) }}
-                    </td>
-
-                    <td class="status">
-                        {{ __('billing.report.statuses.'.$p['status']) }}
-                    </td>
-
-                    <td>
-                        {{ $p['paid_at'] ? \Carbon\Carbon::parse($p['paid_at'])->format('Y-m-d') : '-' }}
-                    </td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="7" class="text-center" style="padding: 20px;">
-                        {{ __('billing.report.empty') }}
-                    </td>
-                </tr>
-            @endforelse
+            @foreach ($byMethod as $row)
+                <tr><td>{{ $method($row->payment_method) }}</td><td class="right">{{ $row->total }}</td><td class="right">{{ $money($row->amount) }}</td></tr>
+            @endforeach
         </tbody>
     </table>
+@endif
 
-    <!-- Total -->
-    @if(count($payments))
-        <div class="summary" style="margin-top:8px;">
-            <strong>{{ __('billing.report.total_amount') }}</strong>
-            {{ number_format(collect($payments)->sum('amount'), 0) }} RWF
-        </div>
-    @endif
-
-    <!-- Footer -->
-    <div class="footer">
-        WeCan Driving School • {{ __('billing.report.footer') }}
-    </div>
-
-    <!-- Page Numbers (Dompdf reliable method) -->
-    <script type="text/php">
-        if (isset($pdf)) {
-            $x = 510; // horizontal position
-            $y = 800; // vertical position (bottom of page)
-    
-            $text = __('billing.report.page', ['page' => '{PAGE_NUM}', 'total' => '{PAGE_COUNT}']);
-            $font = null;
-            $size = 8;
-            $color = array(0, 0, 0);
-    
-            $pdf->page_text($x, $y, $text, $font, $size, $color);
-        }
-    </script>
-
-
+<h2>{{ __('billing.report.transactions') }}</h2>
+<table class="list">
+    <thead>
+        <tr>
+            <th style="width:4%">{{ __('billing.report.number') }}</th>
+            <th style="width:28%">{{ __('billing.report.client') }}</th>
+            <th style="width:17%">{{ __('billing.report.plan') }}</th>
+            <th style="width:14%">{{ __('billing.report.method') }}</th>
+            <th style="width:13%">{{ __('billing.report.date') }}</th>
+            <th style="width:11%">{{ __('billing.report.status') }}</th>
+            <th style="width:13%" class="right">{{ __('billing.report.amount') }}</th>
+        </tr>
+    </thead>
+    <tbody>
+        @forelse ($payments as $p)
+            <tr class="{{ $loop->even ? 'alt' : '' }}">
+                <td>{{ $loop->iteration }}</td>
+                <td>{{ $p->user->name }}<br><span class="muted">{{ $p->user->email }}</span></td>
+                <td>{{ $p->metadata['plan_name'] ?? __('billing.report.unknown_plan') }}</td>
+                <td>{{ $method($p->shownMethod()) }}</td>
+                <td>{{ ($p->paid_at ?? $p->created_at)->copy()->timezone($zone)->format('Y-m-d') }}<br><span class="muted">{{ ($p->paid_at ?? $p->created_at)->copy()->timezone($zone)->format('H:i') }}</span></td>
+                <td><span class="badge {{ $p->status }}">{{ __('billing.report.statuses.'.$p->status) }}</span></td>
+                <td class="right strong">{{ number_format((float) $p->amount) }} {{ $p->currency }}</td>
+            </tr>
+        @empty
+            <tr><td colspan="7" style="padding:22pt; text-align:center">{{ __('billing.report.empty') }}</td></tr>
+        @endforelse
+        @if ($count)
+            <tr class="sum">
+                <td colspan="6" class="right">{{ __('billing.report.total_amount') }}</td>
+                <td class="right">{{ $money($revenue) }}</td>
+            </tr>
+        @endif
+    </tbody>
+</table>
+@if ($count > $payments->count())
+    <p class="muted">{{ __('billing.report.truncated', ['shown' => $payments->count(), 'count' => $count]) }}</p>
+@endif
 </body>
-
 </html>

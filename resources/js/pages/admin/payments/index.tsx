@@ -1,11 +1,14 @@
 import { confirmDialog } from '@/components/confirm-dialog';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Head, router, Link } from '@inertiajs/react';
 import {
     CreditCard,
     DollarSign,
     RotateCcw,
     Search,
+    Copy,
+    FileText,
+    Loader2,
     CheckCircle,
     Clock,
     XCircle,
@@ -13,12 +16,13 @@ import {
     TrendingUp,
     ChevronLeft,
     ChevronRight,
-    SlidersHorizontal,
 } from 'lucide-react';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import SlipDownload from '@/components/slip-download';
+import { toast } from 'sonner';
 import { useTranslation } from '@/hooks/use-translation';
 import AppLayout from '@/layouts/app-layout';
 import { cn } from '@/lib/utils';
@@ -30,12 +34,22 @@ import type {
     WeCanPageProps,
 } from '@/types/wecan';
 
+type Filters = {
+    search?: string;
+    status?: string;
+    method?: string;
+    from?: string;
+    to?: string;
+};
+
 type Totals = { total: number; thisMonth: number; pending: number };
 type Props = WeCanPageProps<{
     payments: PaginatedData<AdminPaymentRow>;
     totals: Totals;
     noteTotals: { total: number; count: number };
-    filters: { search?: string; status?: string; method?: string };
+    statusCounts: Record<string, number>;
+    filteredRevenue: number;
+    filters: Filters;
 }>;
 
 const statusConfig = {
@@ -92,6 +106,8 @@ const methodOptions: [string, TranslationKey][] = [
     ['cash', 'billing.method_option.cash'],
 ];
 
+const statuses = ['completed', 'pending', 'failed', 'refunded'] as const;
+
 const columns: (TranslationKey | '')[] = [
     'billing.payments.student',
     'billing.payments.amount',
@@ -101,6 +117,12 @@ const columns: (TranslationKey | '')[] = [
     'billing.payments.date',
     '',
 ];
+
+/** Only the filters that are set, so addresses stay short. */
+const query = (filters: Filters) =>
+    Object.fromEntries(
+        Object.entries(filters).filter(([, value]) => value),
+    ) as Record<string, string>;
 
 const statsCards = (totals: Totals) => [
     {
@@ -133,33 +155,52 @@ export default function PaymentsIndex({
     payments,
     totals,
     noteTotals,
+    statusCounts,
+    filteredRevenue,
     filters,
 }: Props) {
-    const { t, formatDate, locale } = useTranslation();
+    const { t, formatDate } = useTranslation();
     const breadcrumbs: BreadcrumbItem[] = [
         { title: t('billing.admin'), href: '/admin' },
         { title: t('billing.payments.title'), href: '/admin/payments' },
     ];
     const [search, setSearch] = useState(filters.search ?? '');
-    const [status, setStatus] = useState(filters.status ?? '');
-    const [method, setMethod] = useState(filters.method ?? '');
+    const [loading, setLoading] = useState(false);
+    const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-    const apply = () =>
+    useEffect(() => () => clearTimeout(timer.current), []);
+
+    /** Every filter applies at once; there is no button to remember. */
+    const apply = (change: Filters) => {
+        clearTimeout(timer.current);
         router.get(
             '/admin/payments',
-            { search, status, method },
-            { preserveState: true },
+            query({ ...filters, search, ...change }),
+            {
+                preserveState: true,
+                preserveScroll: true,
+                replace: true,
+                onStart: () => setLoading(true),
+                onFinish: () => setLoading(false),
+            },
         );
+    };
 
-    const getExportUrl = () => {
-        const params = new URLSearchParams();
+    const type = (value: string) => {
+        setSearch(value);
+        clearTimeout(timer.current);
+        timer.current = setTimeout(() => apply({ search: value }), 400);
+    };
 
-        if (search) params.set('search', search);
-        if (status) params.set('status', status);
-        if (method) params.set('method', method);
+    const exportUrl = () => {
+        const params = new URLSearchParams(query(filters)).toString();
 
-        const query = params.toString();
-        return `/admin/payments/report${query ? `?${query}` : ''}`;
+        return `/admin/payments/report${params ? `?${params}` : ''}`;
+    };
+
+    const copy = async (value: string) => {
+        await navigator.clipboard.writeText(value);
+        toast.success(t('billing.payments.copied'));
     };
 
     const refund = async (id: number) => {
@@ -181,23 +222,131 @@ export default function PaymentsIndex({
     };
 
     const clearFilters = () => {
+        clearTimeout(timer.current);
         setSearch('');
-        setStatus('');
-        setMethod('');
         router.get('/admin/payments', {}, { preserveState: true });
     };
 
-    const hasFilters = search || status || method;
+    const hasFilters = Object.keys(query(filters)).length > 0;
+    const allCount = Object.values(statusCounts).reduce(
+        (sum, count) => sum + count,
+        0,
+    );
+    const methodLabel = (method: string) =>
+        methodKeys[method] ? t(methodKeys[method]) : method.replace(/_/g, ' ');
+
+    const badge = (status: string) => {
+        const cfg =
+            statusConfig[status as keyof typeof statusConfig] ??
+            statusConfig.pending;
+
+        return (
+            <span
+                className={cn(
+                    'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold whitespace-nowrap',
+                    cfg.bg,
+                    cfg.border,
+                    cfg.text,
+                )}
+            >
+                <span
+                    className={cn('h-1.5 w-1.5 shrink-0 rounded-full', cfg.dot)}
+                />
+                {t(cfg.label)}
+            </span>
+        );
+    };
+
+    const actions = (p: AdminPaymentRow) => (
+        <div className="flex items-center justify-end gap-2">
+            {p.slip_url && <SlipDownload href={p.slip_url} />}
+            {p.status === 'pending' && (
+                <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                        router.post(
+                            `/admin/payments/${p.id}/check`,
+                            {},
+                            { preserveScroll: true },
+                        )
+                    }
+                >
+                    <RotateCcw />
+                    {t('billing.payments.check')}
+                </Button>
+            )}
+            {p.status === 'completed' && (
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                    onClick={() => refund(p.id)}
+                >
+                    {t('billing.payments.refund')}
+                </Button>
+            )}
+        </div>
+    );
+
+    const student = (p: AdminPaymentRow) => (
+        <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-bold text-muted-foreground">
+                {p.user_name
+                    .split(' ')
+                    .map((part) => part[0])
+                    .join('')
+                    .toUpperCase()
+                    .slice(0, 2)}
+            </div>
+            <div className="min-w-0">
+                <Link
+                    href={`/admin/users/${p.user_id}`}
+                    className="block truncate font-medium text-foreground hover:underline"
+                >
+                    {p.user_name}
+                </Link>
+                <p className="truncate text-xs text-muted-foreground">
+                    {p.user_email}
+                </p>
+                {p.phone && (
+                    <p className="text-xs text-muted-foreground">{p.phone}</p>
+                )}
+            </div>
+        </div>
+    );
+
+    const amount = (p: AdminPaymentRow) => (
+        <div>
+            <p className="font-bold whitespace-nowrap tabular-nums">
+                {Number(p.amount).toLocaleString()}{' '}
+                <span className="text-xs font-normal text-muted-foreground">
+                    {p.currency}
+                </span>
+            </p>
+            {p.plan_name && (
+                <p className="text-xs text-muted-foreground">{p.plan_name}</p>
+            )}
+        </div>
+    );
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={t('billing.payments.title')} />
 
             <div className="flex flex-col gap-6 p-4 md:p-6">
-                <Heading
-                    title={t('billing.payments.title')}
-                    description={t('billing.payments.description')}
-                />
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                    <Heading
+                        title={t('billing.payments.title')}
+                        description={t('billing.payments.description')}
+                    />
+                    <Button asChild>
+                        <a href={exportUrl()} target="_blank" rel="noreferrer">
+                            <FileText />
+                            {t('billing.payments.export_pdf')}
+                        </a>
+                    </Button>
+                </div>
 
                 {/* Stats row */}
                 <div className="grid gap-4 sm:grid-cols-3">
@@ -264,58 +413,67 @@ export default function PaymentsIndex({
                     </CardContent>
                 </Card>
 
-                {/* Filters bar */}
                 <Card className="border-0 shadow-sm ring-1 ring-border/60">
-                    <CardContent className="p-4">
-                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                            <div className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                                <SlidersHorizontal className="h-3.5 w-3.5" />
-                                {t('billing.payments.filters')}
-                            </div>
-                            <div className="relative flex-1">
+                    <CardContent className="space-y-4 p-4">
+                        <div className="flex gap-2 overflow-x-auto pb-1">
+                            {['', ...statuses].map((value) => {
+                                const active = (filters.status ?? '') === value;
+
+                                return (
+                                    <button
+                                        key={value || 'all'}
+                                        type="button"
+                                        aria-pressed={active}
+                                        onClick={() => apply({ status: value })}
+                                        className={cn(
+                                            'flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors',
+                                            active
+                                                ? 'border-primary bg-primary text-primary-foreground'
+                                                : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                                        )}
+                                    >
+                                        {value
+                                            ? t(
+                                                  statusConfig[
+                                                      value as (typeof statuses)[number]
+                                                  ].label,
+                                              )
+                                            : t('billing.payments.all')}
+                                        <span className="text-xs tabular-nums opacity-70">
+                                            {value
+                                                ? (statusCounts[value] ?? 0)
+                                                : allCount}
+                                        </span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_auto_auto_auto]">
+                            <div className="relative">
                                 <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                                 <Input
+                                    type="search"
                                     className="h-9 pl-9 text-sm"
+                                    aria-label={t(
+                                        'billing.payments.search_placeholder',
+                                    )}
                                     placeholder={t(
                                         'billing.payments.search_placeholder',
                                     )}
                                     value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
+                                    onChange={(e) => type(e.target.value)}
                                     onKeyDown={(e) =>
-                                        e.key === 'Enter' && apply()
+                                        e.key === 'Enter' && apply({})
                                     }
                                 />
                             </div>
                             <select
-                                value={status}
-                                onChange={(e) => setStatus(e.target.value)}
-                                className="h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground"
-                            >
-                                <option value="">
-                                    {t('billing.payments.all_statuses')}
-                                </option>
-                                {[
-                                    'pending',
-                                    'completed',
-                                    'failed',
-                                    'refunded',
-                                ].map((s) => (
-                                    <option
-                                        key={s}
-                                        value={s}
-                                        className="capitalize"
-                                    >
-                                        {t(
-                                            statusConfig[
-                                                s as keyof typeof statusConfig
-                                            ].label,
-                                        )}
-                                    </option>
-                                ))}
-                            </select>
-                            <select
-                                value={method}
-                                onChange={(e) => setMethod(e.target.value)}
+                                aria-label={t('billing.payments.method')}
+                                value={filters.method ?? ''}
+                                onChange={(e) =>
+                                    apply({ method: e.target.value })
+                                }
                                 className="h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground"
                             >
                                 <option value="">
@@ -327,268 +485,186 @@ export default function PaymentsIndex({
                                     </option>
                                 ))}
                             </select>
-                            <div className="flex shrink-0 flex-wrap gap-2">
+                            {(['from', 'to'] as const).map((field) => (
+                                <label
+                                    key={field}
+                                    className="flex items-center gap-2 text-sm text-muted-foreground"
+                                >
+                                    <span className="w-12 shrink-0 xl:w-auto">
+                                        {t(`billing.payments.${field}`)}
+                                    </span>
+                                    <Input
+                                        type="date"
+                                        className="h-9 text-sm"
+                                        value={filters[field] ?? ''}
+                                        onChange={(e) =>
+                                            apply({ [field]: e.target.value })
+                                        }
+                                    />
+                                </label>
+                            ))}
+                        </div>
+
+                        <div className="flex min-h-8 flex-wrap items-center justify-between gap-2">
+                            <p
+                                className="flex items-center gap-2 text-sm text-muted-foreground"
+                                role="status"
+                            >
+                                {loading && (
+                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                )}
+                                {loading
+                                    ? t('billing.payments.loading')
+                                    : t('billing.payments.matching', {
+                                          count: payments.total,
+                                          amount: filteredRevenue.toLocaleString(),
+                                      })}
+                            </p>
+                            {hasFilters && (
                                 <Button
                                     size="sm"
-                                    className="h-9"
-                                    onClick={apply}
+                                    variant="ghost"
+                                    onClick={clearFilters}
                                 >
-                                    {t('billing.payments.apply')}
+                                    <XCircle />
+                                    {t('billing.payments.clear')}
                                 </Button>
-                                <a
-                                    href={getExportUrl()}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="inline-flex h-9 items-center justify-center rounded-md border border-border bg-background px-3 text-sm font-medium text-foreground transition hover:bg-muted"
-                                >
-                                    {t('billing.payments.export_pdf')}
-                                </a>
-                                {hasFilters && (
-                                    <Button
-                                        size="sm"
-                                        variant="ghost"
-                                        className="h-9 text-muted-foreground"
-                                        onClick={clearFilters}
-                                    >
-                                        {t('billing.payments.clear')}
-                                    </Button>
-                                )}
-                            </div>
+                            )}
                         </div>
                     </CardContent>
                 </Card>
 
-                {/* Payments table */}
-                <Card className="overflow-hidden border-0 py-0 shadow-sm ring-1 ring-border/60">
+                <Card
+                    className={cn(
+                        'overflow-hidden border-0 py-0 shadow-sm ring-1 ring-border/60 transition-opacity',
+                        loading && 'opacity-60',
+                    )}
+                >
                     <CardContent className="p-0">
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-sm">
-                                <thead className="border-b bg-muted/40">
-                                    <tr>
-                                        {columns.map((h) => (
-                                            <th
-                                                key={h}
-                                                className="px-4 py-3 text-left text-xs font-semibold tracking-wider whitespace-nowrap text-muted-foreground uppercase"
-                                            >
-                                                {h && t(h)}
-                                            </th>
-                                        ))}
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-border/60">
-                                    {payments.data.map((p) => {
-                                        const cfg =
-                                            statusConfig[
-                                                p.status as keyof typeof statusConfig
-                                            ] ?? statusConfig.pending;
-                                        return (
+                        {payments.data.length === 0 && (
+                            <div className="flex flex-col items-center gap-2 py-16 text-center text-muted-foreground">
+                                <CreditCard className="h-8 w-8 opacity-30" />
+                                <p className="text-sm font-medium">
+                                    {t('billing.payments.empty')}
+                                </p>
+                                {hasFilters && (
+                                    <p className="text-xs">
+                                        {t('billing.payments.adjust_filters')}
+                                    </p>
+                                )}
+                            </div>
+                        )}
+
+                        {/* Cards on small screens, so nothing hides off to the side */}
+                        <ul className="divide-y lg:hidden">
+                            {payments.data.map((p) => (
+                                <li key={p.id} className="space-y-3 p-4">
+                                    <div className="flex items-start justify-between gap-3">
+                                        {student(p)}
+                                        {badge(p.status)}
+                                    </div>
+                                    <div className="flex items-end justify-between gap-3">
+                                        {amount(p)}
+                                        <p className="text-right text-xs text-muted-foreground">
+                                            {methodLabel(p.payment_method)}
+                                            <br />
+                                            {formatDate(
+                                                p.paid_at ?? p.created_at,
+                                            )}
+                                        </p>
+                                    </div>
+                                    {actions(p)}
+                                </li>
+                            ))}
+                        </ul>
+
+                        {payments.data.length > 0 && (
+                            <div className="hidden overflow-x-auto lg:block">
+                                <table className="w-full text-sm">
+                                    <thead className="border-b bg-muted/40">
+                                        <tr>
+                                            {columns.map((h) => (
+                                                <th
+                                                    key={h}
+                                                    className="px-4 py-3 text-left text-xs font-semibold tracking-wider whitespace-nowrap text-muted-foreground uppercase"
+                                                >
+                                                    {h && t(h)}
+                                                </th>
+                                            ))}
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-border/60">
+                                        {payments.data.map((p) => (
                                             <tr
                                                 key={p.id}
-                                                className="group transition-colors hover:bg-muted/30"
+                                                className="transition-colors hover:bg-muted/30"
                                             >
-                                                {/* Student */}
-                                                <td className="px-4 py-3">
-                                                    <div className="flex items-center gap-3">
-                                                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-bold text-muted-foreground">
-                                                            {p.user_name
-                                                                .split(' ')
-                                                                .map(
-                                                                    (
-                                                                        n: string,
-                                                                    ) => n[0],
-                                                                )
-                                                                .join('')
-                                                                .toUpperCase()
-                                                                .slice(0, 2)}
-                                                        </div>
-                                                        <div>
-                                                            <p className="font-medium text-foreground">
-                                                                {p.user_name}
-                                                            </p>
-                                                            <p className="text-xs text-muted-foreground">
-                                                                {p.user_email}
-                                                            </p>
-                                                        </div>
-                                                    </div>
+                                                <td className="max-w-[240px] px-4 py-3">
+                                                    {student(p)}
                                                 </td>
-
-                                                {/* Amount */}
                                                 <td className="px-4 py-3">
-                                                    <span className="font-bold tabular-nums">
-                                                        {Number(
-                                                            p.amount,
-                                                        ).toLocaleString()}
-                                                    </span>
-                                                    <span className="ml-1 text-xs text-muted-foreground">
-                                                        {p.currency}
-                                                    </span>
+                                                    {amount(p)}
                                                 </td>
-
-                                                {/* Method */}
+                                                <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
+                                                    {methodLabel(
+                                                        p.payment_method,
+                                                    )}
+                                                </td>
                                                 <td className="px-4 py-3">
-                                                    <span className="inline-flex items-center rounded-md bg-muted px-2 py-0.5 text-xs font-medium whitespace-nowrap text-muted-foreground">
-                                                        {methodKeys[
-                                                            p.payment_method
-                                                        ]
-                                                            ? t(
-                                                                  methodKeys[
-                                                                      p
-                                                                          .payment_method
-                                                                  ],
-                                                              )
-                                                            : p.payment_method.replace(
-                                                                  /_/g,
-                                                                  ' ',
-                                                              )}
-                                                    </span>
+                                                    {badge(p.status)}
                                                 </td>
-
-                                                {/* Status */}
                                                 <td className="px-4 py-3">
-                                                    <div
-                                                        className={cn(
-                                                            'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold',
-                                                            cfg.bg,
-                                                            cfg.border,
-                                                            cfg.text,
-                                                        )}
-                                                    >
-                                                        <span
-                                                            className={cn(
-                                                                'h-1.5 w-1.5 shrink-0 rounded-full',
-                                                                cfg.dot,
-                                                            )}
-                                                        />
-                                                        {t(cfg.label)}
-                                                    </div>
-                                                </td>
-
-                                                {/* Transaction ID */}
-                                                <td className="max-w-[160px] truncate px-4 py-3 font-mono text-xs text-muted-foreground">
                                                     {p.transaction_id ? (
-                                                        <span
+                                                        <button
+                                                            type="button"
                                                             title={
                                                                 p.transaction_id
                                                             }
+                                                            aria-label={t(
+                                                                'billing.payments.copy',
+                                                            )}
+                                                            onClick={() =>
+                                                                copy(
+                                                                    p.transaction_id!,
+                                                                )
+                                                            }
+                                                            className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground hover:text-foreground"
                                                         >
-                                                            {p.transaction_id}
-                                                        </span>
+                                                            <span className="max-w-[110px] truncate">
+                                                                {
+                                                                    p.transaction_id
+                                                                }
+                                                            </span>
+                                                            <Copy className="h-3.5 w-3.5 shrink-0" />
+                                                        </button>
                                                     ) : (
-                                                        <span className="text-border">
-                                                            —
-                                                        </span>
+                                                        '—'
                                                     )}
                                                 </td>
-
-                                                {/* Date */}
-                                                <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
-                                                    {p.paid_at ? (
-                                                        <div>
-                                                            <p className="text-sm font-medium text-foreground">
-                                                                {locale === 'rw'
-                                                                    ? formatDate(
-                                                                          p.paid_at,
-                                                                      ).replace(
-                                                                          / \d{4}$/,
-                                                                          '',
-                                                                      )
-                                                                    : new Date(
-                                                                          p.paid_at,
-                                                                      ).toLocaleDateString(
-                                                                          locale ===
-                                                                              'fr'
-                                                                              ? 'fr-FR'
-                                                                              : 'en-RW',
-                                                                          {
-                                                                              day: 'numeric',
-                                                                              month: 'short',
-                                                                          },
-                                                                      )}
-                                                            </p>
-                                                            <p className="text-xs text-muted-foreground">
-                                                                {new Date(
-                                                                    p.paid_at,
-                                                                ).getFullYear()}
-                                                            </p>
-                                                        </div>
-                                                    ) : (
-                                                        <span className="text-xs text-muted-foreground italic">
+                                                <td className="px-4 py-3 whitespace-nowrap">
+                                                    <p className="font-medium">
+                                                        {formatDate(
+                                                            p.paid_at ??
+                                                                p.created_at,
+                                                        )}
+                                                    </p>
+                                                    {!p.paid_at && (
+                                                        <p className="text-xs text-muted-foreground italic">
                                                             {t(
                                                                 'billing.payments.not_yet',
                                                             )}
-                                                        </span>
-                                                    )}
-                                                </td>
-
-                                                {/* Actions */}
-                                                <td className="px-4 py-3 text-right">
-                                                    {p.status === 'pending' && (
-                                                        <Button
-                                                            variant="outline"
-                                                            size="sm"
-                                                            className="h-7 px-2 text-xs"
-                                                            onClick={() =>
-                                                                router.post(
-                                                                    `/admin/payments/${p.id}/check`,
-                                                                    {},
-                                                                    {
-                                                                        preserveScroll: true,
-                                                                    },
-                                                                )
-                                                            }
-                                                        >
-                                                            {t(
-                                                                'billing.payments.check',
-                                                            )}
-                                                        </Button>
-                                                    )}
-                                                    {p.status ===
-                                                        'completed' && (
-                                                        <Button
-                                                            variant="ghost"
-                                                            size="sm"
-                                                            className="h-7 px-2 text-xs text-destructive opacity-0 transition-opacity group-hover:opacity-100 hover:bg-destructive/10 hover:text-destructive"
-                                                            onClick={() =>
-                                                                refund(p.id)
-                                                            }
-                                                        >
-                                                            {t(
-                                                                'billing.payments.refund',
-                                                            )}
-                                                        </Button>
-                                                    )}
-                                                </td>
-                                            </tr>
-                                        );
-                                    })}
-
-                                    {payments.data.length === 0 && (
-                                        <tr>
-                                            <td
-                                                colSpan={7}
-                                                className="py-16 text-center"
-                                            >
-                                                <div className="flex flex-col items-center gap-2 text-muted-foreground">
-                                                    <CreditCard className="h-8 w-8 opacity-30" />
-                                                    <p className="text-sm font-medium">
-                                                        {t(
-                                                            'billing.payments.empty',
-                                                        )}
-                                                    </p>
-                                                    {hasFilters && (
-                                                        <p className="text-xs">
-                                                            {t(
-                                                                'billing.payments.adjust_filters',
-                                                            )}
                                                         </p>
                                                     )}
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
+                                                </td>
+                                                <td className="px-4 py-3">
+                                                    {actions(p)}
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
 
                         {/* Pagination */}
                         {payments.links && payments.data.length > 0 && (

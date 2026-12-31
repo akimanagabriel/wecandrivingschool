@@ -161,8 +161,13 @@ export type AdminPaymentRow = {
     payment_method: string;
     status: string;
     transaction_id: string | null;
+    user_id: number;
+    plan_name: string | null;
+    phone: string | null;
+    created_at: string;
     paid_at: string | null;
     expires_at: string | null;
+    slip_url: string | null;
 };
 
 export interface PricingPlan {
