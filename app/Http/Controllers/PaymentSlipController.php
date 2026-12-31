@@ -23,7 +23,7 @@ class PaymentSlipController extends Controller
             'qr' => $slip->qrImage(),
             'logo' => 'data:image/jpeg;base64,'.base64_encode(file_get_contents(public_path('slip-logo.jpg'))),
         ])
-            ->setPaper([0, 0, 462, 656])
+            ->setPaper('a5')
             ->download("payment-slip-{$slip->number()}.pdf");
     }
 
