@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\SearchEngineController;
 use App\Http\Controllers\WelcomeController;
 use Illuminate\Support\Facades\Auth;
@@ -30,6 +31,13 @@ Route::middleware(['auth'])->group(function () {
 
         return redirect()->route('student.dashboard');
     })->name('dashboard');
+
+    Route::controller(NotificationController::class)->prefix('notifications')->name('notifications.')
+        ->middleware('throttle:120,1')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('read-all', 'readAll')->name('read-all');
+            Route::post('{id}/read', 'read')->whereUuid('id')->name('read');
+        });
 });
 
 require __DIR__.'/settings.php';

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Note;
 use App\Models\NotePurchase;
 use App\Services\ItecPayment;
+use App\Support\Notify;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -108,6 +109,10 @@ class NotePurchaseController extends Controller
         $purchase->update(['revoked_at' => now(), 'revoked_by' => $request->user()->id]);
         $this->log($request, $purchase, 'revoked');
 
+        if ($purchase->user && ! $purchase->user->trashed()) {
+            Notify::user($purchase->user, 'note_revoked', ['service' => (string) $purchase->note?->title], "/student/notes/{$purchase->note_id}");
+        }
+
         return back()->with('success', __('notes_admin.messages.access_revoked'));
     }
 
@@ -115,6 +120,10 @@ class NotePurchaseController extends Controller
     {
         $purchase->update(['revoked_at' => null, 'revoked_by' => null]);
         $this->log($request, $purchase, 'restored');
+
+        if ($purchase->user && ! $purchase->user->trashed()) {
+            Notify::user($purchase->user, 'note_restored', ['service' => (string) $purchase->note?->title], "/student/notes/{$purchase->note_id}");
+        }
 
         return back()->with('success', __('notes_admin.messages.access_restored'));
     }

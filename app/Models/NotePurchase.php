@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Notify;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -46,11 +47,11 @@ class NotePurchase extends Model
     /** Safe to call any number of times: a purchase is only completed once. */
     public function markCompleted(string $via): void
     {
-        DB::transaction(function () use ($via) {
+        $confirmed = DB::transaction(function () use ($via) {
             $purchase = static::query()->lockForUpdate()->findOrFail($this->id);
 
             if ($purchase->status === self::COMPLETED) {
-                return;
+                return false;
             }
 
             $purchase->update([
@@ -58,19 +59,29 @@ class NotePurchase extends Model
                 'paid_at' => now(),
                 'metadata' => [...($purchase->metadata ?? []), 'confirmed_via' => $via],
             ]);
+
+            return true;
         });
 
         $this->refresh();
+
+        if ($confirmed) {
+            Notify::payment($this, true);
+        }
     }
 
     /** A completed purchase is never turned back into a failed one. */
     public function markFailed(array $details = []): void
     {
-        static::query()->whereKey($this->id)->where('status', self::PENDING)->update([
+        $failed = static::query()->whereKey($this->id)->where('status', self::PENDING)->update([
             'status' => self::FAILED,
             'metadata' => json_encode([...($this->metadata ?? []), ...$details]),
         ]);
 
         $this->refresh();
+
+        if ($failed) {
+            Notify::payment($this, false);
+        }
     }
 }

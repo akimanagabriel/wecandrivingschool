@@ -14,6 +14,10 @@
     img { display:block; height:64px; margin:0 auto 16px; }
     .status { border-radius:10px; padding:12px; text-align:center; font-weight:700; color:#fff; background:#b42318; }
     .status.valid { background:#067647; }
+    .access { margin-top:10px; border:2px solid #b42318; border-radius:10px; padding:10px 12px; text-align:center; }
+    .access.on { border-color:#067647; }
+    .access strong { display:block; font-size:18px; }
+    .access span { color:var(--muted); font-size:14px; }
     dl { margin:16px 0 0; }
     div.row { display:flex; justify-content:space-between; gap:16px; padding:8px 0; border-bottom:1px solid var(--line); }
     dt { color:var(--muted); } dd { margin:0; text-align:right; font-weight:600; overflow-wrap:anywhere; }
@@ -26,6 +30,18 @@
     <a href="/"><img src="/logo.png" alt="{{ config('seo.name') }}"></a>
     <div class="status {{ $status }}">{{ __('slip.status.'.$status) }}</div>
     @if ($slip)
+        <div class="access {{ $access['active'] ? 'on' : '' }}">
+            <strong>{{ $access['active'] ? '✓ '.__('slip.access_active') : '✕ '.__('slip.access_inactive') }}</strong>
+            <span>
+                @if ($access['active'])
+                    {{ $access['until'] ? __('slip.access_until', ['date' => $access['until'], 'days' => $access['days']]) : __('slip.access_lifetime') }}
+                @elseif ($status === 'valid' && $access['until'])
+                    {{ __('slip.access_expired', ['date' => $access['until']]) }}
+                @else
+                    {{ __('slip.access_ended') }}
+                @endif
+            </span>
+        </div>
         <dl>
             @foreach ([
                 'number' => $slip['number'],

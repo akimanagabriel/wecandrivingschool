@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Notify;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -68,11 +69,11 @@ class Payment extends Model
      */
     public function markCompleted(string $via): void
     {
-        DB::transaction(function () use ($via) {
+        $confirmed = DB::transaction(function () use ($via) {
             $payment = static::query()->lockForUpdate()->findOrFail($this->id);
 
             if (! in_array($payment->status, ['pending', 'failed'], true)) {
-                return;
+                return false;
             }
 
             $payment->update([
@@ -83,20 +84,30 @@ class Payment extends Model
             ]);
 
             $payment->user()->update(['has_paid_access' => true]);
+
+            return true;
         });
 
         $this->refresh();
+
+        if ($confirmed) {
+            Notify::payment($this, true);
+        }
     }
 
     public function markFailed(array $details = []): void
     {
         // The condition is in the query so a payment just completed is never undone.
-        static::query()->whereKey($this->id)->where('status', 'pending')->update([
+        $failed = static::query()->whereKey($this->id)->where('status', 'pending')->update([
             'status' => 'failed',
             'metadata' => json_encode([...($this->metadata ?? []), ...$details]),
         ]);
 
         $this->refresh();
+
+        if ($failed) {
+            Notify::payment($this, false);
+        }
     }
 
     public function isCompleted(): bool

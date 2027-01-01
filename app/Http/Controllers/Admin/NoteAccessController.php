@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\NoteAccessGrant;
 use App\Models\User;
+use App\Support\Notify;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -49,6 +50,8 @@ class NoteAccessController extends Controller
             }
         });
 
+        Notify::user($user, 'notes_granted', [], '/student/notes');
+
         return back()->with('success', __('notes_admin.messages.access_granted'));
     }
 
@@ -59,6 +62,7 @@ class NoteAccessController extends Controller
         if (! $grant->revoked_at) {
             $grant->update(['revoked_at' => now(), 'revoked_by' => $request->user()->id]);
             Log::info('Note access revoked', ['grant_id' => $grant->id, 'user_id' => $user->id, 'admin_id' => $request->user()->id]);
+            Notify::user($user, 'notes_revoked', [], '/student/notes');
         }
 
         return back()->with('success', __('notes_admin.messages.access_revoked'));
@@ -68,6 +72,10 @@ class NoteAccessController extends Controller
     public function revokeAll(Request $request, User $user): RedirectResponse
     {
         $count = $user->noteAccessGrants()->active()->update(['revoked_at' => now(), 'revoked_by' => $request->user()->id]);
+        if ($count) {
+            Notify::user($user, 'notes_revoked', [], '/student/notes');
+        }
+
         Log::info('All note access grants revoked', ['count' => $count, 'user_id' => $user->id, 'admin_id' => $request->user()->id]);
 
         return back()->with('success', __('notes_admin.messages.access_revoked'));

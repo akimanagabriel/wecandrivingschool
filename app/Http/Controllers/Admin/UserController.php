@@ -7,6 +7,7 @@ use App\Models\Note;
 use App\Models\NotePurchase;
 use App\Models\QuizAttempt;
 use App\Models\User;
+use App\Support\Notify;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -141,6 +142,9 @@ class UserController extends Controller
             $user->update(['has_paid_access' => true]);
         });
 
+        $until = $user->payments()->where('status', 'completed')->max('access_expires_at');
+        Notify::user($user, 'access_granted', ['days' => $days, 'date' => Notify::date(Carbon::parse($until))], '/student/dashboard');
+
         return back()->with('success', __('messages.success.user_access'));
     }
 
@@ -155,6 +159,8 @@ class UserController extends Controller
 
             $user->update(['has_paid_access' => false]);
         });
+
+        Notify::user($user, 'access_revoked', [], '/student/payment');
 
         return back()->with('success', __('messages.success.user_access'));
     }

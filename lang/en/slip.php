@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'access_active' => 'Access is active',
+    'access_inactive' => 'Access is not active',
+    'access_until' => 'Until :date (:days days left)',
+    'access_lifetime' => 'No end date',
+    'access_expired' => 'Expired on :date',
+    'access_ended' => 'This access has ended',
     'date' => 'Date',
     'time' => 'Time',
     'number' => 'Slip Number',

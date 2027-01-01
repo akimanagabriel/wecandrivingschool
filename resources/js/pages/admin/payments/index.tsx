@@ -1,4 +1,3 @@
-import { confirmDialog } from '@/components/confirm-dialog';
 import { useEffect, useRef, useState } from 'react';
 import { Head, router, Link } from '@inertiajs/react';
 import {
@@ -218,24 +217,6 @@ export default function PaymentsIndex({
         toast.success(t('billing.payments.copied'));
     };
 
-    const refund = async (id: number) => {
-        if (
-            await confirmDialog({
-                title: t('admin.dialogs.refund_title'),
-                message: t('admin.dialogs.refund_message'),
-                points: [
-                    t('admin.dialogs.refund_p1'),
-                    t('admin.dialogs.refund_p2'),
-                    t('admin.dialogs.refund_p3'),
-                ],
-                action: t('admin.dialogs.refund_action'),
-                danger: true,
-            })
-        ) {
-            router.post(`/admin/payments/${id}/refund`);
-        }
-    };
-
     const clearFilters = () => {
         clearTimeout(timer.current);
         setSearch('');
@@ -289,16 +270,6 @@ export default function PaymentsIndex({
                 >
                     <RotateCcw />
                     {t('billing.payments.check')}
-                </Button>
-            )}
-            {p.status === 'completed' && (
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                    onClick={() => refund(p.id)}
-                >
-                    {t('billing.payments.refund')}
                 </Button>
             )}
         </div>

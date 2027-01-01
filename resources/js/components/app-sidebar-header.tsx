@@ -1,6 +1,7 @@
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import LogoutButton from '@/components/logout-button';
+import NotificationBell from '@/components/notification-bell';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
 
@@ -19,6 +20,7 @@ export function AppSidebarHeader({
                 </div>
             </div>
             <div className="ml-auto flex shrink-0 items-center gap-1">
+                <NotificationBell />
                 <LanguageSwitcher />
                 <LogoutButton />
             </div>

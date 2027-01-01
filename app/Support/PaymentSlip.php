@@ -66,6 +66,25 @@ class PaymentSlip
         };
     }
 
+    /**
+     * Whether what was paid for can still be used today.
+     *
+     * @return array{active: bool, until: ?string, days: ?int}
+     */
+    public function access(): array
+    {
+        $record = $this->record;
+        // A note is bought for good; quiz access runs out.
+        $until = $record instanceof Payment ? $record->access_expires_at : null;
+        $active = $this->status() === 'valid' && ! $record->user?->trashed() && ($until === null || $until->isFuture());
+
+        return [
+            'active' => $active,
+            'until' => $until ? Notify::date($until) : null,
+            'days' => $active && $until ? (int) ceil(now()->diffInDays($until)) : null,
+        ];
+    }
+
     public function code(): string
     {
         $key = $this->type().$this->record->getKey();

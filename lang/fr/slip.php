@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'access_active' => 'L\'accès est actif',
+    'access_inactive' => 'L\'accès n\'est pas actif',
+    'access_until' => 'Jusqu\'au :date (:days jours restants)',
+    'access_lifetime' => 'Sans date de fin',
+    'access_expired' => 'Expiré le :date',
+    'access_ended' => 'Cet accès est terminé',
     'date' => 'Date',
     'time' => 'Heure',
     'number' => 'N° de reçu',

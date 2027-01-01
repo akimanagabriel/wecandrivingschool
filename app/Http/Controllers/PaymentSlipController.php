@@ -38,6 +38,7 @@ class PaymentSlipController extends Controller
             ->view('slips.verify', [
                 'status' => $found ? $status : 'unknown',
                 'slip' => $found ? $slip->data() : null,
+                'access' => $found ? $slip->access() : null,
             ], $found ? 200 : 404)
             ->header('X-Robots-Tag', 'noindex, nofollow')
             ->header('Cache-Control', 'no-store, private');

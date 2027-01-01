@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'access_active' => 'Uburenganzira buracyakora',
+    'access_inactive' => 'Uburenganzira ntibukora',
+    'access_until' => 'Kugeza :date (hasigaye iminsi :days)',
+    'access_lifetime' => 'Nta tariki yo kurangira',
+    'access_expired' => 'Bwarangiye ku wa :date',
+    'access_ended' => 'Ubu burenganzira bwarahagaze',
     'date' => 'Itariki',
     'time' => 'Isaha',
     'number' => 'Nomero y\'inyemezabwishyu',
